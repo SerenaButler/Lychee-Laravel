@@ -61,6 +61,48 @@ export const PAGINATION_PICTURES: Readonly<Record<App.Enum.PaginationMode, reado
 	],
 };
 
+/** Albums as covers or as a list. */
+export const VIEW_PICTURES: Readonly<Record<string, readonly PictureBox[]>> = {
+	grid: LAYOUT_PICTURES.square,
+	list: [10, 38, 66].flatMap((top, i) => [
+		box(14, top, 16, 22, PHOTO_TONES[i]),
+		box(35, top + 4, 34, 5, "frame"),
+		box(35, top + 13, 22, 4, "frame"),
+	]),
+};
+
+/** A cover with its count badge; the wide part stands for the photo count, the narrow one for the album count. */
+const badge = (first: [number, number, number, number], second: [number, number, number, number]): PictureBox[] => [
+	box(24, 8, 52, 84, "meadow"),
+	box(...first, "text"),
+	box(...second, "accent"),
+];
+export const BADGE_PICTURES: Readonly<Record<string, readonly PictureBox[]>> = {
+	column: badge([60, 56, 12, 13], [60, 73, 12, 13]),
+	"column-reverse": badge([60, 73, 12, 13], [60, 56, 12, 13]),
+	row: badge([46, 73, 12, 13], [60, 73, 12, 13]),
+	"row-reverse": badge([60, 73, 12, 13], [46, 73, 12, 13]),
+};
+
+const SCREEN = box(8, 6, 84, 88, "sea");
+
+export const HEADER_PICTURES: Readonly<Record<string, readonly PictureBox[]>> = {
+	half_screen: [box(8, 6, 84, 42, "sea"), ...[8, 37, 66].map((left, i) => box(left, 54, 26, 40, PHOTO_TONES[i]))],
+	full_screen: [SCREEN],
+};
+
+export const LANDING_PICTURES: Readonly<Record<string, readonly PictureBox[]>> = {
+	classic: [SCREEN, box(12, 11, 22, 7, "text"), box(37, 68, 26, 12, "accent")],
+	portfolio: [box(8, 6, 84, 54, "sea"), box(30, 26, 40, 10, "text"), ...[8, 37, 66].map((left, i) => box(left, 66, 26, 28, PHOTO_TONES[i]))],
+	meridian: [SCREEN, box(49.4, 6, 1.2, 88, "text"), box(12, 11, 22, 7, "text"), box(53, 46, 18, 7, "accent")],
+	studio: [SCREEN, box(62, 20, 24, 60, "frame"), box(66, 62, 16, 9, "accent"), box(14, 44, 34, 9, "text")],
+};
+
+export const LOGIN_PICTURES: Readonly<Record<string, readonly PictureBox[]>> = {
+	side: [SCREEN, box(62, 20, 24, 60, "frame"), box(66, 62, 16, 9, "accent")],
+	center: [SCREEN, box(38, 20, 24, 60, "frame"), box(42, 62, 16, 9, "accent")],
+};
+
 /** Three covers of the given size (percent), with a title each, on the hovered one only, or without. */
 export function coverPicture(width: number, height: number, titles: "always" | "hover" | "never" = "never"): PictureBox[] {
 	return PHOTO_TONES.flatMap((tone, i) => {

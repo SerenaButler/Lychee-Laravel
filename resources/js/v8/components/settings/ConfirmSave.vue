@@ -59,22 +59,15 @@
 			></div>
 		</div>
 	</div>
-	<div v-else class="sticky z-50 w-full top-0 flex bg-white dark:bg-neutral-800 h-auto lg:h-12">
-		<UAlert
-			color="warning"
-			class="w-full ltr:rounded-r-none rtl:rounded-l-none font-bold border-none"
-			:description="$t('settings_layout.unsaved', { count: String(props.count) })"
-		/>
-		<UButton color="neutral" variant="subtle" class="rounded-none px-6 font-semibold" @click="emits('discard')">{{
-			$t("settings_layout.discard")
-		}}</UButton>
-		<UButton
-			color="primary"
-			variant="solid"
-			class="bg-error-800 text-white font-bold px-8 hover:bg-error-700 rtl:rounded-r-none ltr:rounded-l-none"
-			@click="emits('save')"
-			>{{ $t("settings.all.save") }}</UButton
-		>
+	<div
+		v-else
+		class="sticky top-2 z-50 flex flex-wrap items-center gap-3 rounded-xl border border-warning bg-default px-4 py-2 shadow-lg"
+		role="status"
+	>
+		<UIcon name="lucide:circle-alert" class="size-5 shrink-0 text-warning" />
+		<span class="flex-1 font-semibold text-highlighted">{{ $t("settings_layout.unsaved", { count: String(props.count) }) }}</span>
+		<UButton color="neutral" variant="outline" size="lg" @click="emits('discard')">{{ $t("settings_layout.discard") }}</UButton>
+		<UButton color="primary" size="lg" class="min-w-28 justify-center" @click="emits('save')">{{ $t("settings.all.save") }}</UButton>
 	</div>
 </template>
 <script setup lang="ts">

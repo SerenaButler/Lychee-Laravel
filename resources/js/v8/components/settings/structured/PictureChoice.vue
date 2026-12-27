@@ -3,7 +3,9 @@
 		role="radiogroup"
 		:aria-label="props.label"
 		class="grid gap-3"
-		:class="props.large ? 'sm:grid-cols-2' : 'grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]'"
+		:class="
+			props.large ? 'sm:grid-cols-2' : props.choices.length === 9 ? 'max-w-xl grid-cols-3' : 'grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]'
+		"
 	>
 		<label
 			v-for="choice in props.choices"
@@ -41,7 +43,7 @@ export type Choice = { id: string; label: string; note?: string; boxes?: readonl
 <script setup lang="ts">
 import PictureBoxes from "@/v8/components/settings/structured/PictureBoxes.vue";
 
-/** Radio buttons drawn as picture cards; `large` is the quick-setup size with a note per card. */
+/** Radio buttons drawn as picture cards, nine positions in three rows; `large` is the quick-setup size with a note per card. */
 const props = defineProps<{
 	choices: readonly Choice[];
 	name: string;

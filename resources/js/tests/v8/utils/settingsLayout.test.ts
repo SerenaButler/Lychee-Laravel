@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { GENERAL_LAYOUT, SETTINGS_LAYOUTS, buildTabs, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import { GENERAL_LAYOUT, SETTINGS_LAYOUTS, LANDING_LAYOUTS, buildTabs, numberRange, plainLayout, settingOptions } from "@/v8/utils/settingsLayout";
 import { LOOK_PRESETS, completeColors, readableOn } from "@/v8/utils/settingsLooks";
 import { SETUP_QUESTIONS, matchingOption, setupChanges } from "@/v8/utils/settingsQuickSetup";
 
@@ -37,6 +37,18 @@ describe("settings layout", () => {
 	it("shows a setting the layout does not know", () => {
 		const tabs = buildTabs(SETTINGS_LAYOUTS.Gallery, [config("layout"), config("brand_new_setting")]);
 		expect(tabs.at(-1)?.sections.at(-1)).toMatchObject({ id: "other", configs: [{ key: "brand_new_setting" }] });
+	});
+
+	it("puts a category without a layout into one block", () => {
+		const configs = [config("rss_enable"), config("rss_title", "string")];
+		expect(buildTabs(plainLayout("Mod RSS", configs), configs)).toMatchObject([
+			{ id: "category", icon: "lucide:rss", sections: [{ id: "", configs }] },
+		]);
+	});
+
+	it("limits only landing page settings that exist to certain layouts", () => {
+		const keys = SETTINGS_LAYOUTS["Mod Welcome"].flatMap((t) => t.sections.flatMap((s) => s.keys));
+		expect(Object.keys(LANDING_LAYOUTS).filter((k) => !keys.includes(k))).toEqual([]);
 	});
 
 	it("tells choices, numbers and texts apart", () => {

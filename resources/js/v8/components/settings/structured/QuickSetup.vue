@@ -2,16 +2,16 @@
 	<section class="overflow-hidden rounded-lg border border-primary/40 bg-(--settings-panel)">
 		<header class="flex flex-wrap items-center gap-3 settings-banner border-b border-primary/40 px-6 py-3">
 			<UIcon name="lucide:wand-sparkles" class="size-7 text-primary" />
-			<h2 class="flex-1 text-xl font-semibold text-highlighted">{{ $t("settings_layout.setup.title") }}</h2>
-			<UButton color="neutral" variant="outline" @click="emits('close')">{{ $t("settings_layout.setup.all_settings") }}</UButton>
+			<h2 class="flex-1 text-xl font-semibold text-highlighted">{{ $t("settings_layout.setup.intro") }}</h2>
+			<UButton color="neutral" variant="outline" size="lg" @click="emits('close')">{{ $t("settings_layout.setup.all_settings") }}</UButton>
 		</header>
 
-		<nav :aria-label="$t('settings_layout.setup.questions')" class="flex flex-wrap gap-1.5 border-b border-default bg-elevated px-6 py-3">
+		<nav :aria-label="$t('settings_layout.setup.questions')" class="flex flex-wrap gap-2 border-b border-default bg-elevated px-6 py-3">
 			<UButton
 				v-for="(name, i) in stepNames"
 				:key="i"
-				size="sm"
-				class="flex-auto justify-center rounded-full"
+				size="lg"
+				class="flex-auto justify-center"
 				:color="i <= step ? 'primary' : 'neutral'"
 				:variant="i === step ? 'solid' : i < step ? 'subtle' : 'outline'"
 				:aria-current="i === step ? 'step' : undefined"

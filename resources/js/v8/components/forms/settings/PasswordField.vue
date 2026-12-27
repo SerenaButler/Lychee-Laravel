@@ -10,13 +10,13 @@
 			<UBadge :color="isSet ? 'success' : 'neutral'" variant="soft">
 				{{ isSet ? $t("settings.password_field.set") : $t("settings.password_field.not_set") }}
 			</UBadge>
-			<div>
+			<div class="flex flex-col gap-2">
 				<InputPassword
 					:id="props.config.key"
 					v-model="val"
 					class="flex-1"
 					autocomplete="new-password"
-					:has-check="true"
+					:has-check="val !== ''"
 					:placeholder="$t('settings.password_field.placeholder')"
 					@update:model-value="update"
 				/>

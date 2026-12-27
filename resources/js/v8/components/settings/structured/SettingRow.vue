@@ -20,7 +20,7 @@
 						</div>
 					</template>
 				</UPopover>
-				<ResetField v-if="props.value !== props.config.value" @click="emits('update', props.config.value)" />
+				<ResetField v-if="props.pending" @click="emits('reset')" />
 			</span>
 			<span v-if="isExplained" class="text-sm text-muted" v-html="details" />
 			<span v-if="props.hint" class="text-sm text-muted">{{ props.hint }}</span>
@@ -35,20 +35,34 @@
 			:label="label"
 			@update:model-value="(v) => v !== undefined && emits('update', v)"
 		/>
+		<PasswordInput
+			v-else-if="props.config.type === 'password'"
+			:id="controlId"
+			:value="props.value"
+			:is-stored="props.config.is_set"
+			:pending="props.pending"
+			@update="(v) => emits('update', v)"
+			@reset="emits('reset')"
+			@clear="emits('clear')"
+		/>
 		<USwitch
 			v-else-if="props.config.type === '0|1'"
 			:id="controlId"
 			:model-value="props.value === '1'"
 			@update:model-value="(v) => emits('update', v ? '1' : '0')"
 		/>
-		<ColorInput
-			v-else-if="props.config.type === 'color'"
-			:id="controlId"
-			:label="label"
-			:model-value="props.value"
-			:fallback="STANDARD_ACCENT"
-			@update:model-value="(v) => emits('update', v)"
-		/>
+		<span v-else-if="props.config.type === 'color'" class="flex items-center gap-2">
+			<UButton v-if="props.value !== ''" color="neutral" variant="ghost" size="sm" @click="emits('update', '')">{{
+				$t("settings_layout.standard_color")
+			}}</UButton>
+			<ColorInput
+				:id="controlId"
+				:label="label"
+				:model-value="props.value"
+				:fallback="STANDARD_COLORS[props.config.key]"
+				@update:model-value="(v) => emits('update', v)"
+			/>
+		</span>
 		<RadioChoice
 			v-else-if="options && options.length > 0 && options.length <= MAX_RADIOS"
 			:class="{ 'w-full pb-1': options.length > 3 }"
@@ -94,12 +108,26 @@ import ColorInput from "@/v8/components/settings/structured/ColorInput.vue";
 import { trans } from "laravel-vue-i18n";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SETag from "@/v8/components/icons/SETag.vue";
+import PasswordInput from "@/v8/components/settings/structured/PasswordInput.vue";
 import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
 import PictureChoice, { type Choice } from "@/v8/components/settings/structured/PictureChoice.vue";
 import { useTranslation } from "@/composables/useTranslation";
 import { ASPECT_RATIOS } from "@/v8/utils/gallerySizes";
-import { ALWAYS_EXPLAINED, SETTING_ICONS, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
-import { LAYOUT_PICTURES, OVERLAY_PICTURES, positionPicture, ratioPicture } from "@/v8/utils/settingsPictures";
+import { ALWAYS_EXPLAINED, SETTING_ICONS, STANDARD_COLORS, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import {
+	BADGE_PICTURES,
+	HEADER_PICTURES,
+	LANDING_PICTURES,
+	LAYOUT_PICTURES,
+	LOGIN_PICTURES,
+	OVERLAY_PICTURES,
+	PAGINATION_PICTURES,
+	VIEW_PICTURES,
+	coverPicture,
+	positionPicture,
+	ratioPicture,
+	type PictureBox,
+} from "@/v8/utils/settingsPictures";
 
 /**
  * One setting: short label, the long text behind the info button, control on
@@ -110,20 +138,21 @@ const props = defineProps<{
 	config: App.Http.Resources.Models.ConfigResource;
 	value: string;
 	hint?: string;
+	/** In place of the usual label. */
+	label?: string;
+	/** `value` is an unsaved change. */
+	pending: boolean;
 }>();
 
-const emits = defineEmits<{ update: [value: string] }>();
+const emits = defineEmits<{ update: [value: string]; reset: []; clear: [] }>();
 
 const { t, tDoc, tDetails } = useTranslation();
 
 /** Up to this many options are shown as radio buttons, longer lists as a menu. */
 const MAX_RADIOS = 6;
 
-/** What an empty `primary_color` stands for. */
-const STANDARD_ACCENT = "#00a6f4";
-
 const controlId = computed(() => `setting-${props.config.key}`);
-const label = computed(() => t(`settings_layout.labels.${props.config.key}`, tDoc(props.config)));
+const label = computed(() => props.label ?? t(`settings_layout.labels.${props.config.key}`, tDoc(props.config)).replace(/\.$/, ""));
 const details = computed(() => tDetails(props.config));
 const range = computed(() => numberRange(props.config.type));
 const icon = computed(() => SETTING_ICONS[props.config.key]);
@@ -143,9 +172,15 @@ const options = computed(() =>
 		: settingOptions(props.config)?.map((o) => ({ value: o.value, label: t(o.label, o.value) })),
 );
 
+/** The options under their own names, each with its picture. */
+const drawn = (picture: (value: string) => readonly PictureBox[] | undefined): Choice[] | undefined =>
+	options.value?.map((o) => ({ id: o.value, label: o.label, boxes: picture(o.value) }));
+
 const pictures = computed<Choice[] | undefined>(() => {
 	switch (props.config.key) {
 		case "layout":
+		case "timeline_photos_layout":
+		case "search_photos_layout":
 			return [
 				{ id: "justified", label: trans("settings_layout.pictures.rows"), boxes: LAYOUT_PICTURES.justified },
 				{ id: "square", label: trans("settings_layout.pictures.squares"), boxes: LAYOUT_PICTURES.square },
@@ -163,7 +198,26 @@ const pictures = computed<Choice[] | undefined>(() => {
 			return ASPECT_RATIOS.map((ratio) => ({ id: ratio, label: ratio, boxes: ratioPicture(ratio, 1.4) }));
 		case "mod_frame_clock_position":
 		case "mod_frame_info_position":
-			return settingOptions(props.config)?.map((o) => ({ id: o.value, label: t(o.label, o.value), boxes: positionPicture(o.value) }));
+		case "landing_hero_text_position":
+		case "landing_cta_position":
+		case "watermark_position":
+			return drawn(positionPicture);
+		case "display_thumb_album_overlay":
+		case "display_thumb_photo_overlay":
+			return drawn((v) => coverPicture(24, 52, v as "always" | "hover" | "never"));
+		case "albums_pagination_ui_mode":
+		case "photos_pagination_ui_mode":
+			return drawn((v) => PAGINATION_PICTURES[v as App.Enum.PaginationMode]);
+		case "album_layout":
+			return drawn((v) => VIEW_PICTURES[v]);
+		case "album_decoration_orientation":
+			return drawn((v) => BADGE_PICTURES[v]);
+		case "album_header_size":
+			return drawn((v) => HEADER_PICTURES[v]);
+		case "landing_layout":
+			return drawn((v) => LANDING_PICTURES[v]);
+		case "landing_login_position":
+			return drawn((v) => LOGIN_PICTURES[v]);
 		default:
 			return undefined;
 	}

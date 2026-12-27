@@ -9,6 +9,7 @@ import {
 	aspectRatioOptions,
 	mapProvidersOptions,
 	toolsOptions,
+	currencyOptions,
 	defaultAlbumProtectionOptions,
 	licenseOptions,
 	overlayOptions,
@@ -27,6 +28,8 @@ type Config = App.Http.Resources.Models.ConfigResource;
  * are untouched, and a setting missing here still shows up (see `buildTabs`).
  */
 export type SettingsSection = { id: string; icon: string; keys: readonly string[] };
+/** Id of a tab that carries the name of its category. */
+export const CATEGORY_TAB = "category";
 export type SettingsTab = { id: string; icon: string; sections: readonly SettingsSection[] };
 
 export const SETTINGS_LAYOUTS: Readonly<Record<string, readonly SettingsTab[]>> = {
@@ -498,6 +501,706 @@ export const SETTINGS_LAYOUTS: Readonly<Record<string, readonly SettingsTab[]>> 
 			],
 		},
 	],
+
+	config: [
+		{
+			id: "website",
+			icon: "lucide:globe",
+			sections: [
+				{ id: "site", icon: "lucide:globe", keys: ["site_title", "site_owner", "home_page_default"] },
+				{ id: "appearance", icon: "lucide:palette", keys: ["dark_mode_enabled", "primary_color", "lang", "use_admin_dashboard"] },
+				{ id: "notifications", icon: "lucide:bell", keys: ["new_photos_notification"] },
+			],
+		},
+		{
+			id: "sharing",
+			icon: "lucide:share-2",
+			sections: [
+				{ id: "social_cards", icon: "lucide:share-2", keys: ["sm_card_album_source", "sm_card_image_url"] },
+				{ id: "sitemap", icon: "lucide:list-tree", keys: ["sitemap_enable", "sitemap_root_only", "sitemap_photos", "sitemap_images"] },
+				{ id: "embedding", icon: "lucide:code-xml", keys: ["is_embed_enabled"] },
+			],
+		},
+	],
+	"Mod Welcome": [
+		{
+			id: "landing",
+			icon: "lucide:rocket",
+			sections: [
+				{
+					id: "landing_general",
+					icon: "lucide:rocket",
+					keys: ["landing_page_enable", "landing_layout", "landing_intro_screen_enabled", "landing_animation_preset"],
+				},
+				{ id: "landing_texts", icon: "lucide:type", keys: ["landing_title", "landing_subtitle", "landing_logo", "landing_header_logo"] },
+			],
+		},
+		{
+			id: "landing_background",
+			icon: "lucide:image",
+			sections: [
+				{ id: "landing_wide", icon: "lucide:monitor", keys: ["landing_background_landscape_mode", "landing_background_landscape"] },
+				{ id: "landing_phone", icon: "lucide:smartphone", keys: ["landing_background_portrait_mode", "landing_background_portrait"] },
+				{ id: "landing_dim", icon: "lucide:sun-dim", keys: ["landing_backdrop_opacity"] },
+			],
+		},
+		{
+			id: "landing_button",
+			icon: "lucide:mouse-pointer-click",
+			sections: [
+				{
+					id: "landing_cta",
+					icon: "lucide:mouse-pointer-click",
+					keys: [
+						"landing_cta_text",
+						"landing_cta_position",
+						"landing_cta_shift_type",
+						"landing_cta_shift_x",
+						"landing_cta_shift_x_direction",
+						"landing_cta_shift_y",
+						"landing_cta_shift_y_direction",
+					],
+				},
+			],
+		},
+		{
+			id: "landing_details",
+			icon: "lucide:sliders-horizontal",
+			sections: [
+				{
+					id: "landing_hero",
+					icon: "lucide:type",
+					keys: ["landing_hero_text_position", "landing_hero_text_color", "landing_hero_text_opacity"],
+				},
+				{ id: "landing_about", icon: "lucide:info", keys: ["landing_about_enabled", "landing_about_text"] },
+				{
+					id: "landing_featured",
+					icon: "lucide:star",
+					keys: ["landing_featured_items_enabled", "landing_featured_items_mode", "landing_featured_items_count"],
+				},
+				{
+					id: "landing_meridian",
+					icon: "lucide:move-vertical",
+					keys: [
+						"landing_meridian_explore_offset",
+						"landing_meridian_explore_line_position",
+						"landing_meridian_contact_offset",
+						"landing_meridian_contact_line_position",
+					],
+				},
+				{ id: "landing_login", icon: "lucide:log-in", keys: ["landing_login_position"] },
+			],
+		},
+		{
+			id: "gallery_header",
+			icon: "lucide:panel-top",
+			sections: [
+				{
+					id: "header_image",
+					icon: "lucide:panel-top",
+					keys: [
+						"gallery_header_enabled",
+						"gallery_header_logged_in_enabled",
+						"gallery_header",
+						"gallery_header_bar_transparent",
+						"gallery_header_bar_gradient",
+						"site_logo",
+					],
+				},
+			],
+		},
+	],
+	"Mod Timeline": [
+		{
+			id: "timeline_page",
+			icon: "lucide:calendar-days",
+			sections: [
+				{
+					id: "timeline_general",
+					icon: "lucide:calendar-days",
+					keys: [
+						"timeline_page_enabled",
+						"timeline_photos_layout",
+						"timeline_photos_order",
+						"timeline_photos_pagination_limit",
+						"timeline_left_border_enabled",
+					],
+				},
+			],
+		},
+		{
+			id: "timeline_albums",
+			icon: "lucide:folder-open",
+			sections: [
+				{
+					id: "timeline_photos",
+					icon: "lucide:image",
+					keys: ["timeline_photos_enabled", "timeline_photos_public", "timeline_photos_granularity"],
+				},
+				{
+					id: "timeline_subalbums",
+					icon: "lucide:square-stack",
+					keys: ["timeline_albums_enabled", "timeline_albums_root_enabled", "timeline_albums_public", "timeline_albums_granularity"],
+				},
+			],
+		},
+		{
+			id: "timeline_dates",
+			icon: "lucide:calendar-cog",
+			sections: [
+				{
+					id: "dates_photos",
+					icon: "lucide:image",
+					keys: [
+						"timeline_photo_date_format_year",
+						"timeline_photo_date_format_month",
+						"timeline_photo_date_format_day",
+						"timeline_photo_date_format_hour",
+						"timeline_photo_date_format_hour_multi_day",
+					],
+				},
+				{
+					id: "dates_albums",
+					icon: "lucide:square-stack",
+					keys: ["timeline_album_date_format_year", "timeline_album_date_format_month", "timeline_album_date_format_day"],
+				},
+				{
+					id: "dates_quick",
+					icon: "lucide:zap",
+					keys: [
+						"timeline_quick_access_date_format_year",
+						"timeline_quick_access_date_format_month",
+						"timeline_quick_access_date_format_day",
+						"timeline_quick_access_date_format_hour",
+					],
+				},
+				{
+					id: "dates_rail",
+					icon: "lucide:ruler",
+					keys: ["date_scrubber_format_year", "date_scrubber_format_month", "date_scrubber_format_day", "date_scrubber_format_hour"],
+				},
+				{ id: "lens", icon: "lucide:zoom-in", keys: ["timeline_lens_height", "timeline_lens_falloff", "timeline_lens_magnification"] },
+			],
+		},
+	],
+
+	access_permissions: [
+		{
+			id: "category",
+			icon: "lucide:shield-check",
+			sections: [
+				{
+					id: "perm_access",
+					icon: "lucide:lock-keyhole",
+					keys: [
+						"login_required",
+						"login_required_root_only",
+						"gallery_password",
+						"gallery_password_cookie_lifetime",
+						"unlock_password_photos_with_url_param",
+					],
+				},
+				{
+					id: "perm_sharing",
+					icon: "lucide:download",
+					keys: ["grants_full_photo_access", "grants_download", "download_follows_full_photo_access", "share_button_visible"],
+				},
+				{
+					id: "perm_sizes",
+					icon: "lucide:ban",
+					keys: [
+						"disable_thumb_download",
+						"disable_thumb2x_download",
+						"disable_small_download",
+						"disable_small2x_download",
+						"disable_medium_download",
+						"disable_medium2x_download",
+					],
+				},
+			],
+		},
+	],
+	import: [
+		{
+			id: "category",
+			icon: "lucide:import",
+			sections: [
+				{
+					id: "import_server",
+					icon: "lucide:folder-input",
+					keys: ["import_root_folder_as_album", "delete_imported", "import_via_symlink", "skip_duplicates_early", "import_scope_to_owner"],
+				},
+				{
+					id: "import_url",
+					icon: "lucide:link",
+					keys: [
+						"import_via_url_require_https",
+						"import_via_url_forbidden_localhost",
+						"import_via_url_forbidden_local_ip",
+						"import_via_url_forbidden_ports",
+						"import_via_url_block_redirect",
+						"import_via_url_max_size",
+					],
+				},
+				{
+					id: "import_sync",
+					icon: "lucide:refresh-cw",
+					keys: ["sync_users_server_paths", "sync_dry_run", "sync_delete_missing_photos", "sync_delete_missing_albums"],
+				},
+			],
+		},
+	],
+	"Mod Map": [
+		{
+			id: "category",
+			icon: "lucide:map",
+			sections: [
+				{
+					id: "map",
+					icon: "lucide:map",
+					keys: ["map_display", "map_display_public", "map_provider", "map_display_direction", "map_include_subalbums"],
+				},
+				{
+					id: "places",
+					icon: "lucide:map-pin",
+					keys: ["location_decoding", "location_decoding_timeout", "location_show", "location_show_public"],
+				},
+				{ id: "coordinates", icon: "lucide:crosshair", keys: ["gps_coordinate_display", "gps_coordinate_display_public"] },
+			],
+		},
+	],
+	"Mod Cache": [
+		{
+			id: "category",
+			icon: "lucide:database-zap",
+			sections: [
+				{ id: "cache_responses", icon: "lucide:zap", keys: ["cache_enabled", "cache_ttl", "cache_event_logging"] },
+				{ id: "cache_lists", icon: "lucide:list", keys: ["managed_cache_enabled", "managed_cache_ttl", "managed_cache_albums_enabled"] },
+			],
+		},
+	],
+	"Mod Rating": [
+		{
+			id: "category",
+			icon: "lucide:star",
+			sections: [
+				{ id: "rating_general", icon: "lucide:star", keys: ["rating_enabled", "rating_public", "rating_show_only_when_user_rated"] },
+				{
+					id: "rating_photo",
+					icon: "lucide:image",
+					keys: ["rating_photo_view_mode", "rating_show_avg_in_photo_view", "rating_show_avg_in_details"],
+				},
+				{ id: "rating_album", icon: "lucide:layout-grid", keys: ["rating_album_view_mode", "rating_show_avg_in_album_view"] },
+			],
+		},
+	],
+	"Mod NSFW": [
+		{
+			id: "category",
+			icon: "lucide:eye-off",
+			sections: [
+				{ id: "nsfw_albums", icon: "lucide:eye-off", keys: ["nsfw_visible", "nsfw_blur", "flow_blur_nsfw_enabled"] },
+				{
+					id: "nsfw_warnings",
+					icon: "lucide:triangle-alert",
+					keys: ["nsfw_warning", "nsfw_warning_admin", "nsfw_banner_blur_backdrop", "nsfw_banner_override"],
+				},
+				{
+					id: "nsfw_hidden",
+					icon: "lucide:filter-x",
+					keys: [
+						"hide_nsfw_in_smart_albums",
+						"hide_nsfw_in_tag_albums",
+						"hide_nsfw_in_tag_listing",
+						"hide_nsfw_in_person_albums",
+						"hide_nsfw_in_search",
+						"hide_nsfw_in_map",
+						"hide_nsfw_in_timeline",
+						"hide_nsfw_in_flow",
+						"hide_nsfw_in_frame",
+						"hide_nsfw_in_rss",
+						"hide_nsfw_in_landing_page",
+						"hide_nsfw_in_sitemap",
+					],
+				},
+			],
+		},
+	],
+	"Mod Pro": [
+		{
+			id: "pro_albums",
+			icon: "lucide:images",
+			sections: [
+				{
+					id: "album_header",
+					icon: "lucide:panel-top",
+					keys: ["album_enhanced_display_enabled", "album_header_size", "album_header_landing_title_enabled"],
+				},
+				{ id: "favourites", icon: "lucide:heart", keys: ["client_side_favourite_enabled"] },
+				{ id: "culling", icon: "lucide:flag", keys: ["culling_enabled", "culling_visibility", "rejected_photos_visibility"] },
+				{
+					id: "comments",
+					icon: "lucide:message-square",
+					keys: ["comments_enabled", "comments_default", "comments_guest_enabled", "comments_guest_default"],
+				},
+			],
+		},
+		{
+			id: "pro_statistics",
+			icon: "lucide:chart-column",
+			sections: [
+				{ id: "stats_general", icon: "lucide:chart-column", keys: ["metrics_enabled", "metrics_logged_in_users_enabed", "metrics_access"] },
+				{
+					id: "stats_live",
+					icon: "lucide:activity",
+					keys: [
+						"live_metrics_enabled",
+						"live_metrics_access",
+						"live_metrics_max_time",
+						"live_metrics_result_limit",
+						"live_metrics_cleanup",
+					],
+				},
+			],
+		},
+	],
+	"Mod Privacy": [
+		{
+			id: "category",
+			icon: "lucide:shield",
+			sections: [
+				{
+					id: "privacy_links",
+					icon: "lucide:link",
+					keys: [
+						"temporary_image_link_enabled",
+						"temporary_image_link_when_logged_in",
+						"temporary_image_link_when_admin",
+						"temporary_image_link_life_in_seconds",
+						"secure_image_link_enabled",
+					],
+				},
+				{ id: "privacy_details", icon: "lucide:info", keys: ["exif_disabled_for_all", "file_name_hidden"] },
+			],
+		},
+	],
+	"Mod Flow": [
+		{
+			id: "flow_page",
+			icon: "lucide:newspaper",
+			sections: [
+				{ id: "flow_general", icon: "lucide:newspaper", keys: ["flow_enabled", "flow_public"] },
+				{
+					id: "flow_content",
+					icon: "lucide:folder-open",
+					keys: ["flow_strategy", "flow_base", "flow_include_sub_albums", "flow_include_photos_from_children", "flow_max_items"],
+				},
+			],
+		},
+		{
+			id: "flow_posts",
+			icon: "lucide:eye",
+			sections: [
+				{
+					id: "flow_look",
+					icon: "lucide:layout-list",
+					keys: ["flow_compact_mode_enabled", "flow_open_album_on_click", "flow_display_open_album_button", "flow_display_statistics"],
+				},
+				{
+					id: "flow_images",
+					icon: "lucide:images",
+					keys: [
+						"flow_image_header_enabled",
+						"flow_image_header_cover",
+						"flow_image_header_height",
+						"flow_highlight_first_picture",
+						"flow_carousel_enabled",
+						"flow_carousel_height",
+					],
+				},
+				{
+					id: "flow_dates",
+					icon: "lucide:calendar-days",
+					keys: ["flow_min_max_enabled", "flow_min_max_order", "date_format_flow_min_max", "date_format_flow_published"],
+				},
+			],
+		},
+	],
+	"Mod Watermarker": [
+		{
+			id: "watermark_picture",
+			icon: "lucide:stamp",
+			sections: [
+				{ id: "wm_general", icon: "lucide:stamp", keys: ["watermark_enabled", "watermark_optout_disabled"] },
+				{
+					id: "wm_pictures",
+					icon: "lucide:image",
+					keys: ["watermark_photo_id", "watermark_auto_color", "watermark_photo_id_dark", "watermark_dark_threshold"],
+				},
+				{
+					id: "wm_where",
+					icon: "lucide:eye",
+					keys: ["watermark_public", "watermark_logged_in_users_enabled", "watermark_original", "watermark_random_path"],
+				},
+			],
+		},
+		{
+			id: "watermark_look",
+			icon: "lucide:move",
+			sections: [
+				{ id: "wm_size", icon: "lucide:scaling", keys: ["watermark_size", "watermark_opacity"] },
+				{
+					id: "wm_position",
+					icon: "lucide:move",
+					keys: [
+						"watermark_position",
+						"watermark_shift_type",
+						"watermark_shift_x",
+						"watermark_shift_x_direction",
+						"watermark_shift_y",
+						"watermark_shift_y_direction",
+					],
+				},
+			],
+		},
+	],
+	"Mod Webshop": [
+		{
+			id: "shop",
+			icon: "lucide:shopping-cart",
+			sections: [
+				{
+					id: "shop_general",
+					icon: "lucide:shopping-cart",
+					keys: ["webshop_enabled", "webshop_offline", "webshop_currency", "webshop_allow_guest_checkout"],
+				},
+				{
+					id: "shop_legal",
+					icon: "lucide:scale",
+					keys: ["webshop_terms_url", "webshop_privacy_url", "webshop_lycheeorg_disclaimer_enabled"],
+				},
+				{ id: "shop_orders", icon: "lucide:package-check", keys: ["webshop_auto_fulfill_enabled", "webshop_manual_fulfill_enabled"] },
+			],
+		},
+		{
+			id: "shop_items",
+			icon: "lucide:tag",
+			sections: [
+				{
+					id: "shop_defaults",
+					icon: "lucide:tag",
+					keys: ["webshop_default_description", "webshop_default_price_cents", "webshop_default_license", "webshop_default_size"],
+				},
+			],
+		},
+	],
+	contact: [
+		{
+			id: "contact_form",
+			icon: "lucide:mail",
+			sections: [
+				{
+					id: "contact_general",
+					icon: "lucide:mail",
+					keys: ["contact_form_enabled", "contact_form_security_question", "contact_form_security_answer"],
+				},
+				{
+					id: "contact_where",
+					icon: "lucide:eye",
+					keys: ["contact_form_enabled_on_gallery", "contact_form_enabled_on_album", "contact_form_enabled_for_logged_in"],
+				},
+				{
+					id: "contact_privacy",
+					icon: "lucide:shield-check",
+					keys: ["contact_form_custom_consent_required", "contact_form_custom_privacy_url", "contact_form_custom_consent_text"],
+				},
+			],
+		},
+		{
+			id: "contact_texts",
+			icon: "lucide:type",
+			sections: [
+				{
+					id: "contact_labels",
+					icon: "lucide:type",
+					keys: [
+						"contact_form_header",
+						"contact_form_headline",
+						"contact_form_contact_method",
+						"contact_form_message_label",
+						"contact_form_message_answer",
+						"contact_form_custom_submit_button_text",
+						"contact_form_thank_you_message",
+					],
+				},
+			],
+		},
+	],
+	"AI Vision": [
+		{
+			id: "ai_faces",
+			icon: "lucide:scan-face",
+			sections: [
+				{ id: "ai_general", icon: "lucide:brain", keys: ["ai_vision_enabled"] },
+				{
+					id: "ai_recognition",
+					icon: "lucide:scan-face",
+					keys: [
+						"ai_vision_face_enabled",
+						"ai_vision_face_permission_mode",
+						"ai_vision_face_recognition_warning",
+						"ai_vision_face_allow_user_claim",
+						"ai_vision_face_selfie_confidence_threshold",
+						"ai_vision_face_person_is_searchable_default",
+						"ai_vision_face_queue_limit",
+					],
+				},
+				{
+					id: "ai_display",
+					icon: "lucide:eye",
+					keys: [
+						"ai_vision_face_overlay_enabled",
+						"ai_vision_face_overlay_default_visibility",
+						"ai_vision_face_birthdate_display_enabled",
+						"ai_vision_face_age_display_enabled",
+					],
+				},
+			],
+		},
+		{
+			id: "ai_nsfw",
+			icon: "lucide:eye-off",
+			sections: [
+				{
+					id: "ai_detection",
+					icon: "lucide:scan-search",
+					keys: ["ai_vision_nsfw_enabled", "ai_vision_nsfw_preset", "ai_vision_nsfw_scan_trusted_users"],
+				},
+				{
+					id: "ai_actions",
+					icon: "lucide:shield-alert",
+					keys: [
+						"ai_vision_nsfw_check_block_action",
+						"ai_vision_nsfw_monitor_block_action",
+						"ai_vision_nsfw_trust_but_verify_block_action",
+						"ai_vision_nsfw_trust_block_action",
+						"ai_vision_nsfw_sensitive_album_action",
+						"ai_vision_nsfw_sensitive_no_album_action",
+					],
+				},
+				{
+					id: "ai_scan",
+					icon: "lucide:hourglass",
+					keys: [
+						"ai_vision_nsfw_monitor_hide_on_scan",
+						"ai_vision_nsfw_trust_but_verify_hide_on_scan",
+						"ai_vision_nsfw_trust_hide_on_scan",
+					],
+				},
+			],
+		},
+	],
+	gestures: [
+		{
+			id: "category",
+			icon: "lucide:hand",
+			sections: [
+				{
+					id: "gestures_mouse",
+					icon: "lucide:mouse-pointer-click",
+					keys: ["photo_click_action", "is_scroll_to_navigate_photos_enabled", "is_swipe_vertically_to_go_back_enabled"],
+				},
+				{
+					id: "minimap",
+					icon: "lucide:map",
+					keys: [
+						"is_photo_minimap_enabled",
+						"photo_minimap_idle_opacity",
+						"is_photo_minimap_enabled_mobile",
+						"photo_minimap_idle_opacity_mobile",
+						"photo_minimap_fade_delay",
+					],
+				},
+			],
+		},
+	],
+	"Users Management": [
+		{
+			id: "users_accounts",
+			icon: "lucide:users",
+			sections: [
+				{
+					id: "signup",
+					icon: "lucide:user-plus",
+					keys: ["user_registration_enabled", "oauth_create_user_on_first_attempt", "user_invitation_ttl", "default_user_quota"],
+				},
+				{
+					id: "new_user_rights",
+					icon: "lucide:key-round",
+					keys: [
+						"grant_new_user_upload_rights",
+						"grant_new_user_modification_rights",
+						"grant_new_user_share_rights",
+						"grant_new_user_edit_rights",
+					],
+				},
+				{
+					id: "login",
+					icon: "lucide:log-in",
+					keys: ["allow_username_change", "email_login_enabled", "magic_link_enabled", "magic_link_lifetime"],
+				},
+			],
+		},
+		{
+			id: "users_moderation",
+			icon: "lucide:shield-check",
+			sections: [
+				{ id: "trust", icon: "lucide:badge-check", keys: ["default_user_trust_level", "guest_upload_trust_level"] },
+				{
+					id: "moderation",
+					icon: "lucide:shield-check",
+					keys: [
+						"moderation_history_log_system",
+						"moderation_history_log_approvals",
+						"moderation_history_log_nsfw_holds",
+						"moderation_skip_delete_confirmation",
+					],
+				},
+			],
+		},
+	],
+	Admin: [
+		{
+			id: "admin_general",
+			icon: "lucide:settings",
+			sections: [
+				{
+					id: "updates",
+					icon: "lucide:refresh-cw",
+					keys: ["check_for_updates", "update_check_every_days", "version", "hide_version_number"],
+				},
+				{
+					id: "settings_view",
+					icon: "lucide:sliders-horizontal",
+					keys: ["default_expert_settings", "default_all_settings", "default_old_settings"],
+				},
+				{ id: "keyboard", icon: "lucide:keyboard", keys: ["show_keybinding_help_button", "show_keybinding_help_popup"] },
+				{ id: "other_admin", icon: "lucide:ellipsis", keys: ["dropbox_key", "owner_id", "enable_propagate_unlock_option"] },
+			],
+		},
+		{
+			id: "admin_server",
+			icon: "lucide:server",
+			sections: [
+				{
+					id: "maintenance",
+					icon: "lucide:wrench",
+					keys: ["maintenance_processing_limit", "disable_recursive_permission_check", "log_max_num_line"],
+				},
+				{ id: "archives", icon: "lucide:file-archive", keys: ["zip_deflate_level", "zip64"] },
+			],
+		},
+	],
 };
 
 /** The "General" page: the everyday settings, picked from all categories. */
@@ -552,6 +1255,63 @@ export const SETTING_ICONS: Readonly<Record<string, string>> = {
 	sm_reddit_url: "social:reddit",
 };
 
+/** Only on the "all settings" page: the installed version and an address nothing uses yet. */
+export const HIDDEN_SETTINGS: readonly string[] = ["version", "email"];
+
+/** Layout of a category without one of its own: every setting in one block. */
+export function plainLayout(cat: string, configs: Config[]): SettingsTab[] {
+	return [
+		{
+			id: CATEGORY_TAB,
+			icon: CATEGORY_ICONS[cat] ?? DEFAULT_CATEGORY_ICON,
+			sections: [{ id: "", icon: DEFAULT_CATEGORY_ICON, keys: configs.map((c) => c.key) }],
+		},
+	];
+}
+
+/** Landing page pictures: the setting that says what kind of value is entered; its other choices need none. */
+export const PICTURE_SOURCES: Readonly<Record<string, string>> = {
+	landing_background_landscape: "landing_background_landscape_mode",
+	landing_background_portrait: "landing_background_portrait_mode",
+};
+export const SOURCES_WITH_VALUE: readonly string[] = ["static", "photo_id", "random_from_album"];
+
+/** Landing page settings that have no effect in every layout, with the layouts that use them. */
+export const LANDING_LAYOUTS: Readonly<Record<string, readonly string[]>> = {
+	landing_hero_text_position: ["portfolio"],
+	landing_hero_text_color: ["portfolio"],
+	landing_hero_text_opacity: ["portfolio"],
+	landing_cta_text: ["classic", "portfolio", "meridian"],
+	landing_cta_position: ["classic", "portfolio"],
+	landing_cta_shift_type: ["classic", "portfolio"],
+	landing_cta_shift_x: ["classic", "portfolio"],
+	landing_cta_shift_x_direction: ["classic", "portfolio"],
+	landing_cta_shift_y: ["classic", "portfolio"],
+	landing_cta_shift_y_direction: ["classic", "portfolio"],
+	landing_about_enabled: ["portfolio", "studio"],
+	landing_about_text: ["portfolio", "studio"],
+	landing_featured_items_enabled: ["portfolio"],
+	landing_featured_items_mode: ["portfolio"],
+	landing_featured_items_count: ["portfolio"],
+	landing_meridian_explore_offset: ["meridian"],
+	landing_meridian_explore_line_position: ["meridian"],
+	landing_meridian_contact_offset: ["meridian"],
+	landing_meridian_contact_line_position: ["meridian"],
+	landing_login_position: ["studio"],
+};
+
+/** What an empty colour setting stands for (light mode). */
+export const STANDARD_COLORS: Readonly<Record<string, string>> = {
+	primary_color: "#00a6f4",
+	secondary_color: "#615fff",
+	success_color: "#00bc7d",
+	info_color: "#00b8db",
+	warning_color: "#fe9a00",
+	error_color: "#ff2056",
+	neutral_color: "#62748e",
+	landing_hero_text_color: "#ffffff",
+};
+
 /** Settings whose long text is always visible, because they can expose photos. */
 export const ALWAYS_EXPLAINED: readonly string[] = [
 	"SA_override_visibility",
@@ -574,6 +1334,10 @@ export const CATEGORY_ICONS: Readonly<Record<string, string>> = {
 	"Theme Colors": "lucide:palette",
 	access_permissions: "lucide:shield-check",
 	import: "lucide:import",
+	"Mod Search": "lucide:search",
+	"Mod RSS": "lucide:rss",
+	"Mod Back Button": "lucide:undo-2",
+	"Mod Renamer": "lucide:text-cursor-input",
 };
 
 export type BuiltSection = { id: string; icon: string; configs: Config[] };
@@ -631,6 +1395,12 @@ export function settingOptions(config: Pick<Config, "key" | "type">): readonly S
 	const named = NAMED_OPTIONS[config.key];
 	if (named !== undefined) {
 		return named;
+	}
+	if (config.type === "0|1|2") {
+		return toolsOptions;
+	}
+	if (config.type === "currency") {
+		return currencyOptions;
 	}
 	if (config.type === "0|1" || !config.type.includes("|")) {
 		return null;

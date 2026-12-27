@@ -1,5 +1,5 @@
 <template>
-	<SettingsCard icon="lucide:swatch-book" :title="$t('settings_layout.looks.editor_title')">
+	<SettingsCard>
 		<div class="flex flex-col gap-3 border-b border-default px-5 py-4">
 			<p>{{ $t("settings_layout.looks.editor_intro") }}</p>
 			<p class="hidden font-semibold dark:block">{{ $t("settings_layout.looks.editor_dark") }}</p>

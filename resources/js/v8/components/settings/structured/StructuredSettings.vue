@@ -1,75 +1,43 @@
 <template>
 	<div class="flex flex-col items-stretch gap-6 xl:flex-row xl:items-start">
-		<div class="min-w-0 flex-1">
-			<div
-				v-if="tabs.length > 1"
-				role="tablist"
-				:aria-label="$t('settings_layout.areas')"
-				class="no-scrollbar relative z-10 -mb-px flex items-end gap-1 overflow-x-auto overflow-y-hidden px-3"
+		<TabFrame v-if="activeTab" v-model:active="activeId" :tabs="tabLabels" class="flex-1">
+			<slot v-if="activeTab.id === tabs[0].id" name="intro" />
+			<SettingsCard
+				v-for="section in visibleSections"
+				:key="section.id"
+				:icon="section.icon"
+				:title="section.id === '' ? undefined : $t(`settings_layout.sections.${section.id}`)"
 			>
-				<button
-					v-for="(tab, i) in tabs"
-					:id="`settings-tab-${tab.id}`"
-					:key="tab.id"
-					type="button"
-					role="tab"
-					:aria-selected="tab.id === activeTab?.id"
-					:aria-controls="`settings-panel-${tab.id}`"
-					:tabindex="tab.id === activeTab?.id ? 0 : -1"
-					class="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-t-lg border border-accented px-3.5 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary"
-					:class="
-						tab.id === activeTab?.id
-							? 'h-12 border-t-4 border-t-primary bg-(--settings-panel) font-semibold text-highlighted [border-bottom-color:var(--settings-panel)]'
-							: 'settings-head h-10 bg-elevated text-toned hover:bg-accented'
-					"
-					@click="activeId = tab.id"
-					@keydown="(e) => onTabKey(e, i)"
-				>
-					<UIcon :name="tab.icon" class="size-4.5" :class="{ 'text-primary': tab.id === activeTab?.id }" />
-					{{ $t(`settings_layout.tabs.${tab.id}`) }}
-				</button>
-			</div>
-
-			<div
-				v-if="activeTab"
-				:id="`settings-panel-${activeTab.id}`"
-				:role="tabs.length > 1 ? 'tabpanel' : undefined"
-				:aria-labelledby="tabs.length > 1 ? `settings-tab-${activeTab.id}` : undefined"
-				class="flex flex-col gap-5 rounded-lg border border-accented bg-(--settings-panel) p-5"
+				<div class="divide-y divide-default">
+					<SettingRow
+						v-for="config in section.configs"
+						:key="config.key"
+						:config="config"
+						:value="valueOf(config.key) ?? config.value"
+						:hint="hintOf(config)"
+						:label="sourceOf(config) && $t(`settings_layout.picture_values.${sourceOf(config)}`)"
+						:pending="props.modified.some((m) => m.key === config.key)"
+						@update="(v) => update(config, v)"
+						@reset="emits('reset', config.key)"
+						@clear="emits('filled', config.key, '')"
+					/>
+				</div>
+			</SettingsCard>
+			<slot :name="activeTab.id" />
+			<p v-if="missing" class="py-6 text-center text-muted">{{ $t("settings_layout.available_when", { setting: missing }) }}</p>
+			<UButton
+				v-if="expertCount > 0"
+				block
+				color="primary"
+				variant="subtle"
+				size="lg"
+				icon="lucide:sliders-horizontal"
+				:aria-expanded="showsExpert"
+				@click="expertTabs[activeTab.id] = !showsExpert"
 			>
-				<SettingsCard
-					v-for="section in visibleSections"
-					:key="section.id"
-					:icon="section.icon"
-					:title="$t(`settings_layout.sections.${section.id}`)"
-				>
-					<div class="divide-y divide-default">
-						<SettingRow
-							v-for="config in section.configs"
-							:key="config.key"
-							:config="config"
-							:value="valueOf(config.key) ?? config.value"
-							:hint="hintOf(config)"
-							@update="(v) => update(config, v)"
-						/>
-					</div>
-				</SettingsCard>
-				<slot :name="activeTab.id" />
-				<p v-if="missing" class="py-6 text-center text-muted">{{ $t("settings_layout.available_when", { setting: missing }) }}</p>
-				<UButton
-					v-if="expertCount > 0"
-					block
-					color="primary"
-					variant="subtle"
-					size="lg"
-					icon="lucide:sliders-horizontal"
-					:aria-expanded="showsExpert"
-					@click="expertTabs[activeTab.id] = !showsExpert"
-				>
-					{{ showsExpert ? $t("settings_layout.hide_advanced") : $t("settings_layout.show_advanced", { count: String(expertCount) }) }}
-				</UButton>
-			</div>
-		</div>
+				{{ showsExpert ? $t("settings_layout.hide_advanced") : $t("settings_layout.show_advanced", { count: String(expertCount) }) }}
+			</UButton>
+		</TabFrame>
 		<SettingsPreview
 			v-if="props.preview"
 			:configs="props.configs"
@@ -80,16 +48,24 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { trans } from "laravel-vue-i18n";
 import SettingRow from "@/v8/components/settings/structured/SettingRow.vue";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import TabFrame from "@/v8/components/settings/structured/TabFrame.vue";
 import SettingsPreview from "@/v8/components/settings/structured/SettingsPreview.vue";
 import { useTranslation } from "@/composables/useTranslation";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { useLtRorRtL } from "@/utils/Helpers";
-import { buildTabs, type SettingsTab } from "@/v8/utils/settingsLayout";
+import {
+	CATEGORY_TAB,
+	HIDDEN_SETTINGS,
+	LANDING_LAYOUTS,
+	PICTURE_SOURCES,
+	SOURCES_WITH_VALUE,
+	buildTabs,
+	type SettingsTab,
+} from "@/v8/utils/settingsLayout";
 
 type Config = App.Http.Resources.Models.ConfigResource;
 type Change = App.Http.Resources.Editable.EditableConfigResource;
@@ -98,6 +74,8 @@ type Change = App.Http.Resources.Editable.EditableConfigResource;
 const props = defineProps<{
 	layout: readonly SettingsTab[];
 	configs: Config[];
+	/** Name of the category, for a layout with one tab named after it. */
+	title?: string;
 	/** Every config across all categories, as a required key may live elsewhere. */
 	allConfigs: Config[];
 	modified: Change[];
@@ -111,12 +89,29 @@ const emits = defineEmits<{
 }>();
 
 const { t, tDoc } = useTranslation();
-const { isLTR } = useLtRorRtL();
 const { is_expert_mode } = storeToRefs(useLycheeStateStore());
 
-const tabs = computed(() => buildTabs(props.layout, props.configs));
-const activeId = ref<string>();
-const activeTab = computed(() => tabs.value.find((tab) => tab.id === activeId.value) ?? tabs.value[0]);
+/** Without what this page never shows, and without what the chosen landing page layout does not use. */
+const shownConfigs = computed(() =>
+	props.configs.filter((c) => !HIDDEN_SETTINGS.includes(c.key) && (LANDING_LAYOUTS[c.key]?.includes(valueOf("landing_layout") ?? "") ?? true)),
+);
+
+const tabs = computed(() => buildTabs(props.layout, shownConfigs.value));
+const tabLabels = computed(() =>
+	tabs.value.map((tab) => ({
+		id: tab.id,
+		icon: tab.icon,
+		label: tab.id === CATEGORY_TAB && props.title ? props.title : trans(`settings_layout.tabs.${tab.id}`),
+	})),
+);
+const chosenId = ref<string>();
+const activeTab = computed(() => tabs.value.find((tab) => tab.id === chosenId.value) ?? tabs.value[0]);
+const activeId = computed<string>({
+	get: () => activeTab.value?.id ?? "",
+	set: (id) => {
+		chosenId.value = id;
+	},
+});
 
 const expertTabs = ref<Record<string, boolean>>({});
 const showsExpert = computed(() => expertTabs.value[activeTab.value?.id ?? ""] ?? is_expert_mode.value);
@@ -126,8 +121,15 @@ function valueOf(key: string): string | undefined {
 	return props.modified.find((m) => m.key === key)?.value ?? props.allConfigs.find((c) => c.key === key)?.value;
 }
 
+/** For a picture setting: where the picture comes from. */
+function sourceOf(config: Config): string | undefined {
+	const key = PICTURE_SOURCES[config.key];
+	return key === undefined ? undefined : valueOf(key);
+}
+
 function isAvailable(config: Config): boolean {
-	return config.required_keys.every((k) => valueOf(k) === "1");
+	const source = sourceOf(config);
+	return config.required_keys.every((k) => valueOf(k) === "1") && (source === undefined || SOURCES_WITH_VALUE.includes(source));
 }
 
 const visibleSections = computed(() =>
@@ -163,18 +165,5 @@ function update(config: Config, value: string): void {
 	} else {
 		emits("filled", config.key, value);
 	}
-}
-
-function onTabKey(event: KeyboardEvent, index: number): void {
-	const last = tabs.value.length - 1;
-	const forward = isLTR() ? "ArrowRight" : "ArrowLeft";
-	const backward = isLTR() ? "ArrowLeft" : "ArrowRight";
-	const target = { [forward]: index === last ? 0 : index + 1, [backward]: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
-	if (target === undefined) {
-		return;
-	}
-	event.preventDefault();
-	activeId.value = tabs.value[target].id;
-	nextTick(() => document.getElementById(`settings-tab-${tabs.value[target].id}`)?.focus());
 }
 </script>

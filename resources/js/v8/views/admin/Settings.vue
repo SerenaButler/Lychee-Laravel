@@ -6,7 +6,7 @@
 		</template>
 		{{ $t("settings.title") }}
 		<template v-if="tab !== 'all'" #right>
-			<SettingsLookSwitch v-model="look" />
+			<SettingsLookSwitch v-model="look" @edit="open('look')" />
 		</template>
 	</UHeader>
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
@@ -115,18 +115,23 @@
 						</nav>
 					</div>
 					<div class="w-full min-w-0 mt-2" :class="{ 'max-w-4xl': tab !== 'Gallery' && tab !== 'quick-setup' }">
-						<QuickSetup
+						<TabFrame
 							v-if="tab === 'quick-setup' && galleryConfigs.length > 0"
-							:configs="galleryConfigs"
-							:value-of="valueOf"
-							@close="open('Gallery')"
-							@apply="
-								(changes) => {
-									apply(changes);
-									open('Gallery');
-								}
-							"
-						/>
+							active="page"
+							:tabs="pageTab('lucide:wand-sparkles', 'settings_layout.setup.title')"
+						>
+							<QuickSetup
+								:configs="galleryConfigs"
+								:value-of="valueOf"
+								@close="open('Gallery')"
+								@apply="
+									(changes) => {
+										apply(changes);
+										open('Gallery');
+									}
+								"
+							/>
+						</TabFrame>
 						<StructuredSettings
 							v-if="tab === ''"
 							:layout="GENERAL_LAYOUT"
@@ -138,39 +143,50 @@
 						>
 							<template #system><General :configs="configs" :hash="hash" @refresh="load" /></template>
 						</StructuredSettings>
-						<SettingsLookEditor v-if="tab === 'look'" v-model:look="look" v-model:colors="lookColors" />
-						<div v-if="tab === 'CssJs'" class="rounded-lg border border-accented bg-default p-5 pt-6"><CssJs /></div>
+						<TabFrame v-if="tab === 'look'" active="page" :tabs="pageTab('lucide:swatch-book', 'settings_layout.looks.editor_title')">
+							<SettingsLookEditor v-model:look="look" v-model:colors="lookColors" />
+						</TabFrame>
+						<TabFrame v-if="tab === 'CssJs'" active="page" :tabs="pageTab('lucide:code', 'settings.cssjs.header')"><CssJs /></TabFrame>
 						<template v-for="config in configs" :key="config.cat">
 							<StructuredSettings
-								v-if="tab === config.cat && structuredLayout"
-								:layout="structuredLayout"
+								v-if="tab === config.cat && !is_old_style"
+								:layout="SETTINGS_LAYOUTS[config.cat] ?? plainLayout(config.cat, config.configs)"
+								:title="tCatName({ key: config.cat, name: config.name })"
 								:configs="config.configs"
 								:all-configs="allConfigs"
 								:modified="modified"
 								:preview="config.cat === 'Gallery'"
 								@filled="update"
 								@reset="reset"
-							/>
-							<SettingsCard
-								v-else-if="tab === config.cat"
-								:title="tCatName({ key: config.cat, name: config.name })"
-								:icon="CATEGORY_ICONS[config.cat] ?? DEFAULT_CATEGORY_ICON"
 							>
-								<div class="p-5">
-									<div
-										v-if="tCatDesc({ key: config.cat, description: config.description })"
-										class="configDescription w-full text-highlighted pl-6 pb-8"
-										v-html="tCatDesc({ key: config.cat, description: config.description })"
-									></div>
-									<ConfigGroup
-										:configs="config.configs"
-										:all-configs="allConfigs"
-										:modified="modified"
-										@filled="update"
-										@reset="reset"
-									/>
-								</div>
-							</SettingsCard>
+								<template v-if="descriptionOf(config) !== ''" #intro>
+									<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+										<p class="configDescription flex-1 basis-80 text-toned" v-html="descriptionOf(config)" />
+										<UButton v-if="config.cat === 'Mod Welcome'" size="lg" icon="lucide:eye" :to="{ name: 'landing-config' }">{{
+											$t("settings_layout.live_editor")
+										}}</UButton>
+									</div>
+								</template>
+							</StructuredSettings>
+							<TabFrame
+								v-else-if="tab === config.cat"
+								active="page"
+								:tabs="[
+									{
+										id: 'page',
+										icon: CATEGORY_ICONS[config.cat] ?? DEFAULT_CATEGORY_ICON,
+										label: tCatName({ key: config.cat, name: config.name }),
+									},
+								]"
+							>
+								<ConfigGroup
+									:configs="config.configs"
+									:all-configs="allConfigs"
+									:modified="modified"
+									@filled="update"
+									@reset="reset"
+								/>
+							</TabFrame>
 						</template>
 					</div>
 				</div>
@@ -187,7 +203,8 @@ import { ref } from "vue";
 import { computed } from "vue";
 import SettingsService from "@/services/settings-service";
 import { loadLanguageAsync, trans } from "laravel-vue-i18n";
-import { onMounted } from "vue";
+import { onMounted, onUnmounted } from "vue";
+import { useDarkMode } from "@/v8/composables/useDarkMode";
 import { useSplitter } from "@/composables/album/splitter";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import ConfirmSave from "@/v8/components/settings/ConfirmSave.vue";
@@ -201,9 +218,9 @@ import SettingsLookEditor from "@/v8/components/settings/SettingsLookEditor.vue"
 import QuickSetup from "@/v8/components/settings/structured/QuickSetup.vue";
 import { DEFAULT_LOOK, SETTINGS_LOOKS, completeColors, lookVariables, type LookColors, type SettingsLook } from "@/v8/utils/settingsLooks";
 import { useLocalStorage } from "@vueuse/core";
-import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import TabFrame from "@/v8/components/settings/structured/TabFrame.vue";
 import StructuredSettings from "@/v8/components/settings/structured/StructuredSettings.vue";
-import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, GENERAL_LAYOUT, SETTINGS_LAYOUTS } from "@/v8/utils/settingsLayout";
+import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, GENERAL_LAYOUT, SETTINGS_LAYOUTS, plainLayout } from "@/v8/utils/settingsLayout";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import { useTranslation } from "@/composables/useTranslation";
@@ -245,8 +262,14 @@ const { is_old_style } = storeToRefs(useLycheeStateStore());
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
 
-/** Tabs and sections of the current category, if it has any; the old style shows every setting as raw text and keeps the flat list. */
-const structuredLayout = computed(() => (is_old_style.value ? undefined : SETTINGS_LAYOUTS[tab.value]));
+/** The one tab of a page that is not a settings category. */
+function pageTab(icon: string, label: string): { id: string; icon: string; label: string }[] {
+	return [{ id: "page", icon, label: trans(label) }];
+}
+
+function descriptionOf(config: App.Http.Resources.Models.ConfigCategoryResource): string {
+	return tCatDesc({ key: config.cat, description: config.description });
+}
 
 const galleryConfigs = computed(() => configs.value?.find((c) => c.cat === "Gallery")?.configs ?? []);
 
@@ -278,7 +301,7 @@ function isGroupOpen(group: { header: string; items: { cat: string }[] }): boole
 }
 
 const isCollapsed = computed(() => {
-	return ["", "CssJs", "quick-setup", "look"].includes(tab.value) || structuredLayout.value !== undefined;
+	return tab.value !== "all" && (!is_old_style.value || ["", "CssJs", "quick-setup", "look"].includes(tab.value));
 });
 
 const hasExperts = computed(() => {
@@ -363,7 +386,7 @@ function reset(configKey: string) {
 function save() {
 	SettingsService.setConfigs({ configs: modified.value })
 		.then(() => {
-			setDarkMode(); // This is a hack to set the dark mode immediately
+			setDarkMode();
 			setLanguage();
 			modified.value = [];
 			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), detail: trans("settings.toasts.details"), life: 3000 });
@@ -409,12 +432,33 @@ function setLanguage() {
 		});
 }
 
+/** The dark mode switch shows its effect at once; unless saved, the page goes back to how it was. */
+const { isDark, show: showDark, clearOverride } = useDarkMode();
+let darkBefore: boolean | undefined;
+function restoreDark() {
+	if (darkBefore !== undefined) {
+		showDark(darkBefore);
+		darkBefore = undefined;
+	}
+}
+watch(
+	() => modified.value.find((c) => c.key === "dark_mode_enabled")?.value,
+	(value) => {
+		if (value === undefined) {
+			restoreDark();
+			return;
+		}
+		darkBefore ??= isDark.value;
+		showDark(value === "1");
+	},
+);
+onUnmounted(restoreDark);
+
+/** Keeps the saved mode, also against an older choice made for this browser only. */
 function setDarkMode() {
-	const isDark = modified.value.find((c) => c.key === "dark_mode_enabled")?.value;
-	if (isDark === "1") {
-		document.body.classList.add("dark");
-	} else if (isDark === "0") {
-		document.body.classList.remove("dark");
+	if (darkBefore !== undefined) {
+		darkBefore = undefined;
+		clearOverride();
 	}
 }
 

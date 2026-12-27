@@ -98,5 +98,14 @@ export function useDarkMode() {
 		return run;
 	}
 
-	return { isDark, toggle, toggleGlobal };
+	/** Makes this browser follow the instance-wide setting again, once that was saved. */
+	function clearOverride() {
+		try {
+			localStorage.removeItem(STORAGE_KEY);
+		} catch {
+			// localStorage unavailable (private browsing, etc.) - then there is no override either.
+		}
+	}
+
+	return { isDark, show: apply, toggle, toggleGlobal, clearOverride };
 }
