@@ -63,8 +63,11 @@
 		<UAlert
 			color="warning"
 			class="w-full ltr:rounded-r-none rtl:rounded-l-none font-bold border-none"
-			:description="$t('settings.all.change_detected')"
+			:description="$t('settings_layout.unsaved', { count: String(props.count) })"
 		/>
+		<UButton color="neutral" variant="subtle" class="rounded-none px-6 font-semibold" @click="emits('discard')">{{
+			$t("settings_layout.discard")
+		}}</UButton>
 		<UButton
 			color="primary"
 			variant="solid"
@@ -85,6 +88,7 @@ import { onMounted } from "vue";
 
 const props = defineProps<{
 	isSaveVisible: boolean;
+	count: number;
 	hasExperts: boolean;
 	isCollapsed: boolean;
 	areAllSettingsEnabled: boolean;
@@ -98,6 +102,7 @@ const toast = useAppToast();
 
 const emits = defineEmits<{
 	save: [];
+	discard: [];
 	ready: [];
 }>();
 

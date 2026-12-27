@@ -1,0 +1,53 @@
+<template>
+	<div
+		role="radiogroup"
+		:aria-label="props.label"
+		class="grid gap-3"
+		:class="props.large ? 'sm:grid-cols-2' : 'grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]'"
+	>
+		<label
+			v-for="choice in props.choices"
+			:key="choice.id"
+			class="flex flex-col overflow-hidden rounded-lg border-2 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+			:class="model === choice.id ? 'border-primary bg-primary/10' : 'border-default bg-default hover:border-accented'"
+		>
+			<span class="relative block border-b border-default bg-elevated" :class="props.large ? 'h-28' : 'h-20'" aria-hidden="true">
+				<PictureBoxes v-if="choice.boxes" :boxes="choice.boxes" class="size-full" />
+				<span
+					v-if="choice.captions"
+					class="absolute inset-x-[11%] bottom-2 grid grid-cols-3 text-center text-sm font-semibold text-highlighted"
+				>
+					<span v-for="caption in choice.captions" :key="caption">{{ caption }}</span>
+				</span>
+				<span v-if="choice.icon" class="flex size-full items-center justify-center"
+					><UIcon :name="choice.icon" class="size-12 text-primary"
+				/></span>
+			</span>
+			<span class="flex items-start gap-2 px-3 py-2">
+				<input v-model="model" type="radio" :name="props.name" :value="choice.id" class="mt-1 size-4 shrink-0 accent-primary" />
+				<span>
+					<span class="block font-semibold text-highlighted" :class="{ 'text-sm': !props.large }">{{ choice.label }}</span>
+					<span v-if="choice.note" class="block text-sm text-muted">{{ choice.note }}</span>
+				</span>
+			</span>
+		</label>
+	</div>
+</template>
+<script lang="ts">
+import type { PictureBox } from "@/v8/utils/settingsPictures";
+
+export type Choice = { id: string; label: string; note?: string; boxes?: readonly PictureBox[]; captions?: readonly string[]; icon?: string };
+</script>
+<script setup lang="ts">
+import PictureBoxes from "@/v8/components/settings/structured/PictureBoxes.vue";
+
+/** Radio buttons drawn as picture cards; `large` is the quick-setup size with a note per card. */
+const props = defineProps<{
+	choices: readonly Choice[];
+	name: string;
+	label: string;
+	large?: boolean;
+}>();
+
+const model = defineModel<string | undefined>();
+</script>

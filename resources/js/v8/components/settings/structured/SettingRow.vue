@@ -1,0 +1,113 @@
+<template>
+	<div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 min-h-14" :class="{ 'bg-muted': props.config.is_expert }">
+		<div class="flex flex-1 basis-56 min-w-0 flex-col">
+			<span class="flex items-center gap-1.5">
+				<label :for="controlId" class="font-medium text-highlighted">{{ label }}</label>
+				<SETag v-if="props.config.require_se" />
+				<UPopover v-if="details" :content="{ align: 'start' }">
+					<UButton icon="lucide:info" color="neutral" variant="ghost" size="xs" :aria-label="$t('settings_layout.more_info')" />
+					<template #content>
+						<div class="max-w-sm p-4 text-sm">
+							<p class="mb-1 font-semibold text-highlighted" v-html="tDoc(props.config)" />
+							<p class="text-muted" v-html="details" />
+						</div>
+					</template>
+				</UPopover>
+				<ResetField v-if="props.value !== props.config.value" @click="emits('update', props.config.value)" />
+			</span>
+			<span v-if="props.hint" class="text-sm text-muted">{{ props.hint }}</span>
+		</div>
+
+		<PictureChoice
+			v-if="pictures"
+			class="w-full pb-1"
+			:model-value="props.value"
+			:choices="pictures"
+			:name="props.config.key"
+			:label="label"
+			@update:model-value="(v) => v !== undefined && emits('update', v)"
+		/>
+		<USwitch
+			v-else-if="props.config.type === '0|1'"
+			:id="controlId"
+			:model-value="props.value === '1'"
+			@update:model-value="(v) => emits('update', v ? '1' : '0')"
+		/>
+		<USelectMenu
+			v-else-if="options"
+			:id="controlId"
+			:model-value="props.value"
+			:items="options"
+			value-key="value"
+			:search-input="options.length > 10"
+			class="w-60"
+			@update:model-value="(v: string) => emits('update', v)"
+		/>
+		<UInputNumber
+			v-else-if="range"
+			:id="controlId"
+			:model-value="Number(props.value)"
+			:min="range.min"
+			:max="range.max"
+			:format-options="{ useGrouping: false }"
+			class="w-60"
+			@update:model-value="(v) => typeof v === 'number' && Number.isFinite(v) && emits('update', String(v))"
+		/>
+		<UInput v-else :id="controlId" :model-value="props.value" class="w-60" @update:model-value="(v) => emits('update', String(v))" />
+	</div>
+</template>
+<script setup lang="ts">
+import { computed } from "vue";
+import { trans } from "laravel-vue-i18n";
+import ResetField from "@/v8/components/forms/settings/ResetField.vue";
+import SETag from "@/v8/components/icons/SETag.vue";
+import PictureChoice, { type Choice } from "@/v8/components/settings/structured/PictureChoice.vue";
+import { useTranslation } from "@/composables/useTranslation";
+import { ASPECT_RATIOS } from "@/v8/utils/gallerySizes";
+import { numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import { LAYOUT_PICTURES, OVERLAY_PICTURES, ratioPicture } from "@/v8/utils/settingsPictures";
+
+/**
+ * One setting: short label, the long text behind the info button, control on
+ * the right. Controlled: `value` is the pending or stored value, so an unsaved
+ * change survives switching tabs.
+ */
+const props = defineProps<{
+	config: App.Http.Resources.Models.ConfigResource;
+	value: string;
+	hint?: string;
+}>();
+
+const emits = defineEmits<{ update: [value: string] }>();
+
+const { t, tDoc, tDetails } = useTranslation();
+
+const controlId = computed(() => `setting-${props.config.key}`);
+const label = computed(() => t(`settings_layout.labels.${props.config.key}`, tDoc(props.config)));
+const details = computed(() => tDetails(props.config));
+const range = computed(() => numberRange(props.config.type));
+const options = computed(() => settingOptions(props.config)?.map((o) => ({ value: o.value, label: t(o.label, o.value) })));
+
+const pictures = computed<Choice[] | undefined>(() => {
+	switch (props.config.key) {
+		case "layout":
+			return [
+				{ id: "justified", label: trans("settings_layout.pictures.rows"), boxes: LAYOUT_PICTURES.justified },
+				{ id: "square", label: trans("settings_layout.pictures.squares"), boxes: LAYOUT_PICTURES.square },
+				{ id: "masonry", label: trans("settings_layout.pictures.columns"), boxes: LAYOUT_PICTURES.masonry },
+				{ id: "grid", label: trans("settings_layout.pictures.grid"), boxes: LAYOUT_PICTURES.grid },
+			];
+		case "image_overlay_type":
+			return [
+				{ id: "desc", label: trans("settings_layout.pictures.description"), boxes: OVERLAY_PICTURES.desc },
+				{ id: "exif", label: trans("settings_layout.pictures.camera"), boxes: OVERLAY_PICTURES.exif },
+				{ id: "date", label: trans("settings_layout.pictures.date"), boxes: OVERLAY_PICTURES.date },
+				{ id: "none", label: trans("settings_layout.pictures.nothing"), boxes: OVERLAY_PICTURES.none },
+			];
+		case "default_album_thumb_aspect_ratio":
+			return ASPECT_RATIOS.map((ratio) => ({ id: ratio, label: ratio, boxes: ratioPicture(ratio, 1.4) }));
+		default:
+			return undefined;
+	}
+});
+</script>

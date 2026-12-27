@@ -7,80 +7,122 @@
 		{{ $t("settings.title") }}
 	</UHeader>
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
-	<div class="pl-[calc(100vw-100%)] flex justify-center pb-10">
-		<div class="max-w-6xl w-full p-4">
+	<div class="pl-[calc(100vw-100%)] flex justify-center pb-10 min-h-[calc(100dvh-var(--ui-header-height))]" :class="{ 'bg-muted': tab !== 'all' }">
+		<div class="max-w-[88rem] w-full p-4">
 			<ConfirmSave
 				:is-save-visible="modified.length > 0"
 				:is-collapsed="isCollapsed"
 				:has-experts="hasExperts"
 				:are-all-settings-enabled="tab === 'all'"
+				:count="modified.length"
 				@save="save"
+				@discard="discard"
 				@ready="isReady = true"
 			/>
 			<template v-if="isReady && configs !== undefined">
 				<div v-if="tab !== 'all'" class="flex gap-4 flex-wrap lg:flex-nowrap mt-2">
 					<div class="w-full lg:w-3xs shrink-0">
-						<nav class="border-0 lg:sticky top-11 mt-2 flex flex-col">
+						<nav
+							class="mt-2 flex flex-col rounded-lg border border-default bg-default p-2 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
+						>
 							<a
-								class="px-4 py-2 rounded hover:bg-elevated cursor-pointer"
+								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
 								:class="navItemClass('')"
 								@click="router.push({ name: 'settings', params: { tab: '' } })"
 							>
+								<UIcon :name="DEFAULT_CATEGORY_ICON" class="size-4.5 shrink-0" />
 								{{ $t("settings.groups.general") }}
 							</a>
 							<template v-for="(group, gIdx) in menuGroups" :key="`group-${gIdx}`">
-								<hr class="my-2 border-default" />
-								<span class="px-4 py-1 text-xs uppercase text-muted font-semibold">{{ $t(group.header) }}</span>
-								<a
-									v-for="item in group.items"
-									:key="item.cat"
-									class="px-4 py-2 rounded hover:bg-elevated cursor-pointer"
-									:class="navItemClass(item.cat)"
-									@click="router.push({ name: 'settings', params: { tab: item.cat } })"
+								<button
+									v-if="gIdx > 0"
+									type="button"
+									class="mt-2 flex items-center gap-3 border-t border-default px-3 pt-3 pb-2 font-semibold text-highlighted cursor-pointer"
+									:aria-expanded="isGroupOpen(group)"
+									@click="openGroups[group.header] = !isGroupOpen(group)"
 								>
-									{{ item.label }}
-								</a>
+									<UIcon
+										:name="group.header === 'settings.groups.modules' ? 'lucide:puzzle' : 'lucide:users'"
+										class="size-4.5 shrink-0 text-primary"
+									/>
+									<span class="flex-1 text-start">{{ $t(group.header) }}</span>
+									<UIcon
+										name="lucide:chevron-down"
+										class="size-4 text-muted transition-transform"
+										:class="{ 'ltr:-rotate-90 rtl:rotate-90': !isGroupOpen(group) }"
+									/>
+								</button>
+								<template v-if="gIdx === 0 || isGroupOpen(group)">
+									<a
+										v-for="item in group.items"
+										:key="item.cat"
+										class="flex items-center gap-3 rounded-md py-2 hover:bg-elevated cursor-pointer"
+										:class="[navItemClass(item.cat), gIdx === 0 ? 'px-3' : 'ps-10.5 pe-3']"
+										@click="router.push({ name: 'settings', params: { tab: item.cat } })"
+									>
+										<UIcon
+											v-if="gIdx === 0"
+											:name="CATEGORY_ICONS[item.cat] ?? DEFAULT_CATEGORY_ICON"
+											class="size-4.5 shrink-0"
+										/>
+										{{ item.label }}
+									</a>
+								</template>
 							</template>
 							<hr class="my-2 border-default" />
 							<a
-								class="px-4 py-2 rounded hover:bg-elevated cursor-pointer"
+								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
 								:class="navItemClass('CssJs')"
 								@click="router.push({ name: 'settings', params: { tab: 'CssJs' } })"
 							>
+								<UIcon name="lucide:code" class="size-4.5 shrink-0" />
 								{{ $t("settings.cssjs.header") }}
 							</a>
 							<a
-								class="px-4 py-2 rounded hover:bg-elevated cursor-pointer flex items-center gap-2"
+								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
 								@click="router.push({ name: 'settings', params: { tab: 'all' } })"
 							>
-								<UIcon name="lucide:triangle-alert" class="text-warning-600" />
+								<UIcon name="lucide:triangle-alert" class="size-4.5 shrink-0 text-warning-600" />
 								{{ $t("settings.tabs.all_settings") }}
 							</a>
 						</nav>
 					</div>
-					<div class="w-full">
-						<General v-if="tab === ''" :configs="configs" :hash="hash" @refresh="load" />
-						<CssJs v-if="tab === 'CssJs'" />
+					<div class="w-full min-w-0 mt-2" :class="{ 'max-w-4xl': !structuredLayout }">
+						<div v-if="tab === '' || tab === 'CssJs'" class="rounded-lg border border-accented bg-default p-5 pt-6">
+							<General v-if="tab === ''" :configs="configs" :hash="hash" @refresh="load" />
+							<CssJs v-else />
+						</div>
 						<template v-for="config in configs" :key="config.cat">
-							<Fieldset
-								v-if="tab === config.cat"
-								:legend="tCatName({ key: config.cat, name: config.name })"
-								class="pb-20 h-full"
-								legend-class="text-primary"
+							<StructuredSettings
+								v-if="tab === config.cat && structuredLayout"
+								:layout="structuredLayout"
+								:configs="config.configs"
+								:all-configs="allConfigs"
+								:modified="modified"
+								@filled="update"
+								@reset="reset"
+								@apply="apply"
+							/>
+							<SettingsCard
+								v-else-if="tab === config.cat"
+								:title="tCatName({ key: config.cat, name: config.name })"
+								:icon="CATEGORY_ICONS[config.cat] ?? DEFAULT_CATEGORY_ICON"
 							>
-								<div
-									v-if="tCatDesc({ key: config.cat, description: config.description })"
-									class="configDescription w-full text-highlighted pl-6 pb-8"
-									v-html="tCatDesc({ key: config.cat, description: config.description })"
-								></div>
-								<ConfigGroup
-									:configs="config.configs"
-									:all-configs="allConfigs"
-									:modified="modified"
-									@filled="update"
-									@reset="reset"
-								/>
-							</Fieldset>
+								<div class="p-5">
+									<div
+										v-if="tCatDesc({ key: config.cat, description: config.description })"
+										class="configDescription w-full text-highlighted pl-6 pb-8"
+										v-html="tCatDesc({ key: config.cat, description: config.description })"
+									></div>
+									<ConfigGroup
+										:configs="config.configs"
+										:all-configs="allConfigs"
+										:modified="modified"
+										@filled="update"
+										@reset="reset"
+									/>
+								</div>
+							</SettingsCard>
 						</template>
 					</div>
 				</div>
@@ -106,7 +148,11 @@ import AllSettings from "@/v8/components/settings/AllSettings.vue";
 import CssJs from "@/v8/components/settings/CssJs.vue";
 import { useRoute, useRouter } from "vue-router";
 import { watch } from "vue";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import StructuredSettings from "@/v8/components/settings/structured/StructuredSettings.vue";
+import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, SETTINGS_LAYOUTS } from "@/v8/utils/settingsLayout";
+import { useLycheeStateStore } from "@/stores/LycheeState";
+import { storeToRefs } from "pinia";
 import { useTranslation } from "@/composables/useTranslation";
 
 const props = defineProps<{
@@ -125,16 +171,25 @@ const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
 const { spliter } = useSplitter();
 const { tCatName, tCatDesc } = useTranslation();
 
+const { is_old_style } = storeToRefs(useLycheeStateStore());
+
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
 
-// The sidebar entry of the section currently shown is coloured primary, matching the legend of
-// that section's fieldset on the right.
+/** Tabs and sections of the current category, if it has any; the old style shows every setting as raw text and keeps the flat list. */
+const structuredLayout = computed(() => (is_old_style.value ? undefined : SETTINGS_LAYOUTS[tab.value]));
+
 function navItemClass(cat: string): string {
-	return tab.value === cat ? "text-primary font-semibold" : "";
+	return tab.value === cat ? "bg-primary/10 text-primary font-semibold" : "";
+}
+
+/** Groups below the first start folded, except the one holding the current category. */
+const openGroups = ref<Record<string, boolean>>({});
+function isGroupOpen(group: { header: string; items: { cat: string }[] }): boolean {
+	return openGroups.value[group.header] ?? group.items.some((item) => item.cat === tab.value);
 }
 
 const isCollapsed = computed(() => {
-	return tab.value === "" || tab.value === "CssJs";
+	return tab.value === "" || tab.value === "CssJs" || structuredLayout.value !== undefined;
 });
 
 const hasExperts = computed(() => {
@@ -226,6 +281,25 @@ function save() {
 		})
 		.catch((e) => {
 			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response.data.message, life: 3000 });
+		});
+}
+
+/** Drops every unsaved edit; the reload makes the fields show the stored values again. */
+function discard() {
+	modified.value = [];
+	load();
+}
+
+/** Saves the changes confirmed in the quick setup, leaving other unsaved edits pending. */
+function apply(changes: App.Http.Resources.Editable.EditableConfigResource[]) {
+	SettingsService.setConfigs({ configs: changes })
+		.then(() => {
+			modified.value = modified.value.filter((m) => !changes.some((c) => c.key === m.key));
+			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), detail: trans("settings.toasts.details"), life: 3000 });
+			load();
+		})
+		.catch((e) => {
+			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });
 		});
 }
 
