@@ -2,7 +2,7 @@
 	<AdminPage :title="$t('moderation.title')">
 		<TabFrame v-model:active="activeTab" :tabs="tabItems">
 			<template v-if="activeTab === 'pending'">
-				<p class="text-toned">{{ $t("moderation.description") }}</p>
+				<p class="max-w-prose text-toned">{{ $t("moderation.description") }}</p>
 
 				<div v-if="loading && photos.length === 0" class="flex justify-center py-12">
 					<LycheeLoadingIcon fast class="text-3xl" />

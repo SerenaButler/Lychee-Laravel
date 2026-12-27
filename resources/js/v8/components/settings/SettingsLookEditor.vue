@@ -1,14 +1,14 @@
 <template>
 	<SettingsCard>
 		<div class="flex flex-col gap-3 border-b border-default px-5 py-4">
-			<p>{{ $t("settings_layout.looks.editor_intro") }}</p>
+			<p class="max-w-prose">{{ $t("settings_layout.looks.editor_intro") }}</p>
 			<p class="hidden font-semibold dark:block">{{ $t("settings_layout.looks.editor_dark") }}</p>
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="text-muted">{{ $t("settings_layout.looks.start_from") }}</span>
 				<UButton v-for="preset in PRESETS" :key="preset" color="neutral" variant="outline" @click="apply(LOOK_PRESETS[preset])">{{
 					$t(`settings_layout.looks.${preset}`)
 				}}</UButton>
-				<UButton class="ms-auto" icon="lucide:copy" variant="soft" @click="copy">{{ $t("settings_layout.looks.copy") }}</UButton>
+				<UButton class="ms-auto" icon="lucide:copy" variant="outline" @click="copy">{{ $t("settings_layout.looks.copy") }}</UButton>
 			</div>
 		</div>
 		<div class="divide-y divide-default">

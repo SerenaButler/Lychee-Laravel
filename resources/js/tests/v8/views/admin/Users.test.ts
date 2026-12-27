@@ -22,17 +22,17 @@ vi.mock("@/services/user-management-service", () => ({
 vi.mock("@/services/users-service", () => ({ default: { clearCount: vi.fn() } }));
 vi.mock("@/services/init-service", () => ({ default: { fetchInitData: vi.fn(() => new Promise(() => {})) } }));
 vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
-vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string, replacements?: Record<string, string>) => `${key}${JSON.stringify(replacements ?? {})}` }));
 
 // Renders the buttons in the title bar of every user's card, the only part this test needs.
+const page = { template: "<div><slot /></div>" };
 const card = { template: '<div><slot name="actions" /></div>' };
 const button = { props: ["label"], emits: ["click"], template: "<button @click=\"$emit('click')\">{{ label }}</button>" };
 
 function mountUsers() {
 	return shallowMount(Users, {
 		global: {
-			stubs: { SettingsCard: card, UButton: button, Button: button },
+			stubs: { AdminPage: page, SettingsCard: card, UButton: button, Button: button },
 			mocks: { $t: (key: string) => key },
 		},
 	});

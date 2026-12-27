@@ -1,123 +1,103 @@
 <template>
 	<InviteUser v-model:visible="isInviteUserVisible" />
 	<CreateEditUser v-model:visible="isCreateUserVisible" :user="selectedUser" :is-edit="isEdit" @refresh="load" />
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("users.title") }}
-		<template #right><SettingsLookSwitch v-model="look" @edit="router.push({ name: 'settings', params: { tab: 'look' } })" /></template>
-	</UHeader>
-
-	<div v-bind="lookAttributes" class="settings-page flex min-h-[calc(100dvh-var(--ui-header-height))] justify-center bg-muted">
-		<div class="w-full max-w-5xl p-4 pb-10">
-			<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-				<p class="min-w-64 flex-1 text-toned">{{ $t("users.description") }}</p>
-				<div class="flex flex-wrap gap-2">
-					<UButton
-						size="lg"
-						color="neutral"
-						variant="outline"
-						icon="lucide:mail-plus"
-						:label="$t('users.invite.button')"
-						@click="inviteUser"
-					/>
-					<UButton size="lg" color="primary" variant="solid" icon="lucide:user-plus" :label="$t('users.create')" @click="createUser" />
-				</div>
+	<AdminPage :title="$t('users.title')">
+		<div class="flex flex-wrap items-center justify-between gap-4">
+			<p class="min-w-64 max-w-prose flex-1 text-toned">{{ $t("users.description") }}</p>
+			<div class="flex flex-wrap gap-2">
+				<UButton size="lg" color="neutral" variant="outline" icon="lucide:mail-plus" :label="$t('users.invite.button')" @click="inviteUser" />
+				<UButton size="lg" color="primary" variant="solid" icon="lucide:user-plus" :label="$t('users.create')" @click="createUser" />
 			</div>
-
-			<div v-if="isLoadingUsers && users.length === 0" class="flex justify-center py-12">
-				<LycheeLoadingIcon fast class="text-3xl" />
-			</div>
-			<ul v-else class="flex flex-col gap-4">
-				<!-- `content-visibility` leaves out the rendering of users off screen, for installations with very many of them. -->
-				<li v-for="user in users" :key="user.id" class="[contain-intrinsic-size:auto_9rem] [content-visibility:auto]">
-					<SettingsCard icon="lucide:user" :title="user.username">
-						<template #badge>
-							<UBadge
-								class="shrink-0"
-								v-if="user.may_administrate"
-								:color="user.is_owner ? 'primary' : 'neutral'"
-								:variant="user.is_owner ? 'solid' : 'outline'"
-								icon="lucide:crown"
-							>
-								{{ $t(user.is_owner ? "users.line.owner" : "users.line.admin") }}
-							</UBadge>
-						</template>
-						<template #actions>
-							<UButton
-								color="neutral"
-								variant="outline"
-								icon="lucide:user-pen"
-								:disabled="user.is_owner"
-								:label="$t('users.line.edit')"
-								:aria-label="$t('users.line.edit')"
-								:ui="{ label: 'max-sm:hidden' }"
-								@click="editUser(user.id)"
-							/>
-							<UButton
-								color="error"
-								variant="outline"
-								icon="lucide:user-minus"
-								:disabled="user.is_owner"
-								:label="$t('users.line.delete')"
-								:aria-label="$t('users.line.delete')"
-								:ui="{ label: 'max-sm:hidden' }"
-								@click="deleteUser(user)"
-							/>
-						</template>
-						<ul class="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 text-sm sm:grid-cols-3 sm:px-5 lg:grid-cols-5">
-							<li
-								v-for="right in RIGHTS"
-								:key="right.key"
-								:title="$t(right.hint)"
-								class="flex items-center gap-2"
-								:class="user[right.key] ? 'text-highlighted' : 'text-muted'"
-							>
-								<UIcon
-									:name="user[right.key] ? 'lucide:circle-check' : 'lucide:circle-minus'"
-									class="size-4.5 shrink-0"
-									:class="user[right.key] ? 'text-success' : 'text-dimmed'"
-								/>
-								<span>{{ $t(right.label) }}</span>
-							</li>
-						</ul>
-						<div class="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-default px-4 py-3 text-sm sm:px-5">
-							<span class="flex items-center gap-2" :title="trustLevelInfo(user.upload_trust_level).text">
-								<UIcon name="lucide:shield" class="size-4.5 shrink-0" :class="trustLevelInfo(user.upload_trust_level).class" />
-								<span class="text-muted">{{ $t("users.create_edit.upload_trust_level") }}</span>
-								<span class="font-medium text-highlighted">{{
-									$t(`users.create_edit.trust_level_options.${user.upload_trust_level}`)
-								}}</span>
-							</span>
-							<span v-if="user.space !== null || user.quota_kb !== null" class="flex min-w-60 flex-1 items-center gap-3">
-								<UIcon name="lucide:hard-drive" class="size-4.5 shrink-0 text-muted" />
-								<UProgress :model-value="spaceRatio(user)" :color="meterColor(user)" class="flex-1" />
-								<span dir="ltr" class="whitespace-nowrap text-highlighted">{{ formattedSpace(user) }}</span>
-							</span>
-						</div>
-					</SettingsCard>
-				</li>
-			</ul>
 		</div>
-	</div>
+
+		<div v-if="isLoadingUsers && users.length === 0" class="flex justify-center py-12">
+			<LycheeLoadingIcon fast class="text-3xl" />
+		</div>
+		<ul v-else class="grid gap-4 xl:grid-cols-2">
+			<!-- `content-visibility` leaves out the rendering of users off screen, for installations with very many of them. -->
+			<li v-for="user in users" :key="user.id" class="[contain-intrinsic-size:auto_9rem] [content-visibility:auto]">
+				<SettingsCard icon="lucide:user" :title="user.username">
+					<template #badge>
+						<UBadge
+							class="shrink-0"
+							v-if="user.may_administrate"
+							:color="user.is_owner ? 'primary' : 'neutral'"
+							:variant="user.is_owner ? 'solid' : 'outline'"
+							icon="lucide:crown"
+						>
+							{{ $t(user.is_owner ? "users.line.owner" : "users.line.admin") }}
+						</UBadge>
+					</template>
+					<template #actions>
+						<UButton
+							color="neutral"
+							variant="outline"
+							icon="lucide:user-pen"
+							:disabled="user.is_owner"
+							:label="$t('users.line.edit')"
+							:aria-label="$t('users.line.edit')"
+							:ui="{ label: 'max-sm:hidden' }"
+							@click="editUser(user.id)"
+						/>
+						<UButton
+							color="error"
+							variant="outline"
+							icon="lucide:user-minus"
+							:disabled="user.is_owner"
+							:label="$t('users.line.delete')"
+							:aria-label="$t('users.line.delete')"
+							:ui="{ label: 'max-sm:hidden' }"
+							@click="deleteUser(user)"
+						/>
+					</template>
+					<ul class="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 text-sm sm:grid-cols-3 sm:px-5">
+						<li
+							v-for="right in RIGHTS"
+							:key="right.key"
+							:title="$t(right.hint)"
+							class="flex items-center gap-2"
+							:class="user[right.key] ? 'text-highlighted' : 'text-muted'"
+						>
+							<UIcon
+								:name="user[right.key] ? 'lucide:circle-check' : 'lucide:circle-minus'"
+								class="size-4.5 shrink-0"
+								:class="user[right.key] ? 'text-success' : 'text-dimmed'"
+							/>
+							<span>{{ $t(right.label) }}</span>
+						</li>
+					</ul>
+					<div class="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-default px-4 py-3 text-sm sm:px-5">
+						<span class="flex items-center gap-2" :title="trustLevelInfo(user.upload_trust_level).text">
+							<UIcon name="lucide:shield" class="size-4.5 shrink-0" :class="trustLevelInfo(user.upload_trust_level).class" />
+							<span class="text-muted">{{ $t("users.create_edit.upload_trust_level") }}</span>
+							<span class="font-medium text-highlighted">{{
+								$t(`users.create_edit.trust_level_options.${user.upload_trust_level}`)
+							}}</span>
+						</span>
+						<span v-if="user.space !== null || user.quota_kb !== null" class="flex min-w-60 flex-1 items-center gap-3">
+							<UIcon name="lucide:hard-drive" class="size-4.5 shrink-0 text-muted" />
+							<UProgress :model-value="spaceRatio(user)" :color="meterColor(user)" class="flex-1" />
+							<span dir="ltr" class="whitespace-nowrap text-highlighted">{{ formattedSpace(user) }}</span>
+						</span>
+					</div>
+				</SettingsCard>
+			</li>
+		</ul>
+	</AdminPage>
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
-import { useRouter } from "vue-router";
 import CreateEditUser from "@/v8/components/forms/users/CreateEditUser.vue";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
 import UserManagementService from "@/services/user-management-service";
 import UsersService from "@/services/users-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { trans } from "laravel-vue-i18n";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
-import SettingsLookSwitch from "@/v8/components/settings/SettingsLookSwitch.vue";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import InviteUser from "@/v8/components/modals/InviteUser.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
-import { useSettingsLook } from "@/v8/composables/settings/useSettingsLook";
 import { useSizeVariantStats } from "@/v8/composables/useSizeVariantStats";
 
 type User = App.Http.Resources.Models.UserManagementResource;
@@ -131,8 +111,6 @@ const RIGHTS = [
 	{ key: "may_edit_own_settings", label: "users.rights.profile", hint: "users.edit_rights" },
 ] as const;
 
-const router = useRouter();
-const { look, lookAttributes } = useSettingsLook();
 const { sizeToUnit } = useSizeVariantStats();
 
 const lycheeStore = useLycheeStateStore();

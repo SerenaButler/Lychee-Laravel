@@ -6,7 +6,7 @@
 		<SettingsCard v-else-if="jobs.length === 0">
 			<p class="px-4 py-12 text-center text-toned">{{ $t("jobs.no_data") }}</p>
 		</SettingsCard>
-		<SettingsCard v-else icon="lucide:list-checks" :title="$t('jobs.title')">
+		<SettingsCard v-else>
 			<div class="flex flex-col gap-4 border-b border-accented px-4 py-4 sm:px-5">
 				<div class="flex h-2 w-full overflow-hidden rounded-full bg-elevated" aria-hidden="true">
 					<div v-for="s in present" :key="s.status" :class="BAR[s.status]" :style="{ width: `${(s.count * 100) / jobs.length}%` }" />

@@ -1,5 +1,5 @@
 <template>
-	<div class="w-full shrink-0 max-lg:sticky max-lg:top-(--settings-top) max-lg:z-20 lg:w-3xs">
+	<div class="w-full shrink-0 max-lg:sticky max-lg:top-(--settings-top) max-lg:z-20 lg:w-72">
 		<button
 			type="button"
 			class="settings-nav flex w-full cursor-pointer items-center gap-3 rounded-lg border border-default bg-default px-4 py-3 font-semibold text-highlighted lg:hidden"
@@ -15,7 +15,7 @@
 			id="settings-navigation"
 			@click="closeAfterChoice"
 			:class="{ 'max-lg:hidden': !isOpen }"
-			class="settings-nav flex flex-col rounded-lg border border-default bg-default p-2 max-h-[calc(100dvh-var(--settings-top)-5rem)] overflow-y-auto max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:mt-1 max-lg:shadow-xl lg:sticky lg:top-(--settings-top) lg:max-h-[calc(100dvh-var(--settings-top)-1rem)]"
+			class="settings-nav flex flex-col rounded-lg border border-default bg-default p-2 max-h-[calc(100dvh-var(--settings-top)-5rem)] overflow-y-auto [scrollbar-color:var(--ui-border)_transparent] [scrollbar-width:thin] max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:mt-1 max-lg:shadow-xl lg:sticky lg:top-(--settings-top) lg:max-h-[calc(100dvh-var(--settings-top)-1rem)]"
 		>
 			<slot />
 		</nav>

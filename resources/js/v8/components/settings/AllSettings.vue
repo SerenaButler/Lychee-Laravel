@@ -20,7 +20,7 @@
 				<UIcon :name="category.icon" class="size-4.5 shrink-0" />{{ category.name }}
 			</a>
 		</SettingsNav>
-		<div class="flex w-full min-w-0 max-w-4xl flex-col gap-8">
+		<div class="flex w-full min-w-0 flex-col gap-8">
 			<section
 				v-for="category in categories"
 				:id="category.id"

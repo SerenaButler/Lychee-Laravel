@@ -8,14 +8,7 @@
 	<!-- Edit Fields Dialog -->
 	<BulkEditFieldsDialog v-model:visible="isEditFieldsVisible" :album-ids="selectedIds" @patched="onPatched" />
 
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("bulk_album_edit.title") }}
-		<template #right><SettingsLookSwitch v-model="look" @edit="router.push({ name: 'settings', params: { tab: 'look' } })" /></template>
-	</UHeader>
-	<div v-bind="lookAttributes" class="settings-page flex h-[calc(100dvh-var(--ui-header-height))] min-h-[36rem] flex-col gap-4 bg-muted p-4">
+	<AdminPage :title="$t('bulk_album_edit.title')" :description="$t('bulk_album_edit.description')">
 		<UAlert
 			color="neutral"
 			variant="outline"
@@ -25,9 +18,13 @@
 			:title="$t('bulk_album_edit.warning')"
 		/>
 
-		<SettingsCard icon="lucide:images" :title="$t('bulk_album_edit.description')" class="flex min-h-0 flex-1 flex-col">
-			<!-- The buttons stay in place without a selection, so the table does not jump. -->
-			<div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-accented px-4 py-3">
+		<SettingsCard>
+			<!-- The buttons stay in place without a selection, so the table does not jump. The page scrolls: bar and table header stay
+			     in sight, on a narrow screen the bar only while something is selected. -->
+			<div
+				class="top-(--ui-header-height) z-2 flex flex-wrap items-center gap-2 border-b border-accented bg-default px-4 py-3 min-[87rem]:sticky min-[87rem]:h-16"
+				:class="{ sticky: selectedIds.length > 0 }"
+			>
 				<UInput
 					v-model="search"
 					size="lg"
@@ -87,14 +84,15 @@
 				sticky
 				:meta="{ class: { tr: (row) => (selectedIds.includes(row.original.id) ? 'bg-primary/10' : '') } }"
 				:ui="{
-					base: ['w-full table-fixed', isPhone ? '' : 'min-w-[80rem]'],
-					thead: 'bg-elevated backdrop-blur-none',
+					base: ['w-full table-fixed', isPhone ? '' : 'min-w-[82rem]'],
+					thead: 'bg-elevated backdrop-blur-none min-[87rem]:top-[calc(var(--ui-header-height)+4rem)]',
 					th: 'px-2 py-2 text-xs',
 					td: 'px-2 py-0 text-toned',
 					tr: 'h-11 hover:bg-primary/5',
 				}"
-				:virtualize="{ estimateSize: 45, overscan: 30 }"
-				class="min-h-0 flex-1 text-sm"
+				:virtualize="virtualize"
+				ref="table"
+				class="text-sm min-[87rem]:overflow-visible"
 			>
 				<template #select-header>
 					<UCheckbox
@@ -295,21 +293,19 @@
 				</template>
 			</UTable>
 		</SettingsCard>
-	</div>
+	</AdminPage>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
+import { observeWindowOffset, observeWindowRect, windowScroll } from "@tanstack/vue-virtual";
 import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { trans, trans_choice } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
-import SettingsLookSwitch from "@/v8/components/settings/SettingsLookSwitch.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
-import { useSettingsLook } from "@/v8/composables/settings/useSettingsLook";
 import DeleteDialog from "@/v8/components/forms/gallery-dialogs/DeleteDialog.vue";
 import BulkSetOwnerDialog from "@/v8/components/forms/bulk-album-edit/BulkSetOwnerDialog.vue";
 import BulkEditFieldsDialog from "@/v8/components/forms/bulk-album-edit/BulkEditFieldsDialog.vue";
@@ -327,8 +323,6 @@ import type { TableColumn } from "@nuxt/ui";
 /** A bulk edit row of this page: the shared row plus the capture range of the v3 fields (FR-103-14). */
 type BulkAlbumRow = BulkAlbumResource & { min_taken_at: string | null; max_taken_at: string | null };
 
-const router = useRouter();
-const { look, lookAttributes } = useSettingsLook();
 // A phone shows the columns that fit; everything else is in the dialog behind the pencil.
 const isPhone = useBreakpoints(breakpointsTailwind).smaller("sm");
 
@@ -392,14 +386,14 @@ function col(id: string, width: string, extra: Partial<TableColumn<BulkAlbumRow>
 const columns = computed<TableColumn<BulkAlbumRow>[]>(() => {
 	const select = col("select", "w-12 ps-4", { meta: { class: { th: "w-12 ps-4", td: "ps-4" } } });
 	const title = col("title", "", { header: trans("bulk_album_edit.col_title") });
-	const actions = col("actions", "w-14");
+	const actions = col("actions", "w-12");
 	if (isPhone.value) {
 		return [select, title, switchCol("is_public"), actions];
 	}
 	const cols = [
 		select,
 		title,
-		col("owner", "w-24", { accessorKey: "owner_name", header: trans("bulk_album_edit.col_owner") } as Partial<TableColumn<BulkAlbumRow>>),
+		col("owner", "w-20", { accessorKey: "owner_name", header: trans("bulk_album_edit.col_owner") } as Partial<TableColumn<BulkAlbumRow>>),
 		col("license", "w-36", {
 			header: trans("bulk_album_edit.col_license"),
 			cell: ({ row }) => licenseLabel(row.original.license),
@@ -412,7 +406,7 @@ const columns = computed<TableColumn<BulkAlbumRow>[]>(() => {
 	cols.push(
 		col("photo_sorting", "w-36", { header: trans("bulk_album_edit.col_photo_sorting") }),
 		col("album_sorting", "w-36", { header: trans("bulk_album_edit.col_album_sorting") }),
-		col("created_at", "w-28", { header: trans("bulk_album_edit.col_created_at") }),
+		col("created_at", "w-26", { header: trans("bulk_album_edit.col_created_at") }),
 		actions,
 	);
 	return cols;
@@ -425,6 +419,23 @@ function licenseLabel(license: string | null): string {
 
 function switchCol(id: string): TableColumn<BulkAlbumRow> {
 	return { id, meta: { class: { th: "w-18 text-center", td: "text-center" } } };
+}
+
+// The rows are virtualized against the page. Nuxt UI only knows elements as scroll container, so the
+// functions TanStack Virtual has for the window are handed through.
+const table = useTemplateRef<{ $el: HTMLElement }>("table");
+const tableTop = ref(0);
+const virtualize = computed(() => ({
+	estimateSize: 45,
+	overscan: 15,
+	scrollMargin: tableTop.value,
+	getScrollElement: () => window as unknown as Element,
+	observeElementRect: observeWindowRect as never,
+	observeElementOffset: observeWindowOffset as never,
+	scrollToFn: windowScroll as never,
+}));
+function measureTable(): void {
+	tableTop.value = (table.value?.$el.getBoundingClientRect().top ?? 0) + window.scrollY;
 }
 
 // Feature 105 (FR-105-10): a column following the gallery setting is the "Default" entry.
@@ -537,6 +548,7 @@ function load(): void {
 		})
 		.finally(() => {
 			loading.value = false;
+			nextTick(measureTable);
 		});
 }
 

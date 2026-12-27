@@ -12,7 +12,7 @@
 					}}</label>
 					<SETag v-if="props.needsSe" />
 				</span>
-				<span v-if="props.hint" class="text-sm text-muted">{{ props.hint }}</span>
+				<span v-if="props.hint" class="max-w-prose text-sm text-muted">{{ props.hint }}</span>
 				<span v-if="props.error" class="text-sm text-error">{{ props.error }}</span>
 			</div>
 		</div>

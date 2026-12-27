@@ -182,7 +182,7 @@ export function useLeftMenu(
 		return toSection([
 			{
 				label: "settings.title",
-				icon: "cog",
+				icon: "lucide:settings",
 				route: "/admin/settings",
 				access: rights.value.settings.can_edit ?? false,
 			},
@@ -237,13 +237,13 @@ export function useLeftMenu(
 			},
 			{
 				label: "diagnostics.title",
-				icon: "wrench",
+				icon: "lucide:stethoscope",
 				route: "/diagnostics",
 				access: rights.value.settings.can_see_diagnostics ?? false,
 			},
 			{
 				label: "maintenance.title",
-				icon: "timer",
+				icon: "lucide:timer",
 				route: "/admin/maintenance",
 				access: rights.value.settings.can_edit ?? false,
 			},
@@ -255,19 +255,19 @@ export function useLeftMenu(
 			},
 			{
 				label: "left-menu.logs",
-				icon: "excerpt",
+				icon: "lucide:logs",
 				url: Constants.BASE_URL + "/Logs",
 				access: (rights.value.settings.can_see_logs ?? false) && (is_log_viewer_enabled.value ?? false),
 			},
 			{
 				label: "left-menu.jobs",
-				icon: "project",
+				icon: "lucide:chart-gantt",
 				route: "/admin/jobs",
 				access: rights.value.settings.can_see_logs ?? false,
 			},
 			{
 				label: "left-menu.clockwork",
-				icon: "telescope",
+				icon: "lucide:telescope",
 				url: clockwork_url.value ?? "",
 				access: clockwork_url.value !== null && (rights.value.settings.can_access_dev_tools ?? false),
 			},
@@ -288,7 +288,7 @@ export function useLeftMenu(
 			},
 			{
 				label: "sharing.title",
-				icon: "cloud",
+				icon: "lucide:cloud",
 				route: "/sharing",
 				access: rights.value.root_album.can_share_with_users ?? false,
 			},

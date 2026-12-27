@@ -1,61 +1,53 @@
 <template>
 	<SettingsCard v-if="!is_se_enabled && (!is_se_info_hidden || is_se_expired)" icon="lucide:badge-check" title="Lychee SE">
-		<div class="p-5">
-			<p v-if="is_se_expired" class="inline-block mb-8 text-error" v-html="$t('dialogs.register.expired_license')" />
-			<p class="mb-2" v-html="$t('settings.lychee_se.call4action')" />
-			<div v-if="!is_se_enabled" class="mb-8 flex items-start gap-4">
-				<UFormField class="w-3/4" :label="$t('dialogs.register.license_key')">
-					<UInput id="licenseKey" v-model="licenseKey" class="w-full" @update:model-value="licenseKeyIsInvValid = false" />
-					<template #hint>
-						<span v-if="licenseKey && licenseKeyIsInvValid" class="inline-block mt-4 font-bold text-error">{{
-							$t("dialogs.register.invalid_license")
-						}}</span>
-					</template>
-				</UFormField>
-				<UButton
-					v-if="!is_se_enabled"
-					class="w-1/4 justify-center font-bold"
-					color="primary"
-					variant="soft"
-					:disabled="!isValidRegistrationForm"
-					@click="register"
-					>{{ $t("dialogs.register.register") }}
-				</UButton>
-			</div>
-			<p class="flex flex-wrap justify-between my-6">
-				<label for="enable_se_preview">{{ $t("settings.lychee_se.preview") }}</label>
-				<USwitch id="enable_se_preview" v-model="enable_se_preview" class="text-sm" @update:model-value="savePreview" />
-			</p>
-			<p class="flex flex-wrap justify-between">
-				<label for="disable_se_call_for_actions">{{ $t("settings.lychee_se.hide_call4action") }}</label>
-				<USwitch id="disable_se_call_for_actions" v-model="disable_se_call_for_actions" class="text-sm" @update:model-value="saveHideC4A" />
-				<span class="mt-1 w-full text-muted flex items-center gap-2"
-					><UIcon name="lucide:triangle-alert" class="text-orange-500" />{{ $t("settings.lychee_se.hide_warning") }}</span
-				>
-			</p>
+		<div class="border-b border-default px-4 py-4 sm:px-5">
+			<p v-if="is_se_expired" class="mb-2 max-w-prose text-error" v-html="$t('dialogs.register.expired_license')" />
+			<p class="max-w-prose text-toned" v-html="$t('settings.lychee_se.call4action')" />
 		</div>
+		<FormRow
+			for="licenseKey"
+			below
+			:label="$t('dialogs.register.license_key')"
+			:error="licenseKey && licenseKeyIsInvValid ? $t('dialogs.register.invalid_license') : undefined"
+		>
+			<div class="flex flex-wrap gap-2">
+				<UInput id="licenseKey" v-model="licenseKey" size="lg" class="min-w-60 flex-1" @update:model-value="licenseKeyIsInvValid = false" />
+				<UButton size="lg" color="primary" variant="solid" :disabled="!isValidRegistrationForm" @click="register">{{
+					$t("dialogs.register.register")
+				}}</UButton>
+			</div>
+		</FormRow>
+		<FormRow for="enable_se_preview" inline :label="$t('settings.lychee_se.preview')">
+			<USwitch id="enable_se_preview" v-model="enable_se_preview" @update:model-value="savePreview" />
+		</FormRow>
+		<FormRow
+			for="disable_se_call_for_actions"
+			inline
+			:label="$t('settings.lychee_se.hide_call4action')"
+			:hint="$t('settings.lychee_se.hide_warning')"
+		>
+			<USwitch id="disable_se_call_for_actions" v-model="disable_se_call_for_actions" @update:model-value="saveHideC4A" />
+		</FormRow>
 	</SettingsCard>
 	<SettingsCard icon="lucide:cloud" :title="$t('settings.dropbox.header')">
-		<div class="p-5">
-			<p class="mb-4 text-muted">
+		<div class="border-b border-default px-4 py-4 sm:px-5">
+			<p class="max-w-prose text-toned">
 				{{ $t("settings.dropbox.instruction") }}
-				<a href="https://www.dropbox.com/developers/saver" class="pl-2 border-b border-dashed border-b-primary-500 text-primary-500">
-					<UIcon name="lucide:link" />
+				<a
+					href="https://www.dropbox.com/developers/saver"
+					class="inline-flex align-middle text-primary"
+					aria-label="dropbox.com/developers/saver"
+				>
+					<UIcon name="lucide:external-link" class="size-4" />
 				</a>
 			</p>
-			<div class="flex gap-4">
-				<UFormField class="w-full grow" :label="$t('settings.dropbox.api_key')">
-					<InputPassword id="api_key" v-model="dropbox_key" />
-				</UFormField>
-				<UButton
-					variant="solid"
-					color="neutral"
-					class="w-full justify-center bg-primary-500/20 hover:bg-primary-500"
-					@click="saveDropboxKey"
-					>{{ $t("settings.dropbox.set_key") }}</UButton
-				>
-			</div>
 		</div>
+		<FormRow for="api_key" below :label="$t('settings.dropbox.api_key')">
+			<div class="flex flex-wrap items-start gap-2">
+				<div class="flex min-w-60 flex-1 flex-col"><InputPassword id="api_key" v-model="dropbox_key" size="lg" /></div>
+				<UButton size="lg" variant="solid" color="primary" @click="saveDropboxKey">{{ $t("settings.dropbox.set_key") }}</UButton>
+			</div>
+		</FormRow>
 	</SettingsCard>
 </template>
 <script setup lang="ts">
@@ -63,6 +55,7 @@ import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { trans } from "laravel-vue-i18n";
 import InputPassword from "@/v8/components/forms/basic/InputPassword.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import MaintenanceService from "@/services/maintenance-service";

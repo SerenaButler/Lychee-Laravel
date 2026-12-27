@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col gap-3">
-		<p class="text-toned">{{ $t("comments.moderation_description") }}</p>
+		<p class="max-w-prose text-toned">{{ $t("comments.moderation_description") }}</p>
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<div class="flex items-center gap-2 text-sm">
 				<span v-if="albumFilter !== null" class="flex items-center gap-1 rounded-md bg-elevated px-2 py-1" data-part="album-chip">

@@ -188,7 +188,7 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			key: "bulk-album-edit",
 			group: "core",
 			label: "bulk_album_edit.title",
-			icon: "lucide:folder",
+			icon: "lucide:columns-3",
 			to: "/bulk-album-edit",
 			isExternal: false,
 			visible: computed(() => rights.value?.settings.can_edit ?? false),

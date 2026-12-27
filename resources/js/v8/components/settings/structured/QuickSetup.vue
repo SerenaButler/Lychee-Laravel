@@ -24,7 +24,7 @@
 			<div class="flex min-w-0 flex-1 flex-col">
 				<template v-if="question">
 					<h3 class="text-xl font-semibold text-highlighted">{{ $t(`settings_layout.setup.${question.id}.question`) }}</h3>
-					<p class="mt-1 mb-5 text-muted">{{ $t(`settings_layout.setup.${question.id}.hint`) }}</p>
+					<p class="mt-1 mb-5 max-w-prose text-muted">{{ $t(`settings_layout.setup.${question.id}.hint`) }}</p>
 					<PictureChoice
 						:key="question.id"
 						large
@@ -43,7 +43,7 @@
 								: $t("settings_layout.setup.no_changes")
 						}}
 					</h3>
-					<p class="mt-1 mb-5 text-muted">
+					<p class="mt-1 mb-5 max-w-prose text-muted">
 						{{ changes.length > 0 ? $t("settings_layout.setup.changes_text") : $t("settings_layout.setup.no_changes_text") }}
 					</p>
 					<ul v-if="changes.length > 0" class="divide-y divide-default rounded-lg border border-accented bg-default">

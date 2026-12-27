@@ -8,7 +8,7 @@
 	>
 		<template #header="{ close }">
 			<div v-if="user?.id === null">
-				<RouterLink :to="{ name: 'login' }" class="flex items-center gap-2 text-muted hover:text-primary">
+				<RouterLink :to="{ name: 'login' }" class="flex items-center gap-2 px-2.5 text-muted hover:text-primary">
 					<PiMiniIcon icon="lucide:log-in" class="w-4 h-4" />
 					{{ $t("left-menu.login") }}
 				</RouterLink>
@@ -17,7 +17,7 @@
 				<!-- Shown on every route, gallery included. The route watcher below cannot close the
 				     menu when the link points at the page we are already on - `fullPath` never
 				     changes - so close it here explicitly. -->
-				<RouterLink :to="{ name: 'gallery' }" class="text-lg font-bold text-muted hover:text-primary" @click="left_menu_open = false">
+				<RouterLink :to="{ name: 'gallery' }" class="px-2.5 text-lg font-bold text-toned hover:text-primary" @click="left_menu_open = false">
 					{{ $t("left-menu.back_to_gallery") }}
 				</RouterLink>
 			</div>
@@ -35,7 +35,7 @@
 		<template #body>
 			<UNavigationMenu v-if="rights" orientation="vertical" :items="items" :dir="dir">
 				<template #item-leading="{ item }">
-					<PiMiniIcon :icon="item.icon" class="w-3 h-3" />
+					<PiMiniIcon :icon="item.icon" class="size-4" />
 				</template>
 				<template #item-trailing="{ item }">
 					<UBadge v-if="item.count" size="sm" color="primary">{{ item.count }}</UBadge>
@@ -46,7 +46,7 @@
 				<div class="mt-4 px-2.5 text-lg text-toned font-bold">{{ $t("left-menu.admin") }}</div>
 				<UNavigationMenu v-if="rights" orientation="vertical" :items="adminItems" :dir="dir">
 					<template #item-leading="{ item }">
-						<PiMiniIcon :icon="item.icon" class="w-3 h-3" />
+						<PiMiniIcon :icon="item.icon" class="size-4" />
 					</template>
 					<template #item-trailing="{ item }">
 						<UBadge v-if="item.count" size="sm" color="primary">{{ item.count }}</UBadge>
@@ -58,7 +58,7 @@
 				<div class="mt-4 px-2.5 text-lg text-toned font-bold">Lychee</div>
 				<UNavigationMenu orientation="vertical" :items="lycheeItems" :dir="dir">
 					<template #item-leading="{ item }">
-						<PiMiniIcon :icon="item.icon" class="w-3 h-3" />
+						<PiMiniIcon :icon="item.icon" class="size-4" />
 					</template>
 				</UNavigationMenu>
 			</template>
@@ -67,7 +67,7 @@
 			<div v-if="user?.id !== null" class="w-full">
 				<UNavigationMenu orientation="vertical" :items="profileSections" :dir="dir">
 					<template #item-leading="{ item }">
-						<PiMiniIcon :icon="item.icon" class="w-3 h-3" />
+						<PiMiniIcon :icon="item.icon" class="size-4" />
 					</template>
 					<template #item-trailing="{ item }">
 						<SETag v-if="item.seTag" />
@@ -75,7 +75,7 @@
 				</UNavigationMenu>
 				<div class="border-t border-default pt-2 flex justify-between items-center px-2.5">
 					<div class="flex items-center gap-2">
-						<PiMiniIcon icon="person" class="w-3 h-3" />
+						<PiMiniIcon icon="lucide:user" class="size-4" />
 						<div class="capitalize ml-2 text-muted">
 							{{ userStore.user?.username }}
 							<PiMiniIcon v-if="canSeeAdmin" icon="lucide:crown" class="w-4 h-4 text-orange-400 inline-block" />
@@ -83,7 +83,7 @@
 					</div>
 					<UTooltip :text="$t('left-menu.sign_out')">
 						<UButton variant="ghost" color="neutral" class="cursor-pointer" :aria-label="$t('left-menu.sign_out')" @click="logout">
-							<PiMiniIcon icon="account-logout" class="w-4 h-4" />
+							<PiMiniIcon icon="lucide:log-out" class="w-4 h-4" />
 						</UButton>
 					</UTooltip>
 				</div>
@@ -137,31 +137,31 @@ const lycheeItems = computed<LeftMenuItem[]>(() => {
 	const entries: (LeftMenuItem & { access: boolean })[] = [
 		{
 			label: trans("left-menu.about"),
-			icon: "info",
+			icon: "lucide:info",
 			access: true,
 			onSelect: () => (openLycheeAbout.value = true),
 		},
 		{
 			label: trans("left-menu.changelog"),
-			icon: "copywriting",
+			icon: "lucide:scroll-text",
 			access: true,
 			to: "/changelogs",
 		},
 		{
 			label: trans("left-menu.api"),
-			icon: "book",
+			icon: "lucide:book-open",
 			access: rights.value?.settings.can_edit ?? false,
 			to: Constants.BASE_URL + "/docs/api",
 		},
 		{
 			label: trans("left-menu.source_code"),
-			icon: "code",
+			icon: "lucide:code-xml",
 			access: user.value?.id === null || lycheeStore.is_se_info_hidden === false,
 			to: "https://github.com/LycheeOrg/Lychee",
 		},
 		{
 			label: trans("left-menu.support"),
-			icon: "heart",
+			icon: "lucide:heart",
 			access: lycheeStore.is_se_info_hidden === false,
 			to: "https://lycheeorg.dev/get-supporter-edition/",
 		},
