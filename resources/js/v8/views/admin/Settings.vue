@@ -12,6 +12,7 @@
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
 	<div
 		:data-look="look"
+		:style="look === 'custom' ? lookVariables(lookColors) : undefined"
 		class="settings-page pl-[calc(100vw-100%)] flex justify-center pb-10 min-h-[calc(100dvh-var(--ui-header-height))]"
 		:class="{ 'bg-muted': tab !== 'all' }"
 	>
@@ -32,6 +33,16 @@
 						<nav
 							class="settings-nav mt-2 flex flex-col rounded-lg border border-default bg-default p-2 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
 						>
+							<a
+								v-if="galleryConfigs.length > 0"
+								class="mb-2 flex items-center gap-3 rounded-md px-3 py-2 font-semibold hover:bg-elevated cursor-pointer"
+								:class="navItemClass('quick-setup')"
+								@click="open('quick-setup')"
+							>
+								<UIcon name="lucide:wand-sparkles" class="size-4.5 shrink-0" :class="{ 'text-primary': tab !== 'quick-setup' }" />
+								{{ $t("settings_layout.setup.title") }}
+							</a>
+							<hr v-if="galleryConfigs.length > 0" class="mb-2 border-default" />
 							<a
 								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
 								:class="navItemClass('')"
@@ -74,6 +85,15 @@
 										/>
 										{{ item.label }}
 									</a>
+									<a
+										v-if="group.header === ADVANCED_GROUP"
+										class="flex items-center gap-3 rounded-md py-2 ps-10.5 pe-3 hover:bg-elevated cursor-pointer"
+										:class="navItemClass('look')"
+										@click="open('look')"
+									>
+										{{ $t("settings_layout.looks.editor_title") }}
+										<UBadge size="sm" color="neutral" variant="subtle">{{ $t("settings_layout.looks.editor_test") }}</UBadge>
+									</a>
 								</template>
 							</template>
 							<hr class="my-2 border-default" />
@@ -94,11 +114,32 @@
 							</a>
 						</nav>
 					</div>
-					<div class="w-full min-w-0 mt-2" :class="{ 'max-w-4xl': !structuredLayout }">
-						<div v-if="tab === '' || tab === 'CssJs'" class="rounded-lg border border-accented bg-default p-5 pt-6">
-							<General v-if="tab === ''" :configs="configs" :hash="hash" @refresh="load" />
-							<CssJs v-else />
-						</div>
+					<div class="w-full min-w-0 mt-2" :class="{ 'max-w-4xl': tab !== 'Gallery' && tab !== 'quick-setup' }">
+						<QuickSetup
+							v-if="tab === 'quick-setup' && galleryConfigs.length > 0"
+							:configs="galleryConfigs"
+							:value-of="valueOf"
+							@close="open('Gallery')"
+							@apply="
+								(changes) => {
+									apply(changes);
+									open('Gallery');
+								}
+							"
+						/>
+						<StructuredSettings
+							v-if="tab === ''"
+							:layout="GENERAL_LAYOUT"
+							:configs="generalConfigs"
+							:all-configs="allConfigs"
+							:modified="modified"
+							@filled="update"
+							@reset="reset"
+						>
+							<template #system><General :configs="configs" :hash="hash" @refresh="load" /></template>
+						</StructuredSettings>
+						<SettingsLookEditor v-if="tab === 'look'" v-model:look="look" v-model:colors="lookColors" />
+						<div v-if="tab === 'CssJs'" class="rounded-lg border border-accented bg-default p-5 pt-6"><CssJs /></div>
 						<template v-for="config in configs" :key="config.cat">
 							<StructuredSettings
 								v-if="tab === config.cat && structuredLayout"
@@ -106,9 +147,9 @@
 								:configs="config.configs"
 								:all-configs="allConfigs"
 								:modified="modified"
+								:preview="config.cat === 'Gallery'"
 								@filled="update"
 								@reset="reset"
-								@apply="apply"
 							/>
 							<SettingsCard
 								v-else-if="tab === config.cat"
@@ -145,7 +186,7 @@ import { useAppToast } from "@/v8/composables/useAppToast";
 import { ref } from "vue";
 import { computed } from "vue";
 import SettingsService from "@/services/settings-service";
-import { trans } from "laravel-vue-i18n";
+import { loadLanguageAsync, trans } from "laravel-vue-i18n";
 import { onMounted } from "vue";
 import { useSplitter } from "@/composables/album/splitter";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
@@ -155,11 +196,14 @@ import AllSettings from "@/v8/components/settings/AllSettings.vue";
 import CssJs from "@/v8/components/settings/CssJs.vue";
 import { useRoute, useRouter } from "vue-router";
 import { watch } from "vue";
-import SettingsLookSwitch, { SETTINGS_LOOKS, type SettingsLook } from "@/v8/components/settings/SettingsLookSwitch.vue";
+import SettingsLookSwitch from "@/v8/components/settings/SettingsLookSwitch.vue";
+import SettingsLookEditor from "@/v8/components/settings/SettingsLookEditor.vue";
+import QuickSetup from "@/v8/components/settings/structured/QuickSetup.vue";
+import { DEFAULT_LOOK, SETTINGS_LOOKS, completeColors, lookVariables, type LookColors, type SettingsLook } from "@/v8/utils/settingsLooks";
 import { useLocalStorage } from "@vueuse/core";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import StructuredSettings from "@/v8/components/settings/structured/StructuredSettings.vue";
-import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, SETTINGS_LAYOUTS } from "@/v8/utils/settingsLayout";
+import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, GENERAL_LAYOUT, SETTINGS_LAYOUTS } from "@/v8/utils/settingsLayout";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import { useTranslation } from "@/composables/useTranslation";
@@ -178,11 +222,19 @@ const hash = ref("");
 const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
 
 /** Kept per browser; anything unknown in the storage falls back to the standard look. */
-const storedLook = useLocalStorage<string>("lychee-settings-look", "light");
+const storedLook = useLocalStorage<string>("lychee-settings-look", DEFAULT_LOOK);
 const look = computed<SettingsLook>({
-	get: () => SETTINGS_LOOKS.find((l) => l === storedLook.value) ?? "light",
+	get: () => SETTINGS_LOOKS.find((l) => l === storedLook.value) ?? DEFAULT_LOOK,
 	set: (value) => {
 		storedLook.value = value;
+	},
+});
+
+const storedColors = useLocalStorage<Partial<LookColors>>("lychee-settings-look-colors", {});
+const lookColors = computed<LookColors>({
+	get: () => completeColors(storedColors.value),
+	set: (value) => {
+		storedColors.value = value;
 	},
 });
 
@@ -196,6 +248,22 @@ const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []
 /** Tabs and sections of the current category, if it has any; the old style shows every setting as raw text and keeps the flat list. */
 const structuredLayout = computed(() => (is_old_style.value ? undefined : SETTINGS_LAYOUTS[tab.value]));
 
+const galleryConfigs = computed(() => configs.value?.find((c) => c.cat === "Gallery")?.configs ?? []);
+
+const GENERAL_KEYS = GENERAL_LAYOUT.flatMap((t) => t.sections.flatMap((s) => s.keys));
+const generalConfigs = computed(() => allConfigs.value.filter((c) => GENERAL_KEYS.includes(c.key)));
+
+const ADVANCED_GROUP = "settings.groups.advanced";
+
+/** The pending edit if there is one, else the stored value. */
+function valueOf(key: string): string | undefined {
+	return modified.value.find((m) => m.key === key)?.value ?? allConfigs.value.find((c) => c.key === key)?.value;
+}
+
+function open(target: string): void {
+	router.push({ name: "settings", params: { tab: target } });
+}
+
 function navItemClass(cat: string): string {
 	return tab.value === cat ? "settings-nav-active font-semibold" : "";
 }
@@ -203,11 +271,14 @@ function navItemClass(cat: string): string {
 /** Groups below the first start folded, except the one holding the current category. */
 const openGroups = ref<Record<string, boolean>>({});
 function isGroupOpen(group: { header: string; items: { cat: string }[] }): boolean {
-	return openGroups.value[group.header] ?? group.items.some((item) => item.cat === tab.value);
+	return (
+		openGroups.value[group.header] ??
+		(group.items.some((item) => item.cat === tab.value) || (tab.value === "look" && group.header === ADVANCED_GROUP))
+	);
 }
 
 const isCollapsed = computed(() => {
-	return tab.value === "" || tab.value === "CssJs" || structuredLayout.value !== undefined;
+	return ["", "CssJs", "quick-setup", "look"].includes(tab.value) || structuredLayout.value !== undefined;
 });
 
 const hasExperts = computed(() => {
@@ -293,6 +364,7 @@ function save() {
 	SettingsService.setConfigs({ configs: modified.value })
 		.then(() => {
 			setDarkMode(); // This is a hack to set the dark mode immediately
+			setLanguage();
 			modified.value = [];
 			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), detail: trans("settings.toasts.details"), life: 3000 });
 			load();
@@ -318,6 +390,22 @@ function apply(changes: App.Http.Resources.Editable.EditableConfigResource[]) {
 		})
 		.catch((e) => {
 			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });
+		});
+}
+
+/** Applies a saved language at once, including the writing direction. */
+function setLanguage() {
+	const lang = modified.value.find((c) => c.key === "lang")?.value;
+	if (!lang) {
+		return;
+	}
+	loadLanguageAsync(lang)
+		.then(() => {
+			document.documentElement.lang = lang;
+			document.documentElement.dir = ["ar", "fa"].includes(lang) ? "rtl" : "ltr";
+		})
+		.catch((err) => {
+			console.log(`Could not load language file for ${lang}`, err);
 		});
 }
 

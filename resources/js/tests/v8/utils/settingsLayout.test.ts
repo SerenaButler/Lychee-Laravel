@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { SETTINGS_LAYOUTS, buildTabs, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import { GENERAL_LAYOUT, SETTINGS_LAYOUTS, buildTabs, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import { LOOK_PRESETS, completeColors, readableOn } from "@/v8/utils/settingsLooks";
 import { SETUP_QUESTIONS, matchingOption, setupChanges } from "@/v8/utils/settingsQuickSetup";
 
 const config = (key: string, type = "0|1"): App.Http.Resources.Models.ConfigResource => ({
@@ -14,11 +15,15 @@ const config = (key: string, type = "0|1"): App.Http.Resources.Models.ConfigReso
 	order: 0,
 	required_keys: [],
 });
+const LAYOUTS = Object.entries(SETTINGS_LAYOUTS);
 const layoutKeys = SETTINGS_LAYOUTS.Gallery.flatMap((t) => t.sections.flatMap((s) => s.keys));
 
 describe("settings layout", () => {
 	it("lists every key once", () => {
-		expect(new Set(layoutKeys).size).toBe(layoutKeys.length);
+		for (const [cat, layout] of [...LAYOUTS, ["General", GENERAL_LAYOUT] as const]) {
+			const keys = layout.flatMap((t) => t.sections.flatMap((s) => s.keys));
+			expect(new Set(keys).size, cat).toBe(keys.length);
+		}
 	});
 
 	it("drops sections and tabs the server returned nothing for", () => {
@@ -42,6 +47,22 @@ describe("settings layout", () => {
 		expect(numberRange("positive")).toEqual({ min: 1 });
 		expect(numberRange("int:1:60")).toEqual({ min: 1, max: 60 });
 		expect(numberRange("string")).toBeNull();
+	});
+});
+
+describe("own colours", () => {
+	it("repairs stored colours", () => {
+		expect(completeColors({ page: "ABCDEF", nav: "red", accent: 7 })).toMatchObject({
+			page: "#abcdef",
+			nav: LOOK_PRESETS.bold.nav,
+			accent: LOOK_PRESETS.bold.accent,
+		});
+		expect(completeColors(null)).toEqual(LOOK_PRESETS.bold);
+	});
+
+	it("picks the text colour with more contrast", () => {
+		expect(readableOn("#1d293d")).toBe("#ffffff");
+		expect(readableOn("#c5d5e7")).toBe("#0f172b");
 	});
 });
 

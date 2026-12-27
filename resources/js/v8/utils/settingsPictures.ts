@@ -82,3 +82,10 @@ export function ratioPicture(ratio: App.Enum.AspectRatioType, pictureRatio: numb
 	const width = (height * (w / h)) / pictureRatio;
 	return [box(50 - width / 2, 50 - height / 2, width, height, "meadow")];
 }
+
+/** A photo with a text box in one corner or in the middle, for "top_left" … "center". */
+export function positionPicture(position: string): PictureBox[] {
+	const left = position.endsWith("left") ? 14 : position.endsWith("right") ? 56 : 35;
+	const top = position.startsWith("top") ? 14 : position.startsWith("bottom") ? 66 : 40;
+	return [box(8, 6, 84, 88, "sea"), box(left, top, 30, 20, "text")];
+}

@@ -15,11 +15,9 @@
 		</UFieldGroup>
 	</div>
 </template>
-<script lang="ts">
-export const SETTINGS_LOOKS = ["light", "pastel", "bold"] as const;
-export type SettingsLook = (typeof SETTINGS_LOOKS)[number];
-</script>
 <script setup lang="ts">
+import { SETTINGS_LOOKS, type SettingsLook } from "@/v8/utils/settingsLooks";
+
 /** Colour look of the settings page (light mode only), see `settings-looks.css`. */
 const model = defineModel<SettingsLook>({ required: true });
 </script>

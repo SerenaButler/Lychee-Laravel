@@ -1,10 +1,17 @@
 <template>
-	<div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 min-h-14" :class="{ 'bg-muted': props.config.is_expert }">
+	<div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 min-h-14" :class="{ 'bg-(--settings-expert)': props.config.is_expert }">
 		<div class="flex flex-1 basis-56 min-w-0 flex-col">
 			<span class="flex items-center gap-1.5">
+				<span
+					v-if="icon"
+					class="me-2 flex size-9 shrink-0 items-center justify-center rounded-lg"
+					:class="props.value !== '' ? 'bg-primary text-inverted' : 'bg-elevated text-muted'"
+				>
+					<UIcon :name="icon" class="size-5" />
+				</span>
 				<label :for="controlId" class="font-medium text-highlighted">{{ label }}</label>
 				<SETag v-if="props.config.require_se" />
-				<UPopover v-if="details" :content="{ align: 'start' }">
+				<UPopover v-if="details && !isExplained" :content="{ align: 'start' }">
 					<UButton icon="lucide:info" color="neutral" variant="ghost" size="xs" :aria-label="$t('settings_layout.more_info')" />
 					<template #content>
 						<div class="max-w-sm p-4 text-sm">
@@ -15,6 +22,7 @@
 				</UPopover>
 				<ResetField v-if="props.value !== props.config.value" @click="emits('update', props.config.value)" />
 			</span>
+			<span v-if="isExplained" class="text-sm text-muted" v-html="details" />
 			<span v-if="props.hint" class="text-sm text-muted">{{ props.hint }}</span>
 		</div>
 
@@ -32,6 +40,23 @@
 			:id="controlId"
 			:model-value="props.value === '1'"
 			@update:model-value="(v) => emits('update', v ? '1' : '0')"
+		/>
+		<ColorInput
+			v-else-if="props.config.type === 'color'"
+			:id="controlId"
+			:label="label"
+			:model-value="props.value"
+			:fallback="STANDARD_ACCENT"
+			@update:model-value="(v) => emits('update', v)"
+		/>
+		<RadioChoice
+			v-else-if="options && options.length > 0 && options.length <= MAX_RADIOS"
+			:class="{ 'w-full pb-1': options.length > 3 }"
+			:model-value="props.value"
+			:options="options"
+			:name="props.config.key"
+			:label="label"
+			@update:model-value="(v) => v !== undefined && emits('update', v)"
 		/>
 		<USelectMenu
 			v-else-if="options"
@@ -53,19 +78,28 @@
 			class="w-60"
 			@update:model-value="(v) => typeof v === 'number' && Number.isFinite(v) && emits('update', String(v))"
 		/>
-		<UInput v-else :id="controlId" :model-value="props.value" class="w-60" @update:model-value="(v) => emits('update', String(v))" />
+		<UInput
+			v-else
+			:id="controlId"
+			:model-value="props.value"
+			:class="icon ? 'w-full sm:w-96' : 'w-60'"
+			@update:model-value="(v) => emits('update', String(v))"
+		/>
 	</div>
 </template>
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import SettingsService from "@/services/settings-service";
+import ColorInput from "@/v8/components/settings/structured/ColorInput.vue";
 import { trans } from "laravel-vue-i18n";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SETag from "@/v8/components/icons/SETag.vue";
+import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
 import PictureChoice, { type Choice } from "@/v8/components/settings/structured/PictureChoice.vue";
 import { useTranslation } from "@/composables/useTranslation";
 import { ASPECT_RATIOS } from "@/v8/utils/gallerySizes";
-import { numberRange, settingOptions } from "@/v8/utils/settingsLayout";
-import { LAYOUT_PICTURES, OVERLAY_PICTURES, ratioPicture } from "@/v8/utils/settingsPictures";
+import { ALWAYS_EXPLAINED, SETTING_ICONS, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import { LAYOUT_PICTURES, OVERLAY_PICTURES, positionPicture, ratioPicture } from "@/v8/utils/settingsPictures";
 
 /**
  * One setting: short label, the long text behind the info button, control on
@@ -82,11 +116,32 @@ const emits = defineEmits<{ update: [value: string] }>();
 
 const { t, tDoc, tDetails } = useTranslation();
 
+/** Up to this many options are shown as radio buttons, longer lists as a menu. */
+const MAX_RADIOS = 6;
+
+/** What an empty `primary_color` stands for. */
+const STANDARD_ACCENT = "#00a6f4";
+
 const controlId = computed(() => `setting-${props.config.key}`);
 const label = computed(() => t(`settings_layout.labels.${props.config.key}`, tDoc(props.config)));
 const details = computed(() => tDetails(props.config));
 const range = computed(() => numberRange(props.config.type));
-const options = computed(() => settingOptions(props.config)?.map((o) => ({ value: o.value, label: t(o.label, o.value) })));
+const icon = computed(() => SETTING_ICONS[props.config.key]);
+const isExplained = computed(() => details.value !== "" && ALWAYS_EXPLAINED.includes(props.config.key));
+
+// The languages are the only choice the server lists separately.
+const languages = ref<string[]>([]);
+if (props.config.key === "lang") {
+	SettingsService.getLanguages().then((response) => {
+		languages.value = response.data;
+	});
+}
+
+const options = computed(() =>
+	props.config.key === "lang"
+		? languages.value.map((value) => ({ value, label: value }))
+		: settingOptions(props.config)?.map((o) => ({ value: o.value, label: t(o.label, o.value) })),
+);
 
 const pictures = computed<Choice[] | undefined>(() => {
 	switch (props.config.key) {
@@ -106,6 +161,9 @@ const pictures = computed<Choice[] | undefined>(() => {
 			];
 		case "default_album_thumb_aspect_ratio":
 			return ASPECT_RATIOS.map((ratio) => ({ id: ratio, label: ratio, boxes: ratioPicture(ratio, 1.4) }));
+		case "mod_frame_clock_position":
+		case "mod_frame_info_position":
+			return settingOptions(props.config)?.map((o) => ({ id: o.value, label: t(o.label, o.value), boxes: positionPicture(o.value) }));
 		default:
 			return undefined;
 	}

@@ -1,6 +1,6 @@
 <template>
 	<section class="overflow-hidden rounded-lg border border-accented bg-default">
-		<h2 class="flex items-center gap-3 border-b border-accented bg-elevated px-5 py-2.5 font-semibold text-highlighted">
+		<h2 class="settings-head flex items-center gap-3 border-b border-accented bg-elevated px-5 py-2.5 font-semibold">
 			<UIcon :name="props.icon" class="size-5 shrink-0 text-primary" />{{ props.title }}
 		</h2>
 		<slot />

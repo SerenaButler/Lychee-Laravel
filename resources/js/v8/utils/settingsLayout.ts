@@ -7,6 +7,8 @@
 import {
 	albumSortingColumnsOptions,
 	aspectRatioOptions,
+	mapProvidersOptions,
+	toolsOptions,
 	defaultAlbumProtectionOptions,
 	licenseOptions,
 	overlayOptions,
@@ -206,7 +208,358 @@ export const SETTINGS_LAYOUTS: Readonly<Record<string, readonly SettingsTab[]>> 
 			],
 		},
 	],
+
+	Footer: [
+		{
+			id: "footer",
+			icon: "lucide:panel-bottom",
+			sections: [
+				{
+					id: "copyright",
+					icon: "lucide:copyright",
+					keys: ["footer_show_copyright", "site_copyright_begin", "site_copyright_end", "copyright_text"],
+				},
+				{ id: "footer_text", icon: "lucide:type", keys: ["footer_additional_text"] },
+				{
+					id: "social",
+					icon: "lucide:share-2",
+					keys: [
+						"footer_show_social_media",
+						"sm_facebook_url",
+						"sm_instagram_url",
+						"sm_youtube_url",
+						"sm_flickr_url",
+						"sm_twitter_url",
+						"sm_pinterest_url",
+						"sm_500px_url",
+						"sm_deviantart_url",
+						"sm_tumblr_url",
+						"sm_pixelfeed_url",
+						"sm_discord_url",
+						"sm_reddit_url",
+					],
+				},
+			],
+		},
+	],
+	"Smart Albums": [
+		{
+			id: "smart",
+			icon: "lucide:sparkles",
+			sections: [
+				{
+					id: "smart_albums",
+					icon: "lucide:sparkles",
+					keys: ["enable_unsorted", "enable_highlighted", "enable_recent", "recent_age", "enable_on_this_day", "enable_untagged"],
+				},
+				{
+					id: "smart_display",
+					icon: "lucide:eye",
+					keys: ["photos_pagination_limit", "enable_smart_album_per_owner", "SA_override_visibility", "SA_random_thumbs"],
+				},
+			],
+		},
+		{
+			id: "ratings",
+			icon: "lucide:star",
+			sections: [
+				{
+					id: "by_stars",
+					icon: "lucide:star",
+					keys: ["enable_unrated", "enable_1_star", "enable_2_stars", "enable_3_stars", "enable_4_stars", "enable_5_stars"],
+				},
+				{
+					id: "best",
+					icon: "lucide:trophy",
+					keys: [
+						"enable_best_pictures",
+						"best_pictures_count",
+						"enable_my_rated_pictures",
+						"enable_my_best_pictures",
+						"my_best_pictures_count",
+					],
+				},
+			],
+		},
+		{
+			id: "tags",
+			icon: "lucide:tags",
+			sections: [
+				{ id: "tag_albums", icon: "lucide:tags", keys: ["TA_albums_listing_enabled", "TA_separate_category", "TA_override_visibility"] },
+				{
+					id: "person_albums",
+					icon: "lucide:users-round",
+					keys: ["PA_albums_listing_enabled", "PA_separate_category", "PA_override_visibility", "PA_override_searchability"],
+				},
+			],
+		},
+		{
+			id: "featured",
+			icon: "lucide:pin",
+			sections: [
+				{
+					id: "featured_albums",
+					icon: "lucide:pin",
+					keys: ["sorting_pinned_albums_col", "sorting_pinned_albums_order", "deduplicate_pinned_albums"],
+				},
+			],
+		},
+	],
+	"Image Processing": [
+		{
+			id: "sizes",
+			icon: "lucide:scaling",
+			sections: [
+				{ id: "sizes_small", icon: "lucide:layout-grid", keys: ["small_max_height", "small_max_width", "small_2x", "thumb_2x"] },
+				{ id: "sizes_medium", icon: "lucide:image", keys: ["medium_max_height", "medium_max_width", "medium_2x"] },
+				{
+					id: "quality",
+					icon: "lucide:gauge",
+					keys: ["compression_quality", "low_quality_image_placeholder", "size_variant_format", "lossless_optimization"],
+				},
+			],
+		},
+		{
+			id: "originals",
+			icon: "lucide:file-image",
+			sections: [
+				{
+					id: "original_files",
+					icon: "lucide:file-image",
+					keys: ["auto_fix_orientation", "keep_original_untouched", "editor_enabled", "photo_versioning_enabled"],
+				},
+				{
+					id: "resize",
+					icon: "lucide:shrink",
+					keys: [
+						"auto_resize_original_enabled",
+						"auto_resize_original_max_long_edge",
+						"auto_resize_original_max_short_edge",
+						"auto_resize_original_update_checksum",
+						"auto_resize_original_existing_enabled",
+					],
+				},
+				{ id: "embed", icon: "lucide:file-pen", keys: ["embed_metadata_in_files_enabled", "embed_metadata_update_checksum_enabled"] },
+			],
+		},
+		{
+			id: "upload",
+			icon: "lucide:upload",
+			sections: [
+				{
+					id: "uploading",
+					icon: "lucide:upload",
+					keys: [
+						"folder_upload_enabled",
+						"folder_upload_max_depth",
+						"close_upload_on_success",
+						"upload_chunk_size",
+						"upload_processing_limit",
+					],
+				},
+				{ id: "duplicates", icon: "lucide:copy", keys: ["skip_duplicates", "skip_duplicates_not_owned"] },
+				{
+					id: "zip",
+					icon: "lucide:file-archive",
+					keys: [
+						"extract_zip_on_upload",
+						"zip_bomb_max_total_size",
+						"zip_bomb_max_file_size",
+						"zip_bomb_max_entries",
+						"zip_bomb_max_ratio",
+						"zip_bomb_delete_rejected_file",
+					],
+				},
+			],
+		},
+		{
+			id: "metadata",
+			icon: "lucide:file-text",
+			sections: [
+				{
+					id: "xmp",
+					icon: "lucide:file-text",
+					keys: [
+						"xmp_import_rating",
+						"xmp_import_colour_label",
+						"xmp_backfill_rating",
+						"prefer_available_xmp_metadata",
+						"use_last_modified_date_when_no_exif_date",
+						"local_takestamp_video_formats",
+					],
+				},
+				{ id: "c2pa", icon: "lucide:badge-check", keys: ["c2pa_enabled", "c2pa_visibility", "c2pa_trust_refresh_enabled"] },
+				{
+					id: "lightroom",
+					icon: "lucide:sliders-horizontal",
+					keys: ["lightroom_enabled", "lightroom_visibility", "lightroom_preset_export"],
+				},
+				{ id: "colours", icon: "lucide:palette", keys: ["enable_colour_extractions", "colour_extraction_driver"] },
+			],
+		},
+		{
+			id: "download",
+			icon: "lucide:download",
+			sections: [
+				{
+					id: "downloads",
+					icon: "lucide:download",
+					keys: [
+						"raw_download_enabled",
+						"download_archive_chunked",
+						"download_archive_chunk_size",
+						"download_archive_drop_extension_enabled",
+					],
+				},
+			],
+		},
+		{
+			id: "tools",
+			icon: "lucide:wrench",
+			sections: [
+				{
+					id: "formats",
+					icon: "lucide:film",
+					keys: [
+						"raw_formats",
+						"video_thumbnail_frame_mode",
+						"video_thumbnail_frame_seconds",
+						"pdf_mediabox_max_matches",
+						"gd_max_megapixels",
+					],
+				},
+				{
+					id: "programs",
+					icon: "lucide:terminal",
+					keys: ["imagick", "has_exiftool", "exiftool_path", "has_ffmpeg", "ffmpeg_path", "ffprobe_path", "has_c2patool", "c2patool_path"],
+				},
+			],
+		},
+	],
+	"Mod Frame": [
+		{
+			id: "frame",
+			icon: "lucide:frame",
+			sections: [
+				{
+					id: "frame_general",
+					icon: "lucide:frame",
+					keys: ["mod_frame_enabled", "random_album_id", "mod_frame_refresh", "mod_frame_include_subalbums"],
+				},
+			],
+		},
+		{
+			id: "clock",
+			icon: "lucide:clock",
+			sections: [
+				{
+					id: "clock_content",
+					icon: "lucide:clock",
+					keys: ["mod_frame_clock_time_enabled", "mod_frame_clock_time_format", "mod_frame_clock_date_enabled"],
+				},
+				{
+					id: "clock_look",
+					icon: "lucide:move",
+					keys: [
+						"mod_frame_clock_position",
+						"mod_frame_clock_background_color",
+						"mod_frame_clock_background_opacity",
+						"mod_frame_clock_opacity",
+					],
+				},
+			],
+		},
+		{
+			id: "frame_info",
+			icon: "lucide:info",
+			sections: [
+				{
+					id: "info_content",
+					icon: "lucide:info",
+					keys: [
+						"mod_frame_info_title_enabled",
+						"mod_frame_info_albums_enabled",
+						"mod_frame_info_exif_enabled",
+						"mod_frame_info_exif_exposure_enabled",
+						"mod_frame_info_exif_camera_enabled",
+						"mod_frame_info_exif_taken_at_enabled",
+					],
+				},
+				{
+					id: "info_look",
+					icon: "lucide:move",
+					keys: [
+						"mod_frame_info_position",
+						"mod_frame_info_background_color",
+						"mod_frame_info_background_opacity",
+						"mod_frame_info_opacity",
+					],
+				},
+			],
+		},
+	],
 };
+
+/** The "General" page: the everyday settings, picked from all categories. */
+export const GENERAL_LAYOUT: readonly SettingsTab[] = [
+	{
+		id: "system",
+		icon: "lucide:sliders-horizontal",
+		sections: [
+			{ id: "appearance", icon: "lucide:palette", keys: ["dark_mode_enabled", "primary_color", "lang"] },
+			{ id: "behavior", icon: "lucide:settings", keys: ["nsfw_visible", "cache_enabled"] },
+		],
+	},
+	{
+		id: "gallery_basics",
+		icon: "lucide:images",
+		sections: [
+			{ id: "photo_order", icon: "lucide:arrow-down-up", keys: ["sorting_photos_col", "sorting_photos_order"] },
+			{ id: "album_order", icon: "lucide:arrow-down-up", keys: ["sorting_albums_col", "sorting_albums_order"] },
+			{
+				id: "covers",
+				icon: "lucide:square-stack",
+				keys: ["default_album_thumb_aspect_ratio", "album_decoration", "album_decoration_orientation"],
+			},
+			{ id: "photos", icon: "lucide:image", keys: ["layout", "image_overlay_type", "album_date_scrubber_enabled"] },
+			{ id: "new_albums", icon: "lucide:folder-plus", keys: ["default_license"] },
+		],
+	},
+	{
+		id: "map",
+		icon: "lucide:map",
+		sections: [
+			{ id: "map", icon: "lucide:map", keys: ["map_display", "map_display_public", "map_provider", "map_include_subalbums"] },
+			{ id: "places", icon: "lucide:map-pin", keys: ["location_decoding", "location_show", "location_show_public"] },
+			{ id: "coordinates", icon: "lucide:crosshair", keys: ["gps_coordinate_display", "gps_coordinate_display_public"] },
+		],
+	},
+];
+
+/** Settings shown with an icon in front of the name. */
+export const SETTING_ICONS: Readonly<Record<string, string>> = {
+	sm_facebook_url: "social:facebook",
+	sm_instagram_url: "social:instagram",
+	sm_youtube_url: "social:youtube",
+	sm_flickr_url: "social:flickr",
+	sm_twitter_url: "social:twitter",
+	sm_pinterest_url: "social:pinterest",
+	sm_500px_url: "social:500px",
+	sm_deviantart_url: "social:deviantart",
+	sm_tumblr_url: "social:tumblr",
+	sm_pixelfeed_url: "lucide:aperture",
+	sm_discord_url: "social:discord",
+	sm_reddit_url: "social:reddit",
+};
+
+/** Settings whose long text is always visible, because they can expose photos. */
+export const ALWAYS_EXPLAINED: readonly string[] = [
+	"SA_override_visibility",
+	"TA_override_visibility",
+	"PA_override_visibility",
+	"PA_override_searchability",
+	"cache_enabled",
+];
 
 /** Sidebar icon per settings category; unknown categories get `DEFAULT_CATEGORY_ICON`. */
 export const DEFAULT_CATEGORY_ICON = "lucide:sliders-horizontal";
@@ -227,9 +580,9 @@ export type BuiltSection = { id: string; icon: string; configs: Config[] };
 export type BuiltTab = { id: string; icon: string; sections: BuiltSection[] };
 
 /**
- * Fills a layout with the settings the server returned. Settings it does not
- * know land in an extra "other" section of the last tab, so a new setting is
- * never hidden; sections and tabs left without a setting are dropped.
+ * Fills a layout with the settings the server returned. A setting the layout
+ * does not know gets a "more" tab, so adding one to the database is enough to
+ * see it; sorting it in here is optional. Empty sections and tabs are dropped.
  */
 export function buildTabs(layout: readonly SettingsTab[], configs: Config[]): BuiltTab[] {
 	const by_key = new Map(configs.map((c) => [c.key, c]));
@@ -244,13 +597,23 @@ export function buildTabs(layout: readonly SettingsTab[], configs: Config[]): Bu
 			configs: s.keys.map((k) => by_key.get(k)).filter((c): c is Config => c !== undefined),
 		})),
 	}));
-	tabs[tabs.length - 1]?.sections.push({ id: "other", icon: "lucide:ellipsis", configs: configs.filter((c) => !placed.has(c.key)) });
+	tabs.push({
+		id: "more",
+		icon: "lucide:ellipsis",
+		sections: [{ id: "other", icon: "lucide:ellipsis", configs: configs.filter((c) => !placed.has(c.key)) }],
+	});
 
 	return tabs.map((t) => ({ ...t, sections: t.sections.filter((s) => s.configs.length > 0) })).filter((t) => t.sections.length > 0);
 }
 
 const NAMED_OPTIONS: Readonly<Record<string, readonly SelectOption<string>[]>> = {
 	default_license: licenseOptions,
+	sorting_pinned_albums_col: albumSortingColumnsOptions,
+	sorting_pinned_albums_order: sortingOrdersOptions,
+	map_provider: mapProvidersOptions,
+	has_exiftool: toolsOptions,
+	has_ffmpeg: toolsOptions,
+	has_c2patool: toolsOptions,
 	sorting_photos_col: photoSortingColumnsOptions,
 	sorting_photos_order: sortingOrdersOptions,
 	sorting_albums_col: albumSortingColumnsOptions,

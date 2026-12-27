@@ -6,6 +6,7 @@
 */
 .settings-page {
 	--settings-panel: var(--ui-bg);
+	--settings-expert: color-mix(in oklab, var(--ui-bg-elevated) 45%, var(--ui-bg));
 	--settings-banner: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
 	--settings-active: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
 	--settings-active-text: var(--ui-primary);
@@ -82,4 +83,59 @@
 .settings-nav-active {
 	background-color: var(--settings-active);
 	color: var(--settings-active-text);
+}
+
+/* Own colours: --look-* are set by Settings.vue from `settingsLooks.ts`. */
+.settings-page[data-look="custom"]:not(.dark *) {
+	--ui-primary: var(--look-accent);
+	--ui-text-inverted: var(--look-accent-text);
+	--ui-bg-muted: var(--look-page);
+	--ui-bg-elevated: var(--look-header);
+	--ui-bg-accented: color-mix(in oklab, var(--ui-color-neutral-400) 80%, var(--ui-color-neutral-200));
+	--ui-border: color-mix(in oklab, var(--look-header) 60%, var(--ui-color-neutral-300));
+	--ui-border-accented: color-mix(in oklab, var(--look-header) 40%, var(--ui-color-neutral-400));
+	--ui-text-muted: var(--ui-color-neutral-600);
+	--settings-panel: var(--look-panel);
+	--settings-banner: var(--look-banner);
+
+	.settings-head {
+		color: var(--look-header-text);
+	}
+
+	.settings-nav {
+		--look-area: var(--look-nav);
+		--look-area-text: var(--look-nav-text);
+		--settings-active: var(--look-active);
+		--settings-active-text: var(--look-active-text);
+	}
+
+	.settings-preview {
+		--look-area: var(--look-preview);
+		--look-area-text: var(--look-preview-text);
+	}
+
+	.settings-banner {
+		--look-area: var(--look-banner);
+		--look-area-text: var(--look-banner-text);
+	}
+
+	.settings-nav,
+	.settings-preview,
+	.settings-banner {
+		--ui-bg: var(--look-area);
+		--ui-bg-elevated: color-mix(in oklab, var(--look-area-text) 12%, var(--look-area));
+		--ui-border: color-mix(in oklab, var(--look-area-text) 25%, var(--look-area));
+		--ui-border-accented: color-mix(in oklab, var(--look-area-text) 40%, var(--look-area));
+		--ui-primary: color-mix(in oklab, var(--look-accent) 55%, var(--look-area-text));
+		--ui-text: color-mix(in oklab, var(--look-area-text) 90%, var(--look-area));
+		--ui-text-toned: var(--ui-text);
+		--ui-text-muted: color-mix(in oklab, var(--look-area-text) 75%, var(--look-area));
+		--ui-text-highlighted: var(--look-area-text);
+		color: var(--ui-text);
+	}
+
+	.settings-preview {
+		--ui-bg: color-mix(in oklab, var(--look-area-text) 8%, var(--look-area));
+		--ui-bg-elevated: var(--look-area);
+	}
 }
