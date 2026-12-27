@@ -21,7 +21,12 @@
 			</a>
 		</SettingsNav>
 		<div class="flex w-full min-w-0 max-w-4xl flex-col gap-8">
-			<section v-for="category in categories" :id="category.id" :key="category.config.cat" class="scroll-mt-32 lg:scroll-mt-18">
+			<section
+				v-for="category in categories"
+				:id="category.id"
+				:key="category.config.cat"
+				class="scroll-mt-[calc(var(--settings-top)+4rem)] lg:scroll-mt-(--settings-top)"
+			>
 				<h2 class="mb-3 flex items-center gap-3 px-1 text-xl font-semibold text-highlighted">
 					<UIcon :name="category.icon" class="size-6 shrink-0 text-primary" />{{ category.name }}
 				</h2>
@@ -104,11 +109,11 @@ watch(activeIndex, () =>
 	}),
 );
 
-// The current category is the last one that begins in the upper quarter of the window.
+// The current category is the last one that has reached the place a jump scrolls it to.
 function findCurrent(): void {
 	const index = categories.value.findLastIndex(({ id }) => {
 		const section = document.getElementById(id);
-		return section !== null && section.getBoundingClientRect().top <= window.innerHeight / 4;
+		return section !== null && section.getBoundingClientRect().top <= parseFloat(getComputedStyle(section).scrollMarginTop) + 24;
 	});
 	activeIndex.value = Math.max(index, 0);
 }

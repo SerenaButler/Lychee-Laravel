@@ -143,7 +143,9 @@
 						<TabFrame v-if="tab === 'look'" active="page" :tabs="pageTab('lucide:swatch-book', 'settings_layout.looks.editor_title')">
 							<SettingsLookEditor v-model:look="look" v-model:colors="lookColors" />
 						</TabFrame>
-						<TabFrame v-if="tab === 'CssJs'" active="page" :tabs="pageTab('lucide:code', 'settings.cssjs.header')"><CssJs /></TabFrame>
+						<TabFrame v-if="tab === 'CssJs'" active="page" :tabs="pageTab('lucide:code', 'settings.cssjs.header')"
+							><CssJs :configs="allConfigs" @refresh="load"
+						/></TabFrame>
 						<template v-for="config in configs" :key="config.cat">
 							<StructuredSettings
 								v-if="tab === config.cat && !is_old_style"

@@ -5,11 +5,17 @@
   standard look; dark mode always uses the standard tokens.
 */
 .settings-page {
+	/* Where everything sticky starts: below the header, and below the bar for unsaved changes if it is there. */
+	--settings-top: calc(var(--ui-header-height) + 0.5rem);
 	--settings-panel: var(--ui-bg);
 	--settings-expert: color-mix(in oklab, var(--ui-bg-elevated) 45%, var(--ui-bg));
 	--settings-banner: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
 	--settings-active: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
 	--settings-active-text: var(--ui-primary);
+}
+
+.settings-page:has(.settings-unsaved) {
+	--settings-top: calc(var(--ui-header-height) + 5rem);
 }
 
 .settings-page[data-look="pastel"]:not(.dark *) {

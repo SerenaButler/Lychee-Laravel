@@ -120,7 +120,7 @@
 			:id="controlId"
 			:model-value="props.value"
 			class="w-full"
-			:class="props.config.type === 'string' ? 'sm:w-[60%]' : 'sm:w-60'"
+			:class="props.config.type === 'string' ? 'sm:w-auto sm:basis-64 sm:grow-3' : 'sm:w-60'"
 			@update:model-value="(v) => emits('update', String(v))"
 		/>
 	</div>

@@ -1,7 +1,7 @@
 <template>
 	<section class="settings-preview rounded-lg border border-default bg-elevated p-3 sm:p-4">
 		<!-- The panel is as high as the settings beside it; what it holds stays in sight while scrolling. -->
-		<div class="xl:sticky xl:top-20">
+		<div class="xl:sticky xl:top-[calc(var(--settings-top)+1rem)]">
 			<div class="mb-1 flex items-center gap-3">
 				<UIcon name="lucide:eye" class="size-5 text-primary" />
 				<h2 class="flex-1 font-semibold text-highlighted">{{ $t("landing_config.preview_title") }}</h2>

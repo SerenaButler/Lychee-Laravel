@@ -1185,7 +1185,11 @@ export const SETTINGS_LAYOUTS: Readonly<Record<string, readonly SettingsTab[]>> 
 					keys: ["default_expert_settings", "default_all_settings", "default_old_settings"],
 				},
 				{ id: "keyboard", icon: "lucide:keyboard", keys: ["show_keybinding_help_button", "show_keybinding_help_popup"] },
-				{ id: "other_admin", icon: "lucide:ellipsis", keys: ["dropbox_key", "owner_id", "enable_propagate_unlock_option"] },
+				{
+					id: "other_admin",
+					icon: "lucide:ellipsis",
+					keys: ["custom_css_enabled", "custom_js_enabled", "dropbox_key", "owner_id", "enable_propagate_unlock_option"],
+				},
 			],
 		},
 		{

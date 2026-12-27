@@ -74,6 +74,10 @@ class MetaTest extends AbstractTestCase
 			->with('site_owner')->andReturn('Test Owner')->byDefault();
 		$this->config_manager->shouldReceive('getValueAsBool')
 			->with('rss_enable')->andReturn(false)->byDefault();
+		$this->config_manager->shouldReceive('getValueAsBool')
+			->with('custom_css_enabled')->andReturn(true)->byDefault();
+		$this->config_manager->shouldReceive('getValueAsBool')
+			->with('custom_js_enabled')->andReturn(true)->byDefault();
 		$this->config_manager->shouldReceive('getValueAsString')
 			->with('gallery_password')->andReturn('')->byDefault();
 		$this->config_manager->shouldReceive('getValueAsString')
@@ -655,6 +659,21 @@ class MetaTest extends AbstractTestCase
 
 		self::assertStringContainsString('user.css', $meta->user_css_url);
 		self::assertStringContainsString('custom.js', $meta->user_js_url);
+	}
+
+	public function testCustomCodeIsOnlyLoadedWhenTurnedOn(): void
+	{
+		$html = (string) $this->blade('<x-meta />');
+		self::assertStringContainsString('user.css', $html);
+		self::assertStringContainsString('custom.js', $html);
+
+		$this->config_manager->shouldReceive('getValueAsBool')->with('custom_css_enabled')->andReturn(false);
+		$html = (string) $this->blade('<x-meta />');
+		self::assertStringNotContainsString('user.css', $html);
+		self::assertStringContainsString('custom.js', $html);
+
+		$this->config_manager->shouldReceive('getValueAsBool')->with('custom_js_enabled')->andReturn(false);
+		self::assertStringNotContainsString('custom.js', (string) $this->blade('<x-meta />'));
 	}
 
 	public function testAccessTrueInSessionAllowsProcessing(): void

@@ -1,6 +1,10 @@
 <base href="{{ $base_url }}" />
+@if($custom_css_enabled)
 <link type="text/css" rel="stylesheet" href="{{ $user_css_url }}">
+@endif
+@if($custom_js_enabled)
 <script defer type="text/javascript" src="{{ $user_js_url }}"></script>
+@endif
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, maximum-scale=4.0, user-scalable=yes">
 <meta name="mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">

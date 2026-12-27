@@ -43,6 +43,8 @@ class Meta extends Component
 	public string $page_url;
 	public string $base_url;
 	public bool $rss_enable;
+	public bool $custom_css_enabled;
+	public bool $custom_js_enabled;
 	public string $user_css_url;
 	public string $user_js_url;
 	public string $loading_indicator_mode;
@@ -66,6 +68,8 @@ class Meta extends Component
 		$this->site_owner = request()->configs()->getValueAsString('site_owner');
 		$this->page_url = url()->current();
 		$this->rss_enable = resolve(GalleryLockState::class)->isRssEnabled();
+		$this->custom_css_enabled = request()->configs()->getValueAsBool('custom_css_enabled');
+		$this->custom_js_enabled = request()->configs()->getValueAsBool('custom_js_enabled');
 		$this->user_css_url = self::getUserCustomFiles('user.css');
 		$this->user_js_url = self::getUserCustomFiles('custom.js');
 		$this->setLoadingIndicator();

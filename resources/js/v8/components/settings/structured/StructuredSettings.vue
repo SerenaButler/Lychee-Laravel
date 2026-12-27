@@ -70,7 +70,7 @@
 			:configs="props.configs"
 			:value-of="valueOf"
 			:active="activeTab?.id"
-			class="settings-preview hidden w-80 shrink-0 rounded-lg border border-default bg-elevated p-4 xl:sticky xl:top-16 xl:flex"
+			class="settings-preview hidden w-80 shrink-0 rounded-lg border border-default bg-elevated p-4 xl:sticky xl:top-(--settings-top) xl:flex"
 		/>
 	</div>
 </template>
