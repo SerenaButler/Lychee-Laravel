@@ -12,7 +12,7 @@
 		"
 	/>
 	<div v-else class="flex flex-col gap-6">
-		<div class="flex flex-wrap items-center gap-4 rounded-lg border border-primary/40 bg-primary/10 px-5 py-4">
+		<div class="flex flex-wrap items-center gap-4 settings-banner rounded-lg border border-primary/40 px-5 py-4">
 			<UIcon name="lucide:wand-sparkles" class="size-7 text-primary" />
 			<div class="flex-1 basis-60">
 				<p class="text-lg font-semibold text-highlighted">{{ $t("settings_layout.setup.title") }}</p>
@@ -40,7 +40,7 @@
 						class="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-t-lg border border-accented px-3.5 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary"
 						:class="
 							tab.id === activeTab?.id
-								? 'h-12 border-t-4 border-t-primary border-b-default bg-default font-semibold text-highlighted [border-bottom-color:var(--ui-bg)]'
+								? 'h-12 border-t-4 border-t-primary bg-(--settings-panel) font-semibold text-highlighted [border-bottom-color:var(--settings-panel)]'
 								: 'h-10 bg-elevated text-toned hover:bg-accented'
 						"
 						@click="activeId = tab.id"
@@ -56,7 +56,7 @@
 					:id="`settings-panel-${activeTab.id}`"
 					role="tabpanel"
 					:aria-labelledby="`settings-tab-${activeTab.id}`"
-					class="flex flex-col gap-5 rounded-lg border border-accented bg-default p-5"
+					class="flex flex-col gap-5 rounded-lg border border-accented bg-(--settings-panel) p-5"
 				>
 					<SettingsCard
 						v-for="section in visibleSections"
@@ -93,7 +93,7 @@
 				:configs="props.configs"
 				:value-of="valueOf"
 				:active="activeTab?.id"
-				class="hidden w-80 shrink-0 rounded-lg border border-default bg-elevated p-4 xl:sticky xl:top-16 xl:flex"
+				class="settings-preview hidden w-80 shrink-0 rounded-lg border border-default bg-elevated p-4 xl:sticky xl:top-16 xl:flex"
 			/>
 		</div>
 	</div>

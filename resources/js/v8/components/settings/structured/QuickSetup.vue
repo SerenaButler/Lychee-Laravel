@@ -1,9 +1,9 @@
 <template>
-	<section class="overflow-hidden rounded-lg border border-primary/40 bg-default">
-		<header class="flex flex-wrap items-center gap-3 border-b border-primary/40 bg-primary/10 px-6 py-3">
+	<section class="overflow-hidden rounded-lg border border-primary/40 bg-(--settings-panel)">
+		<header class="flex flex-wrap items-center gap-3 settings-banner border-b border-primary/40 px-6 py-3">
 			<UIcon name="lucide:wand-sparkles" class="size-7 text-primary" />
 			<h2 class="flex-1 text-xl font-semibold text-highlighted">{{ $t("settings_layout.setup.title") }}</h2>
-			<UButton color="primary" variant="outline" @click="emits('close')">{{ $t("settings_layout.setup.all_settings") }}</UButton>
+			<UButton color="neutral" variant="outline" @click="emits('close')">{{ $t("settings_layout.setup.all_settings") }}</UButton>
 		</header>
 
 		<nav :aria-label="$t('settings_layout.setup.questions')" class="flex flex-wrap gap-1.5 border-b border-default bg-elevated px-6 py-3">
@@ -46,7 +46,7 @@
 					<p class="mt-1 mb-5 text-muted">
 						{{ changes.length > 0 ? $t("settings_layout.setup.changes_text") : $t("settings_layout.setup.no_changes_text") }}
 					</p>
-					<ul v-if="changes.length > 0" class="divide-y divide-default rounded-lg border border-accented">
+					<ul v-if="changes.length > 0" class="divide-y divide-default rounded-lg border border-accented bg-default">
 						<li v-for="change in changes" :key="change.key" class="px-4 py-3">
 							<span class="block font-medium text-highlighted" v-html="docOf(change.key)" />
 							<span class="flex flex-wrap items-center gap-2 text-sm">
@@ -86,7 +86,7 @@
 				:configs="props.configs"
 				:value-of="previewValueOf"
 				:active="question?.area"
-				class="w-full shrink-0 rounded-lg border border-default bg-elevated p-4 lg:w-80"
+				class="settings-preview w-full shrink-0 rounded-lg border border-default bg-elevated p-4 lg:w-80"
 			/>
 		</div>
 	</section>

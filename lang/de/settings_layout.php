@@ -12,6 +12,12 @@ return [
     'more_info' => 'Mehr zu dieser Einstellung',
     'unsaved' => 'Nicht gespeicherte Änderungen: :count',
     'discard' => 'Verwerfen',
+    'looks' => [
+        'title' => 'Farben',
+        'light' => 'Hell',
+        'pastel' => 'Pastell',
+        'bold' => 'Kräftig',
+    ],
     'areas' => 'Bereiche der Galerie',
     'tabs' => [
         'albums' => 'Albumübersicht',

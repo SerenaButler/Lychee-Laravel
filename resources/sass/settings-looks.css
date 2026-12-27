@@ -1,0 +1,85 @@
+/*
+  Colour looks of the settings page (`SettingsLookSwitch.vue`). Each look only
+  re-points Nuxt UI's own tokens inside `.settings-page`, built from the primary
+  and neutral palettes, so a custom accent colour carries over. "light" is the
+  standard look; dark mode always uses the standard tokens.
+*/
+.settings-page {
+	--settings-panel: var(--ui-bg);
+	--settings-banner: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
+	--settings-active: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
+	--settings-active-text: var(--ui-primary);
+}
+
+.settings-page[data-look="pastel"]:not(.dark *) {
+	--ui-primary: var(--ui-color-primary-600);
+	--ui-bg-muted: color-mix(in oklab, var(--ui-color-primary-100) 45%, var(--ui-color-neutral-200));
+	--ui-bg-elevated: color-mix(in oklab, var(--ui-color-primary-200) 40%, var(--ui-color-neutral-200));
+	--ui-bg-accented: color-mix(in oklab, var(--ui-color-neutral-400) 80%, var(--ui-color-neutral-200));
+	--ui-border: color-mix(in oklab, var(--ui-color-primary-200) 50%, var(--ui-color-neutral-200));
+	--ui-border-accented: color-mix(in oklab, var(--ui-color-primary-300) 45%, var(--ui-color-neutral-300));
+	--ui-text-muted: var(--ui-color-neutral-600);
+	--settings-panel: color-mix(in oklab, var(--ui-color-primary-50) 60%, white);
+	--settings-banner: color-mix(in oklab, var(--ui-color-primary-200) 75%, var(--ui-color-neutral-200));
+
+	.settings-nav {
+		--ui-bg: color-mix(in oklab, var(--ui-color-primary-200) 45%, var(--ui-color-neutral-300));
+		--ui-bg-elevated: color-mix(in oklab, var(--ui-color-primary-200) 80%, var(--ui-color-neutral-200));
+		--ui-border: var(--ui-border-accented);
+		--settings-active: color-mix(in oklab, var(--ui-color-primary-300) 65%, var(--ui-color-neutral-300));
+		--settings-active-text: var(--ui-color-primary-950);
+	}
+}
+
+.settings-page[data-look="bold"]:not(.dark *) {
+	--ui-primary: var(--ui-color-primary-700);
+	--ui-bg-muted: color-mix(in oklab, var(--ui-color-primary-200) 25%, var(--ui-color-neutral-300));
+	--ui-bg-elevated: color-mix(in oklab, var(--ui-color-primary-200) 45%, var(--ui-color-neutral-200));
+	--ui-bg-accented: color-mix(in oklab, var(--ui-color-neutral-400) 80%, var(--ui-color-neutral-200));
+	--ui-border: var(--ui-color-neutral-300);
+	--ui-border-accented: color-mix(in oklab, var(--ui-color-neutral-400) 80%, var(--ui-color-neutral-300));
+	--ui-text-muted: var(--ui-color-neutral-600);
+	--settings-panel: var(--ui-color-neutral-100);
+	--settings-banner: var(--ui-color-primary-900);
+
+	.settings-nav,
+	.settings-preview,
+	.settings-banner {
+		--ui-primary: var(--ui-color-primary-400);
+		--ui-text: var(--ui-color-neutral-200);
+		--ui-text-toned: var(--ui-color-neutral-200);
+		--ui-text-muted: var(--ui-color-neutral-300);
+		--ui-text-highlighted: white;
+		color: var(--ui-text);
+	}
+
+	.settings-nav {
+		--ui-bg: var(--ui-color-neutral-800);
+		--ui-bg-elevated: var(--ui-color-neutral-700);
+		--ui-border: var(--ui-color-neutral-600);
+		--settings-active: var(--ui-color-primary-700);
+		--settings-active-text: white;
+	}
+
+	.settings-preview {
+		--ui-bg: var(--ui-color-neutral-700);
+		--ui-bg-elevated: var(--ui-color-neutral-800);
+		--ui-border: var(--ui-color-neutral-600);
+	}
+
+	.settings-banner {
+		--ui-primary: var(--ui-color-primary-500);
+		--ui-bg: var(--ui-color-primary-800);
+		--ui-bg-elevated: var(--ui-color-primary-700);
+		--ui-border-accented: var(--ui-color-primary-400);
+	}
+}
+
+.settings-banner {
+	background-color: var(--settings-banner);
+}
+
+.settings-nav-active {
+	background-color: var(--settings-active);
+	color: var(--settings-active-text);
+}

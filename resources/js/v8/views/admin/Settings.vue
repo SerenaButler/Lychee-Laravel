@@ -5,9 +5,16 @@
 			<OpenLeftMenu />
 		</template>
 		{{ $t("settings.title") }}
+		<template v-if="tab !== 'all'" #right>
+			<SettingsLookSwitch v-model="look" />
+		</template>
 	</UHeader>
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
-	<div class="pl-[calc(100vw-100%)] flex justify-center pb-10 min-h-[calc(100dvh-var(--ui-header-height))]" :class="{ 'bg-muted': tab !== 'all' }">
+	<div
+		:data-look="look"
+		class="settings-page pl-[calc(100vw-100%)] flex justify-center pb-10 min-h-[calc(100dvh-var(--ui-header-height))]"
+		:class="{ 'bg-muted': tab !== 'all' }"
+	>
 		<div class="max-w-[88rem] w-full p-4">
 			<ConfirmSave
 				:is-save-visible="modified.length > 0"
@@ -23,7 +30,7 @@
 				<div v-if="tab !== 'all'" class="flex gap-4 flex-wrap lg:flex-nowrap mt-2">
 					<div class="w-full lg:w-3xs shrink-0">
 						<nav
-							class="mt-2 flex flex-col rounded-lg border border-default bg-default p-2 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
+							class="settings-nav mt-2 flex flex-col rounded-lg border border-default bg-default p-2 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
 						>
 							<a
 								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
@@ -148,6 +155,8 @@ import AllSettings from "@/v8/components/settings/AllSettings.vue";
 import CssJs from "@/v8/components/settings/CssJs.vue";
 import { useRoute, useRouter } from "vue-router";
 import { watch } from "vue";
+import SettingsLookSwitch, { SETTINGS_LOOKS, type SettingsLook } from "@/v8/components/settings/SettingsLookSwitch.vue";
+import { useLocalStorage } from "@vueuse/core";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import StructuredSettings from "@/v8/components/settings/structured/StructuredSettings.vue";
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, SETTINGS_LAYOUTS } from "@/v8/utils/settingsLayout";
@@ -168,6 +177,15 @@ const configs = ref<App.Http.Resources.Models.ConfigCategoryResource[] | undefin
 const hash = ref("");
 const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
 
+/** Kept per browser; anything unknown in the storage falls back to the standard look. */
+const storedLook = useLocalStorage<string>("lychee-settings-look", "light");
+const look = computed<SettingsLook>({
+	get: () => SETTINGS_LOOKS.find((l) => l === storedLook.value) ?? "light",
+	set: (value) => {
+		storedLook.value = value;
+	},
+});
+
 const { spliter } = useSplitter();
 const { tCatName, tCatDesc } = useTranslation();
 
@@ -179,7 +197,7 @@ const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []
 const structuredLayout = computed(() => (is_old_style.value ? undefined : SETTINGS_LAYOUTS[tab.value]));
 
 function navItemClass(cat: string): string {
-	return tab.value === cat ? "bg-primary/10 text-primary font-semibold" : "";
+	return tab.value === cat ? "settings-nav-active font-semibold" : "";
 }
 
 /** Groups below the first start folded, except the one holding the current category. */

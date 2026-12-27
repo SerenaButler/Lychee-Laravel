@@ -12,6 +12,12 @@ return [
     'more_info' => 'More about this setting',
     'unsaved' => 'Unsaved changes: :count',
     'discard' => 'Discard',
+    'looks' => [
+        'title' => 'Colors',
+        'light' => 'Light',
+        'pastel' => 'Pastel',
+        'bold' => 'Bold',
+    ],
     'areas' => 'Gallery areas',
     'tabs' => [
         'albums' => 'Album overview',

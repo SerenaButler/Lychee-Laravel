@@ -3,6 +3,7 @@
 
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "./settings-looks.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
