@@ -64,7 +64,7 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { trans } from "laravel-vue-i18n";
 import SettingRow from "@/v8/components/settings/structured/SettingRow.vue";
@@ -143,6 +143,10 @@ const activeId = computed<string>({
 });
 
 const expertTabs = ref<Record<string, boolean>>({});
+// The switch in the header counts for every tab, also those opened or closed by hand before.
+watch(is_expert_mode, () => {
+	expertTabs.value = {};
+});
 const showsExpert = computed(() => props.editor || (expertTabs.value[activeTab.value?.id ?? ""] ?? is_expert_mode.value));
 
 /** The pending edit if there is one, else the stored value. */

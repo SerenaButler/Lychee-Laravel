@@ -6,7 +6,12 @@
 		</template>
 		{{ $t("settings.title") }}
 		<template v-if="tab !== 'all'" #right>
-			<SettingsLookSwitch v-model="look" @edit="open('look')" />
+			<USwitch v-model="is_expert_mode" :aria-label="$t('settings.all.expert_settings')" :ui="{ label: 'flex items-center gap-2 text-muted' }">
+				<template #label
+					><span class="hidden sm:inline">{{ $t("settings.all.expert_settings") }}</span><UIcon name="lucide:graduation-cap" class="size-5"
+				/></template>
+			</USwitch>
+			<SettingsLookSwitch class="ms-4" v-model="look" @edit="open('look')" />
 		</template>
 	</UHeader>
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
@@ -241,7 +246,7 @@ const { look, lookColors, lookAttributes } = useSettingsLook();
 const { spliter } = useSplitter();
 const { tCatName, tCatDesc } = useTranslation();
 
-const { is_old_style } = storeToRefs(useLycheeStateStore());
+const { is_old_style, is_expert_mode } = storeToRefs(useLycheeStateStore());
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
 const { modified, valueOf, update, reset } = usePendingSettings(allConfigs);
