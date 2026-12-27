@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Уровень доверия загрузок — определяет, становятся ли загрузки сразу публичными.',
 
     'quota' => 'Если установлено, у пользователя есть квота места для фотографий (в кБ).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

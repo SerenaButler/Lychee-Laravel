@@ -1,114 +1,95 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true">
-		<template #body>
-			<div class="w-full flex flex-col gap-2 justify-center">
-				<UFormField :label="$t('users.username')">
-					<UInput id="username" v-model="username" class="w-full" :aria-label="$t('users.username')" :autofocus="true" />
-				</UFormField>
-				<UFormField :label="$t('users.password')">
-					<InputPassword id="password" v-model="password" :aria-label="$t('users.password')" has-check />
-				</UFormField>
-				<UCheckbox v-model="may_upload" class="w-full" :label="$t('users.create_edit.upload_rights')" :ui="{ label: 'text-muted' }" />
-				<UCheckbox
-					v-model="shareRights"
-					:disabled="may_upload"
-					class="w-full"
-					:label="$t('users.create_edit.share_rights')"
-					:ui="{ label: 'text-muted' }"
-				/>
-				<UCheckbox
-					v-model="contentRights"
-					:disabled="may_upload"
-					class="w-full"
-					:label="$t('users.create_edit.content_rights')"
-					:ui="{ label: 'text-muted' }"
-				/>
-				<UCheckbox v-model="may_use_mcp" class="w-full" :label="$t('users.create_edit.mcp_rights')" :ui="{ label: 'text-muted' }" />
-				<UCheckbox
-					v-model="may_edit_own_settings"
-					class="w-full"
-					:label="$t('users.create_edit.edit_rights')"
-					:ui="{ label: 'text-muted' }"
-				/>
-				<UCheckbox
-					v-if="is_se_enabled || is_se_preview_enabled"
-					v-model="may_administrate"
-					class="w-full"
-					color="warning"
-					:ui="{ label: 'text-muted' }"
-				>
-					<template #label> {{ $t("users.create_edit.admin_rights") }} <SETag /> </template>
-				</UCheckbox>
-				<div class="w-full flex items-center text-muted gap-2 pt-1">
-					<label class="shrink-0">{{ $t("users.create_edit.upload_trust_level") }}</label>
-					<USelectMenu v-model="uploadTrustLevelOption" :items="trustLevelOptions" label-key="label" class="w-full">
-						<template #item-label="{ item }">{{ item.label }}</template>
-					</USelectMenu>
+	<DialogFrame
+		v-model:open="visible"
+		:icon="props.isEdit ? 'lucide:user-pen' : 'lucide:user-plus'"
+		:title="props.isEdit ? `${$t('users.line.edit')}: ${props.user?.username ?? ''}` : $t('users.create')"
+		:action="props.isEdit ? $t('dialogs.button.save') : $t('users.create_edit.create')"
+		:disabled="!username || (!props.isEdit && !password)"
+		@submit="props.isEdit ? editUser() : createUser()"
+	>
+		<SettingsCard icon="lucide:user" :title="$t('users.sections.account')">
+			<FormRow for="username" :label="$t('users.username')">
+				<UInput id="username" v-model="username" class="w-full" autocomplete="off" :autofocus="true" />
+			</FormRow>
+			<FormRow for="password" :label="$t('users.password')" :hint="props.isEdit ? $t('users.password_keep') : undefined">
+				<div class="flex flex-col gap-2">
+					<InputPassword id="password" v-model="password" autocomplete="new-password" :has-check="!!password" />
 				</div>
-				<UCheckbox v-if="is_se_enabled || is_se_preview_enabled" v-model="has_quota" class="w-full" :ui="{ label: 'text-muted' }">
-					<template #label>{{ $t("users.create_edit.quota") }} <SETag /></template>
-				</UCheckbox>
-				<div v-if="has_quota === true" class="w-full flex items-center gap-2 text-muted">
-					<UInput id="quotaKb" v-model="quota_kb" class="w-1/2" :aria-label="$t('users.create_edit.quota_kb')" />
-					<label class="pl-4 w-1/2" for="quotaKb">{{ $t("users.create_edit.quota_kb") }}</label>
-				</div>
-				<UFormField
-					v-if="canEditServerPath"
-					:label="$t('users.create_edit.server_path')"
-					:help="$t('users.create_edit.server_path_hint')"
-					:error="serverPathError"
-					class="pt-2"
-				>
-					<UInput
-						id="serverPath"
-						v-model="server_path"
-						class="w-full font-mono"
-						placeholder="/srv/import/username"
-						:aria-label="$t('users.create_edit.server_path')"
+			</FormRow>
+		</SettingsCard>
+
+		<SettingsCard icon="lucide:key-round" :title="$t('users.sections.rights')">
+			<FormRow for="may_upload" inline :label="$t('users.rights.upload')" :hint="$t('users.create_edit.upload_rights')">
+				<USwitch id="may_upload" v-model="may_upload" />
+			</FormRow>
+			<FormRow for="may_share" inline :label="$t('users.rights.share')" :hint="$t('users.create_edit.share_rights')">
+				<USwitch id="may_share" v-model="shareRights" :disabled="may_upload" />
+			</FormRow>
+			<FormRow for="may_edit" inline :label="$t('users.rights.edit')" :hint="$t('users.create_edit.content_rights')">
+				<USwitch id="may_edit" v-model="contentRights" :disabled="may_upload" />
+			</FormRow>
+			<FormRow for="may_use_mcp" inline :label="$t('users.rights.mcp')" :hint="$t('users.create_edit.mcp_rights')">
+				<USwitch id="may_use_mcp" v-model="may_use_mcp" />
+			</FormRow>
+			<FormRow for="may_edit_own_settings" inline :label="$t('users.rights.profile')" :hint="$t('users.create_edit.edit_rights')">
+				<USwitch id="may_edit_own_settings" v-model="may_edit_own_settings" />
+			</FormRow>
+			<FormRow
+				v-if="is_se_enabled || is_se_preview_enabled"
+				for="may_administrate"
+				inline
+				needs-se
+				:label="$t('users.line.admin')"
+				:hint="$t('users.create_edit.admin_rights')"
+			>
+				<USwitch id="may_administrate" v-model="may_administrate" color="warning" />
+			</FormRow>
+		</SettingsCard>
+
+		<SettingsCard icon="lucide:upload" :title="$t('users.sections.uploads')">
+			<FormRow
+				for="upload_trust_level"
+				below
+				:label="$t('users.create_edit.upload_trust_level')"
+				:hint="$t(`users.create_edit.upload_trust_level_${upload_trust_level}`)"
+			>
+				<RadioChoice
+					v-model="trustLevel"
+					:options="trustLevelOptions"
+					name="upload_trust_level"
+					:label="$t('users.create_edit.upload_trust_level')"
+				/>
+			</FormRow>
+			<template v-if="is_se_enabled || is_se_preview_enabled">
+				<FormRow for="has_quota" inline needs-se :label="$t('users.create_edit.quota')">
+					<USwitch id="has_quota" v-model="has_quota" />
+				</FormRow>
+				<FormRow v-if="has_quota" for="quotaKb" :label="$t('users.create_edit.quota_kb')">
+					<UInputNumber
+						id="quotaKb"
+						:model-value="Number(quota_kb)"
+						:min="0"
+						class="w-full"
+						@update:model-value="(v) => typeof v === 'number' && Number.isFinite(v) && (quota_kb = String(v))"
 					/>
-				</UFormField>
-				<UFormField v-if="is_se_enabled" :label="$t('users.create_edit.note')" class="pt-2">
-					<UTextarea id="note" v-model="noteForInput" class="w-full h-18" :rows="2" />
-				</UFormField>
-			</div>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton
-					color="neutral"
-					variant="soft"
-					class="flex-1 justify-center font-bold"
-					@click="
-						() => {
-							visible = false;
-						}
-					"
-				>
-					{{ $t("dialogs.button.cancel") }}
-				</UButton>
-				<UButton
-					v-if="!props.isEdit"
-					color="success"
-					variant="solid"
-					class="flex-1 justify-center font-bold"
-					:disabled="username === undefined || password === undefined || username === '' || password === ''"
-					@click="createUser"
-				>
-					<UIcon name="lucide:user-plus" /><span class="hidden md:inline">{{ $t("users.create_edit.create") }}</span>
-				</UButton>
-				<UButton
-					v-else
-					color="neutral"
-					variant="solid"
-					class="flex-1 justify-center font-bold"
-					:disabled="username === undefined || username === ''"
-					@click="editUser"
-				>
-					<UIcon name="lucide:user-pen" /><span class="hidden md:inline">{{ $t("users.create_edit.edit") }}</span>
-				</UButton>
-			</div>
-		</template>
-	</UModal>
+				</FormRow>
+			</template>
+			<FormRow
+				v-if="canEditServerPath"
+				for="serverPath"
+				below
+				:label="$t('users.create_edit.server_path')"
+				:hint="$t('users.create_edit.server_path_hint')"
+				:error="serverPathError"
+			>
+				<UInput id="serverPath" v-model="server_path" class="w-full font-mono" placeholder="/srv/import/username" />
+			</FormRow>
+		</SettingsCard>
+
+		<SettingsCard v-if="is_se_enabled" icon="lucide:notebook-pen" :title="$t('users.create_edit.note')">
+			<UTextarea id="note" v-model="note" class="w-full p-4" :rows="2" autoresize :aria-label="$t('users.create_edit.note')" />
+		</SettingsCard>
+	</DialogFrame>
 </template>
 <script setup lang="ts">
 import { computed, Ref, ref, watch } from "vue";
@@ -117,7 +98,10 @@ import InputPassword from "@/v8/components/forms/basic/InputPassword.vue";
 import UserManagementService from "@/services/user-management-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
-import SETag from "@/v8/components/icons/SETag.vue";
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import UsersService from "@/services/users-service";
 import { useGlobalRights } from "@/composables/useGlobalRights";
 import { trans } from "laravel-vue-i18n";
@@ -196,18 +180,10 @@ function onSaveError(e: { response: { status: number; data: { message: string; e
 	toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response.data.message, life: 3000 });
 }
 
-const uploadTrustLevelOption = computed<TrustLevelOption | undefined>({
-	get: () => trustLevelOptions.value.find((o) => o.value === upload_trust_level.value),
+const trustLevel = computed<string | undefined>({
+	get: () => upload_trust_level.value,
 	set: (v) => {
-		if (v) upload_trust_level.value = v.value;
-	},
-});
-
-// UTextarea's v-model requires `string | undefined` (no null).
-const noteForInput = computed<string | undefined>({
-	get: () => note.value ?? undefined,
-	set: (v) => {
-		note.value = v;
+		upload_trust_level.value = v as App.Enum.UserUploadTrustLevel;
 	},
 });
 
@@ -238,19 +214,6 @@ function createUser() {
 	})
 		.then(() => {
 			visible.value = false;
-			password.value = undefined;
-			may_upload.value = false;
-			may_share.value = false;
-			may_edit.value = false;
-			may_use_mcp.value = false;
-			may_administrate.value = false;
-			may_edit_own_settings.value = false;
-			username.value = undefined;
-			has_quota.value = false;
-			quota_kb.value = "0";
-			upload_trust_level.value = "trusted";
-			server_path.value = "";
-			serverPathError.value = undefined;
 			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("users.user_created"), life: 3000 });
 			emits("refresh");
 
@@ -283,41 +246,31 @@ function editUser() {
 	})
 		.then(() => {
 			visible.value = false;
-			password.value = undefined;
-			may_upload.value = false;
-			may_share.value = false;
-			may_edit.value = false;
-			may_use_mcp.value = false;
-			may_administrate.value = false;
-			may_edit_own_settings.value = false;
-			username.value = undefined;
-			has_quota.value = false;
-			quota_kb.value = "0";
-			upload_trust_level.value = "trusted";
-			server_path.value = "";
-			serverPathError.value = undefined;
 			toast.add({ severity: "success", summary: trans("users.change_saved"), detail: trans("users.user_updated"), life: 3000 });
 			emits("refresh");
 		})
 		.catch(onSaveError);
 }
 
-watch(
-	() => props.user,
-	(newUser: App.Http.Resources.Models.UserManagementResource | undefined, _oldUser) => {
-		id.value = newUser?.id;
-		username.value = newUser?.username;
-		may_edit_own_settings.value = newUser?.may_edit_own_settings ?? false;
-		may_administrate.value = newUser?.may_administrate ?? false;
-		may_upload.value = newUser?.may_upload ?? false;
-		may_share.value = newUser?.may_share ?? false;
-		may_edit.value = newUser?.may_edit ?? false;
-		may_use_mcp.value = newUser?.may_use_mcp ?? false;
-		has_quota.value = newUser?.quota_kb !== undefined && newUser?.quota_kb !== null;
-		quota_kb.value = newUser?.quota_kb?.toString() ?? "0";
-		upload_trust_level.value = newUser?.upload_trust_level ?? "trusted";
-		server_path.value = newUser?.server_path ?? "";
-		serverPathError.value = undefined;
-	},
-);
+// Every opening starts from the stored values, whatever was typed before without saving.
+watch([visible, () => props.user], ([isOpen, user]) => {
+	if (!isOpen) {
+		return;
+	}
+	id.value = user?.id;
+	username.value = user?.username;
+	password.value = undefined;
+	note.value = user?.note ?? undefined;
+	may_edit_own_settings.value = user?.may_edit_own_settings ?? false;
+	may_administrate.value = user?.may_administrate ?? false;
+	may_upload.value = user?.may_upload ?? false;
+	may_share.value = user?.may_share ?? false;
+	may_edit.value = user?.may_edit ?? false;
+	may_use_mcp.value = user?.may_use_mcp ?? false;
+	has_quota.value = user?.quota_kb !== undefined && user?.quota_kb !== null;
+	quota_kb.value = user?.quota_kb?.toString() ?? "0";
+	upload_trust_level.value = user?.upload_trust_level ?? "trusted";
+	server_path.value = user?.server_path ?? "";
+	serverPathError.value = undefined;
+});
 </script>

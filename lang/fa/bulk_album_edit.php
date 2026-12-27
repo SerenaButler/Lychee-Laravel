@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'فقط فیلدهای علامت‌خورده به‌روزرسانی می‌شوند. مقادیر خالی، فیلد را پاک می‌کنند.',
     'section_metadata' => 'ابرداده',
     'section_visibility' => 'نمایش',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'توضیحات',
     'field_copyright' => 'کپی‌رایت',
     'field_license' => 'مجوز',

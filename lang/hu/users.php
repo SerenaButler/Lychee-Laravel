@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Feltöltési bizalmi szint – meghatározza, hogy a feltöltések azonnal nyilvánosak-e.',
 
     'quota' => 'Ha be van állítva, a felhasználónak tárhelykvótája van a képekhez (kB-ban).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

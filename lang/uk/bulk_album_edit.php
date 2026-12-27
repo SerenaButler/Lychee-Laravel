@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Буде оновлено лише позначені поля. Порожні значення очищують поле.',
     'section_metadata' => 'Метадані',
     'section_visibility' => 'Видимість',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Опис',
     'field_copyright' => 'Авторське право',
     'field_license' => 'Ліцензія',

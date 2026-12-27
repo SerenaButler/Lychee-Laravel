@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'チェックした項目のみが更新されます。空の値は項目をクリアします。',
     'section_metadata' => 'メタデータ',
     'section_visibility' => '公開設定',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => '説明',
     'field_copyright' => '著作権',
     'field_license' => 'ライセンス',

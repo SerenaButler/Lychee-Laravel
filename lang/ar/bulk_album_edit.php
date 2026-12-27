@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'سيتم تحديث الحقول المحددة فقط. القيم الفارغة تؤدي إلى مسح الحقل.',
     'section_metadata' => 'البيانات الوصفية',
     'section_visibility' => 'الظهور',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'الوصف',
     'field_copyright' => 'حقوق الطبع والنشر',
     'field_license' => 'الترخيص',

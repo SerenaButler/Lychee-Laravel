@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => '只會更新已勾選的欄位。空白值會清除該欄位。',
     'section_metadata' => '中繼資料',
     'section_visibility' => '可見性',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => '描述',
     'field_copyright' => '版權',
     'field_license' => '授權',

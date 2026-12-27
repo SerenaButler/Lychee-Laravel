@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Θα ενημερωθούν μόνο τα επιλεγμένα πεδία. Οι κενές τιμές εκκαθαρίζουν το πεδίο.',
     'section_metadata' => 'Μεταδεδομένα',
     'section_visibility' => 'Ορατότητα',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Περιγραφή',
     'field_copyright' => 'Πνευματικά δικαιώματα',
     'field_license' => 'Άδεια',

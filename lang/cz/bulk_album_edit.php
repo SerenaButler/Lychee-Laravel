@@ -60,6 +60,8 @@ return [
     'edit_fields_description' => 'Aktualizována budou pouze zaškrtnutá pole. Zadáním prázdné hodnoty pole vymažete.',
     'section_metadata' => 'Metadata',
     'section_visibility' => 'Viditelnost',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Popis',
     'field_copyright' => 'Autorská práva',
     'field_license' => 'Licence',

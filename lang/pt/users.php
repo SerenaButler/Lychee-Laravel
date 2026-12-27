@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Nível de confiança de carregamento — controla se os carregamentos ficam imediatamente públicos.',
 
     'quota' => 'Quando definido, o utilizador tem uma quota de espaço para imagens (em kB).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

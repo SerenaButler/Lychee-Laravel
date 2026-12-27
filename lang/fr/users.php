@@ -18,6 +18,12 @@ return [
     'upload_trust_level' => 'Niveau de confiance des téléversements — détermine si les téléversements deviennent immédiatement publics.',
 
     'quota' => 'Si défini, l’utilisateur dispose d’un quota d’espace pour les photos (en Ko).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

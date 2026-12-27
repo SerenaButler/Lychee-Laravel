@@ -48,6 +48,8 @@ return [
     'edit_fields_description' => 'Es werden nur die markierten Felder aktualisiert. Leere Werte löschen den Inhalt des Feldes.',
     'section_metadata' => 'Metadaten',
     'section_visibility' => 'Sichtbarkeit',
+    'section_display' => 'Darstellung',
+    'section_sorting' => 'Sortierung',
     'field_description' => 'Beschreibung',
     'field_copyright' => 'Urheberrecht',
     'field_license' => 'Lizenz',

@@ -19,6 +19,12 @@ return [
     'mcp_rights' => '선택하면 사용자가 MCP 서버를 통해 AI 어시스턴트를 연결할 수 있습니다.',
     'upload_trust_level' => '업로드 신뢰 수준 — 업로드가 바로 공개되는지 정합니다.',
     'quota' => '설정하면 사용자에게 사진 저장 공간 할당량(kB)이 적용됩니다.',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

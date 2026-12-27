@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'アップロード信頼レベル — アップロードを直ちに公開するかどうかを制御します。',
 
     'quota' => '設定すると、ユーザーには写真用の容量クォータ（kB 単位）が適用されます。',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

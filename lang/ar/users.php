@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'مستوى ثقة التحميل — يتحكم فيما إذا كانت التحميلات تصبح عامة فورًا.',
 
     'quota' => 'عند التعيين، يكون للمستخدم حصة مساحة للصور (بالكيلوبايت).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Επίπεδο εμπιστοσύνης μεταφόρτωσης — καθορίζει αν οι μεταφορτώσεις γίνονται αμέσως δημόσιες.',
 
     'quota' => 'Όταν έχει οριστεί, ο χρήστης έχει όριο χώρου για εικόνες (σε kB).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

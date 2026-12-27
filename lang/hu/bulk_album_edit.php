@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Csak a bejelölt mezők frissülnek. Az üres értékek törlik a mezőt.',
     'section_metadata' => 'Metaadatok',
     'section_visibility' => 'Láthatóság',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Leírás',
     'field_copyright' => 'Szerzői jog',
     'field_license' => 'Licenc',

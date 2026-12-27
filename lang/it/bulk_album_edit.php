@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Verranno aggiornati solo i campi selezionati. I valori vuoti cancellano il campo.',
     'section_metadata' => 'Metadati',
     'section_visibility' => 'Visibilità',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Descrizione',
     'field_copyright' => 'Copyright',
     'field_license' => 'Licenza',

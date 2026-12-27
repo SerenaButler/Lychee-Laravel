@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'بارگذاری سطح اعتماد — تعیین می‌کند که آیا محتوای بارگذاری‌شده بلافاصله عمومی می‌شود یا خیر.',
 
     'quota' => 'در صورت تنظیم، کاربر دارای سهمیه فضا برای تصاویر (بر حسب کیلوبایت) است.',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

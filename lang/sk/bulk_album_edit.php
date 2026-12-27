@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Aktualizujú sa iba označené polia. Prázdne hodnoty pole vymažú.',
     'section_metadata' => 'Metadáta',
     'section_visibility' => 'Viditeľnosť',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Popis',
     'field_copyright' => 'Autorské práva',
     'field_license' => 'Licencia',

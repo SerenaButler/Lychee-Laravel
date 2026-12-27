@@ -57,6 +57,8 @@ return [
 	'edit_fields_description' => 'Hanya kolom yang dicentang yang akan diperbarui. Nilai kosong akan mengosongkan kolom.',
 	'section_metadata' => 'Metadata',
 	'section_visibility' => 'Visibilitas',
+	'section_display' => 'Display',
+	'section_sorting' => 'Sorting',
 	'field_description' => 'Deskripsi',
 	'field_copyright' => 'Hak Cipta',
 	'field_license' => 'Lisensi',

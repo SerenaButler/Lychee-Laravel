@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Endast markerade fält uppdateras. Tomma värden rensar fältet.',
     'section_metadata' => 'Metadata',
     'section_visibility' => 'Synlighet',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Beskrivning',
     'field_copyright' => 'Upphovsrätt',
     'field_license' => 'Licens',

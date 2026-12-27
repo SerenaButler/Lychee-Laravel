@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Yalnızca işaretli alanlar güncellenir. Boş değerler alanı temizler.',
     'section_metadata' => 'Meta veriler',
     'section_visibility' => 'Görünürlük',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Açıklama',
     'field_copyright' => 'Telif hakkı',
     'field_license' => 'Lisans',

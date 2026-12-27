@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Kun avkryssede felt vil bli oppdatert. Tomme verdier tømmer feltet.',
     'section_metadata' => 'Metadata',
     'section_visibility' => 'Synlighet',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Beskrivelse',
     'field_copyright' => 'Opphavsrett',
     'field_license' => 'Lisens',

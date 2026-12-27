@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Only checked fields will be updated. Empty values clear the field.',
     'section_metadata' => 'Metadata',
     'section_visibility' => 'Visibility',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Description',
     'field_copyright' => 'Copyright',
     'field_license' => 'License',

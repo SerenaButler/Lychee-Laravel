@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => '체크한 항목만 업데이트됩니다. 값을 비워 두면 해당 항목이 지워집니다.',
     'section_metadata' => '메타데이터',
     'section_visibility' => '공개 범위',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => '설명',
     'field_copyright' => '저작권',
     'field_license' => '라이선스',

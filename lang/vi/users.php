@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Mức tin cậy tải lên — kiểm soát việc ảnh tải lên có được công khai ngay hay không.',
 
     'quota' => 'Khi được đặt, người dùng có hạn ngạch dung lượng cho ảnh (tính bằng kB).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

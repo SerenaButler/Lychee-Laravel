@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Zaktualizowane zostaną tylko zaznaczone pola. Puste wartości czyszczą pole.',
     'section_metadata' => 'Metadane',
     'section_visibility' => 'Widoczność',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Opis',
     'field_copyright' => 'Prawa autorskie',
     'field_license' => 'Licencja',

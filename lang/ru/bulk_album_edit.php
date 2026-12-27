@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Будут обновлены только отмеченные поля. Пустые значения очищают поле.',
     'section_metadata' => 'Метаданные',
     'section_visibility' => 'Видимость',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Описание',
     'field_copyright' => 'Авторские права',
     'field_license' => 'Лицензия',

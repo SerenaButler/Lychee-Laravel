@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Seuls les champs cochés seront mis à jour. Les valeurs vides effacent le champ.',
     'section_metadata' => 'Métadonnées',
     'section_visibility' => 'Visibilité',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Description',
     'field_copyright' => 'Copyright',
     'field_license' => 'Licence',

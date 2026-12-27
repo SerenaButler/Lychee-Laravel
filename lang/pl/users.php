@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Poziom zaufania przesyłania — określa, czy przesłane pliki są od razu publiczne.',
 
     'quota' => 'Po ustawieniu użytkownik ma limit miejsca na zdjęcia (w kB).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

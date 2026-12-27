@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Ще бъдат обновени само отметнатите полета. Празните стойности изчистват полето.',
     'section_metadata' => 'Метаданни',
     'section_visibility' => 'Видимост',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Описание',
     'field_copyright' => 'Авторско право',
     'field_license' => 'Лиценз',

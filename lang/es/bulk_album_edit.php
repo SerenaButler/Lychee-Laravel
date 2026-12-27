@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Solo se actualizarán los campos marcados. Los valores vacíos borran el campo.',
     'section_metadata' => 'Metadatos',
     'section_visibility' => 'Visibilidad',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Descripción',
     'field_copyright' => 'Copyright',
     'field_license' => 'Licencia',

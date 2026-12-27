@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Yükleme güven düzeyi — yüklemelerin hemen herkese açık olup olmayacağını belirler.',
 
     'quota' => 'Ayarlandığında kullanıcının resimler için bir alan kotası olur (kB cinsinden).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

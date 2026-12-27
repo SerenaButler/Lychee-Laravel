@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => 'Förtroendenivå för uppladdning — styr om uppladdningar blir offentliga direkt.',
 
     'quota' => 'När angivet har användaren en lagringskvot för bilder (i kB).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

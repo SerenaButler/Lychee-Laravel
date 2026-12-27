@@ -1,165 +1,162 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true" :ui="{ content: 'max-w-2xl' }">
-		<template #header>
-			<span class="font-bold">{{ $t("bulk_album_edit.section_metadata") }}</span>
-		</template>
-		<template #body>
-			<div class="overflow-y-auto max-h-[75vh]">
-				<p class="mb-4 text-muted text-sm">{{ $t("bulk_album_edit.edit_fields_description") }}</p>
+	<DialogFrame
+		v-model:open="visible"
+		icon="lucide:pencil"
+		:title="$t('bulk_album_edit.edit_fields_title')"
+		:action="$t('bulk_album_edit.apply')"
+		:disabled="!hasAnyEnabled"
+		@submit="doEditFields"
+	>
+		<p class="px-1 text-sm text-toned">
+			<strong class="text-highlighted">{{
+				trans_choice("bulk_album_edit.total_selected", props.albumIds.length, { n: String(props.albumIds.length) })
+			}}</strong
+			><br />{{ $t("bulk_album_edit.edit_fields_description") }}
+		</p>
 
-				<div class="grid grid-cols-1 gap-3">
-					<p class="font-semibold text-sm">{{ $t("bulk_album_edit.section_metadata") }}</p>
-
-					<div v-for="field in textFields" :key="field.key" class="flex items-start gap-3">
-						<UCheckbox v-model="editEnabled[field.key]" class="mt-2 shrink-0" />
-						<UFormField :label="$t('bulk_album_edit.' + field.label)" class="flex-1">
-							<UInput
-								:model-value="editTextValues[field.key] ?? undefined"
-								class="w-full"
-								size="sm"
-								@update:model-value="(v: string | undefined) => onTextChange(field.key, v ?? null)"
-							/>
-							<DescriptionCounter v-if="field.key === 'description'" :value="editTextValues[field.key]" />
-						</UFormField>
-					</div>
-
-					<div v-for="field in enumFields" :key="field.key" class="flex items-start gap-3">
-						<UCheckbox v-model="editEnabled[field.key]" class="mt-2 shrink-0" />
-						<UFormField :label="$t('bulk_album_edit.' + field.label)" class="flex-1">
-							<USelectMenu
-								:model-value="optionFor(field.options, editEnumValues[field.key])"
-								:items="field.options"
-								label-key="label"
-								class="w-full"
-								size="sm"
-								@update:model-value="(v: SelectOption<string | null> | undefined) => onEnumChange(field.key, v?.value ?? null)"
-							>
-								<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
-								<template #item-label="{ item }">{{ $t(item.label) }}</template>
-							</USelectMenu>
-						</UFormField>
-					</div>
-
-					<template v-for="pair in sortingPairs" :key="pair.col.key">
-						<div class="flex items-start gap-2">
-							<UCheckbox v-model="editEnabled[pair.col.key]" class="mt-2 shrink-0" />
-							<UFormField :label="$t('bulk_album_edit.' + pair.col.label)" class="flex-1">
-								<USelectMenu
-									:model-value="optionFor(pair.col.options, editEnumValues[pair.col.key])"
-									:items="pair.col.options"
-									label-key="label"
-									class="w-full"
-									size="sm"
-									@update:model-value="(v: SelectOption<string | null> | undefined) => onEnumChange(pair.col.key, v?.value ?? null)"
-								>
-									<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
-									<template #item-label="{ item }">{{ $t(item.label) }}</template>
-								</USelectMenu>
-							</UFormField>
-							<UCheckbox
-								:model-value="isOrderLocked(pair) || editEnabled[pair.order.key] === true"
-								:disabled="isOrderLocked(pair)"
-								class="mt-2 shrink-0"
-								@update:model-value="(v: boolean | 'indeterminate') => (editEnabled[pair.order.key] = v === true)"
-							/>
-							<UFormField :label="$t('bulk_album_edit.' + pair.order.label)" class="flex-1">
-								<USelectMenu
-									:model-value="optionFor(sortingOrderLookup, sentOrder(pair))"
-									:items="pair.order.options"
-									label-key="label"
-									:disabled="isOrderLocked(pair) && editEnumValues[pair.col.key] === null"
-									class="w-full"
-									size="sm"
-									@update:model-value="
-										(v: SelectOption<string | null> | undefined) => onEnumChange(pair.order.key, v?.value ?? null)
-									"
-								>
-									<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
-									<template #item-label="{ item }">{{ $t(item.label) }}</template>
-								</USelectMenu>
-							</UFormField>
-						</div>
-					</template>
-
-					<template v-if="is_flow_opt_in_strategy">
-						<div v-for="field in dateFields" :key="field.key" class="flex items-start gap-3">
-							<UCheckbox v-model="editEnabled[field.key]" class="mt-2 shrink-0" />
-							<UFormField :label="$t('bulk_album_edit.' + field.label)" class="flex-1">
-								<div class="flex items-center gap-2">
-									<input
-										:id="field.key"
-										:value="editDateValues[field.key] ?? ''"
-										type="datetime-local"
-										step="1"
-										class="border-0 p-0 border-b hover:border-b-primary-400 focus:border-b-primary-400 bg-transparent"
-										@input="(e: Event) => onDateChange(field.key, (e.target as HTMLInputElement).value || null)"
-									/>
-									<USelectMenu
-										:model-value="optionFor(timeZoneOptions, editDateTzValues[field.key])"
-										:items="timeZoneOptions"
-										label-key="label"
-										size="sm"
-										@update:model-value="(v: SelectOption<string> | undefined) => onDateTzChange(field.key, v?.value ?? null)"
-									>
-										<template #item-label="{ item }">{{ item.label }}</template>
-									</USelectMenu>
-								</div>
-							</UFormField>
-						</div>
-					</template>
-
-					<p class="font-semibold text-sm mt-2">{{ $t("bulk_album_edit.section_visibility") }}</p>
-
-					<div class="grid grid-cols-2 gap-3 text-sm">
-						<div v-for="field in visibleBoolFields" :key="field.key" class="flex items-center gap-2">
-							<UCheckbox
-								v-model="editEnabled[field.key]"
-								class="flex-1"
-								:disabled="field.seOnly === true && !is_se_enabled"
-								:label="$t('bulk_album_edit.' + field.label)"
-								:ui="{ label: field.red ? 'text-error' : '' }"
-							/>
-							<USwitch
-								:model-value="editBoolValues[field.key]"
-								:disabled="field.seOnly === true && !is_se_enabled"
-								:color="field.red ? 'error' : 'primary'"
-								@update:model-value="(v: boolean) => onBoolChange(field.key, v)"
-							/>
-						</div>
-					</div>
-				</div>
-			</div>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton
-					class="flex-1 justify-center"
-					:label="$t('bulk_album_edit.cancel')"
-					color="neutral"
-					variant="soft"
-					@click="
-						() => {
-							visible = false;
-						}
-					"
+		<SettingsCard icon="lucide:file-text" :title="$t('bulk_album_edit.section_metadata')">
+			<FormRow
+				v-for="field in textFields"
+				:key="field.key"
+				v-model:enabled="editEnabled[field.key]"
+				:for="field.key"
+				below
+				:label="$t('bulk_album_edit.' + field.label)"
+			>
+				<UInput
+					:id="field.key"
+					:model-value="editTextValues[field.key] ?? undefined"
+					class="w-full"
+					@update:model-value="(v: string | undefined) => onTextChange(field.key, v ?? null)"
 				/>
-				<UButton
-					class="flex-1 justify-center"
-					:label="$t('bulk_album_edit.apply')"
-					color="primary"
-					variant="solid"
-					:disabled="!hasAnyEnabled"
-					@click="doEditFields"
+				<DescriptionCounter v-if="field.key === 'description'" :value="editTextValues[field.key]" />
+			</FormRow>
+			<FormRow v-model:enabled="editEnabled.license" for="license" :label="$t('bulk_album_edit.field_license')">
+				<USelectMenu
+					id="license"
+					:model-value="optionFor(licenseOptions, editEnumValues.license)"
+					:items="licenseOptions"
+					label-key="label"
+					class="w-full"
+					@update:model-value="(v: SelectOption<string | null> | undefined) => onEnumChange('license', v?.value ?? null)"
+				>
+					<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
+					<template #item-label="{ item }">{{ $t(item.label) }}</template>
+				</USelectMenu>
+			</FormRow>
+			<template v-if="is_flow_opt_in_strategy">
+				<FormRow
+					v-for="field in dateFields"
+					:key="field.key"
+					v-model:enabled="editEnabled[field.key]"
+					:for="field.key"
+					below
+					:label="$t('bulk_album_edit.' + field.label)"
+				>
+					<div class="flex flex-wrap gap-2">
+						<UInput
+							:id="field.key"
+							:model-value="editDateValues[field.key] ?? ''"
+							type="datetime-local"
+							step="1"
+							class="flex-1"
+							@update:model-value="(v) => onDateChange(field.key, v === '' ? null : String(v))"
+						/>
+						<USelectMenu
+							:model-value="optionFor(timeZoneOptions, editDateTzValues[field.key])"
+							:items="timeZoneOptions"
+							label-key="label"
+							class="w-40"
+							@update:model-value="(v: SelectOption<string> | undefined) => onDateTzChange(field.key, v?.value ?? null)"
+						/>
+					</div>
+				</FormRow>
+			</template>
+		</SettingsCard>
+
+		<SettingsCard icon="lucide:eye" :title="$t('bulk_album_edit.section_visibility')">
+			<FormRow
+				v-for="field in visibleBoolFields"
+				:key="field.key"
+				v-model:enabled="editEnabled[field.key]"
+				:for="field.key"
+				inline
+				:locked="field.seOnly && !is_se_enabled"
+				:label="$t('bulk_album_edit.' + field.label)"
+			>
+				<USwitch
+					:id="field.key"
+					:model-value="editBoolValues[field.key]"
+					:disabled="field.seOnly && !is_se_enabled"
+					:color="field.red ? 'error' : 'primary'"
+					:class="{ 'opacity-50': !editEnabled[field.key] }"
+					:aria-label="$t('bulk_album_edit.' + field.label)"
+					@update:model-value="(v: boolean) => onBoolChange(field.key, v)"
 				/>
-			</div>
-		</template>
-	</UModal>
+			</FormRow>
+		</SettingsCard>
+
+		<SettingsCard icon="lucide:layout-grid" :title="$t('bulk_album_edit.section_display')">
+			<FormRow
+				v-for="field in enumFields"
+				:key="field.key"
+				v-model:enabled="editEnabled[field.key]"
+				:for="field.key"
+				below
+				:label="$t('bulk_album_edit.' + field.label)"
+			>
+				<RadioChoice
+					:model-value="shownChoice(field.key)"
+					:options="choicesOf(field)"
+					:name="field.key"
+					:label="$t('bulk_album_edit.' + field.label)"
+					@update:model-value="(v) => onEnumChange(field.key, v || null)"
+				/>
+			</FormRow>
+		</SettingsCard>
+
+		<SettingsCard icon="lucide:arrow-down-up" :title="$t('bulk_album_edit.section_sorting')">
+			<template v-for="pair in sortingPairs" :key="pair.col.key">
+				<FormRow v-model:enabled="editEnabled[pair.col.key]" :for="pair.col.key" below :label="$t('bulk_album_edit.' + pair.col.label)">
+					<RadioChoice
+						:model-value="shownChoice(pair.col.key)"
+						:options="choicesOf(pair.col)"
+						:name="pair.col.key"
+						:label="$t('bulk_album_edit.' + pair.col.label)"
+						@update:model-value="(v) => onEnumChange(pair.col.key, v || null)"
+					/>
+				</FormRow>
+				<!-- "Default" as column takes its order from the gallery setting too. -->
+				<FormRow
+					v-if="!isOrderLocked(pair) || editEnumValues[pair.col.key] !== null"
+					:enabled="isOrderLocked(pair) || editEnabled[pair.order.key] === true"
+					:for="pair.order.key"
+					below
+					:locked="isOrderLocked(pair)"
+					:label="$t('bulk_album_edit.' + pair.order.label)"
+					@update:enabled="(v) => (editEnabled[pair.order.key] = v === true)"
+				>
+					<RadioChoice
+						:model-value="isOrderLocked(pair) ? (sentOrder(pair) ?? '') : shownChoice(pair.order.key)"
+						:options="choicesOf(pair.order)"
+						:name="pair.order.key"
+						:label="$t('bulk_album_edit.' + pair.order.label)"
+						@update:model-value="(v) => onEnumChange(pair.order.key, v || null)"
+					/>
+				</FormRow>
+			</template>
+		</SettingsCard>
+	</DialogFrame>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import DescriptionCounter from "@/v8/components/forms/basic/DescriptionCounter.vue";
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import BulkAlbumEditService from "@/services/bulk-album-edit-service";
 import {
@@ -175,7 +172,7 @@ import {
 	type SelectOption,
 } from "@/config/constants";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { trans } from "laravel-vue-i18n";
+import { trans, trans_choice } from "laravel-vue-i18n";
 import { optionFor, sortingOrderValueFor, timelineSelectOptions, withDefaultOption } from "@/v8/utils/albumSelectOptions";
 
 type EnumField = { key: string; label: string; options: SelectOption<string | null>[] };
@@ -212,7 +209,6 @@ const textFields = [
 
 // Feature 105 (FR-105-10): "Default" (`null`) sets a field back to the gallery setting.
 const enumFields: EnumField[] = [
-	{ key: "license", label: "field_license", options: licenseOptions },
 	{ key: "photo_layout", label: "field_photo_layout", options: withDefaultOption(photoLayoutOptions) },
 	{ key: "album_thumb_aspect_ratio", label: "field_album_thumb_aspect_ratio", options: withDefaultOption(aspectRatioOptions) },
 	{ key: "album_timeline", label: "field_album_timeline", options: timelineSelectOptions(timelineAlbumGranularityOptions) },
@@ -229,8 +225,6 @@ const sortingPairs: SortingPair[] = [
 		order: { key: "album_sorting_order", label: "field_album_sorting_order", options: sortingOrdersOptions },
 	},
 ];
-// Shows "Default" for the order of a "Default" column, which its own list does not offer.
-const sortingOrderLookup = withDefaultOption(sortingOrdersOptions);
 
 const dateFields = [{ key: "published_at", label: "field_published_at" }];
 
@@ -257,6 +251,16 @@ function sentOrder(pair: SortingPair): string | null {
 		return editEnumValues.value[pair.order.key];
 	}
 	return sortingOrderValueFor(editEnumValues.value[pair.col.key], editEnumValues.value[pair.order.key]);
+}
+
+// Radio buttons need a string, so "Default" (`null`) is the empty one.
+function choicesOf(field: EnumField): { value: string; label: string }[] {
+	return field.options.map((o) => ({ value: o.value ?? "", label: trans(o.label) }));
+}
+
+/** Nothing is chosen as long as the field is not applied. */
+function shownChoice(key: string): string | undefined {
+	return editEnabled.value[key] === true ? (editEnumValues.value[key] ?? "") : undefined;
 }
 
 function selectedLabel(option: SelectOption<string | null> | undefined): string {
@@ -316,7 +320,7 @@ watch(visible, (val) => {
 			enabled[f.key] = false;
 			textVals[f.key] = null;
 		});
-		enumFields.forEach((f) => {
+		[{ key: "license" }, ...enumFields].forEach((f) => {
 			enabled[f.key] = false;
 			enumVals[f.key] = null;
 		});
@@ -352,7 +356,7 @@ function doEditFields(): void {
 			payload[f.key] = editTextValues.value[f.key];
 		}
 	});
-	enumFields.forEach((f) => {
+	[{ key: "license" }, ...enumFields].forEach((f) => {
 		if (editEnabled.value[f.key] === true) {
 			payload[f.key] = editEnumValues.value[f.key];
 		}

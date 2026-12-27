@@ -20,6 +20,12 @@ return [
     'upload_trust_level' => '上传信任级别 — 控制上传内容是否立即公开。',
 
     'quota' => '设置后，用户将有照片空间配额限制（以 kB 为单位）。',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',

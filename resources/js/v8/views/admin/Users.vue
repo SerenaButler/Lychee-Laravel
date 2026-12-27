@@ -1,6 +1,6 @@
 <template>
 	<InviteUser v-model:visible="isInviteUserVisible" />
-	<CreateEditUser v-model:visible="isCreateUserVisible" class="mt-10" :user="selectedUser" :is-edit="isEdit" @refresh="load" />
+	<CreateEditUser v-model:visible="isCreateUserVisible" :user="selectedUser" :is-edit="isEdit" @refresh="load" />
 	<UHeader :toggle="false">
 		<template #left>
 			<OpenLeftMenu />

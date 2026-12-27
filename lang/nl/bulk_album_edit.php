@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Alleen aangevinkte velden worden bijgewerkt. Lege waarden wissen het veld.',
     'section_metadata' => 'Metadata',
     'section_visibility' => 'Zichtbaarheid',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Beschrijving',
     'field_copyright' => 'Copyright',
     'field_license' => 'Licentie',

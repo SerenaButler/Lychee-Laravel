@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => 'Chỉ các trường được đánh dấu mới được cập nhật. Giá trị trống sẽ xóa trường.',
     'section_metadata' => 'Siêu dữ liệu',
     'section_visibility' => 'Hiển thị',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => 'Mô tả',
     'field_copyright' => 'Bản quyền',
     'field_license' => 'Giấy phép',

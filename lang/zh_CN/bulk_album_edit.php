@@ -57,6 +57,8 @@ return [
     'edit_fields_description' => '仅会更新已勾选的字段。空值将清空该字段。',
     'section_metadata' => '元数据',
     'section_visibility' => '可见性',
+    'section_display' => 'Display',
+    'section_sorting' => 'Sorting',
     'field_description' => '描述',
     'field_copyright' => '版权',
     'field_license' => '许可证',

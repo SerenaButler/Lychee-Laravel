@@ -19,6 +19,12 @@ return [
     'mcp_rights' => 'Якщо вибрано, користувач може підключати ШІ-асистентів через MCP-сервер.',
     'upload_trust_level' => 'Рівень довіри до вивантажень — визначає, чи стають вивантаження одразу публічними.',
     'quota' => 'Якщо задано, користувач має квоту місця для зображень (у кБ).',
+    'password_keep' => 'Leave empty to keep the current password.',
+    'sections' => [
+        'account' => 'Account',
+        'rights' => 'Rights',
+        'uploads' => 'Uploads',
+    ],
     'rights' => [
         'upload' => 'Upload',
         'share' => 'Share albums',
