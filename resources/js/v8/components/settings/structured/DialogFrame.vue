@@ -1,5 +1,5 @@
 <template>
-	<UModal v-model:open="open" :title="props.title" :ui="{ content: [props.wide ? 'max-w-4xl' : 'max-w-2xl', 'max-h-[calc(100dvh-2rem)]'] }">
+	<UModal v-model:open="open" :title="props.title" :ui="{ content: [props.wide ? 'max-w-3xl' : 'max-w-2xl', 'max-h-[calc(100dvh-2rem)]'] }">
 		<template #content>
 			<div v-bind="lookAttributes" class="settings-page flex min-h-0 flex-1 flex-col bg-muted">
 				<div
@@ -9,7 +9,7 @@
 					<span class="min-w-0 flex-1 truncate" aria-hidden="true">{{ props.title }}</span>
 					<UButton icon="lucide:x" color="neutral" variant="ghost" :aria-label="$t('dialogs.button.close')" @click="open = false" />
 				</div>
-				<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 *:shrink-0">
+				<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [scrollbar-gutter:stable] p-4 *:shrink-0">
 					<slot />
 				</div>
 				<div class="flex shrink-0 justify-end gap-2 border-t border-accented bg-default px-4 py-3">

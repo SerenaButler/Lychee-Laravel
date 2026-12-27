@@ -71,7 +71,8 @@
 		<!-- Neither the preview nor the code scrolls on its own: the dialog is the only scroll area. -->
 		<SettingsCard icon="lucide:eye" :title="$t('dialogs.embed_code.preview')">
 			<p class="px-4 pt-3 text-sm text-muted sm:px-5">{{ sprintf($t("dialogs.embed_code.preview_note"), PREVIEW_PHOTOS) }}</p>
-			<div ref="previewContainer" class="min-h-40 overflow-hidden p-4 sm:p-5"></div>
+			<!-- Half size: the padding is inside the zoom too, so it is twice the usual one. -->
+			<div ref="previewContainer" class="min-h-60 overflow-hidden px-8 pt-2 pb-8 [zoom:0.5] sm:px-10"></div>
 		</SettingsCard>
 
 		<SettingsCard icon="lucide:braces" :title="$t('dialogs.embed_code.code')">
@@ -93,7 +94,6 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
 import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
@@ -145,7 +145,7 @@ const config = ref({
 });
 
 /** The preview is a sample: enough to judge the layout, short enough to be seen as a whole. */
-const PREVIEW_PHOTOS = useBreakpoints(breakpointsTailwind).smaller("sm").value ? 3 : 6;
+const PREVIEW_PHOTOS = 6;
 
 const layoutChoices = computed<Choice[]>(() => [
 	{ id: "justified", label: trans("settings_layout.pictures.rows"), boxes: LAYOUT_PICTURES.justified },
