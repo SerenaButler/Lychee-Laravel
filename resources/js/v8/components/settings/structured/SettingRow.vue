@@ -65,7 +65,7 @@
 		</span>
 		<RadioChoice
 			v-else-if="options && options.length > 0 && options.length <= MAX_RADIOS"
-			:class="{ 'w-full pb-1': options.length > 3 }"
+			class="w-full pb-1"
 			:model-value="props.value"
 			:options="options"
 			:name="props.config.key"
@@ -143,8 +143,8 @@ import {
 } from "@/v8/utils/settingsPictures";
 
 /**
- * One setting: short label, the long text behind the info button, control on
- * the right. Controlled: `value` is the pending or stored value, so an unsaved
+ * One setting: short label, the long text behind the info button. Switches and
+ * single fields are on the right, choices always below the label. Controlled: `value` is the pending or stored value, so an unsaved
  * change survives switching tabs.
  */
 const props = defineProps<{
