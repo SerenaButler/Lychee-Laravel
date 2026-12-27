@@ -82,6 +82,17 @@
 			class="w-60"
 			@update:model-value="(v: string) => emits('update', v)"
 		/>
+		<span v-else-if="isPercent" class="flex w-full items-center gap-4 sm:w-80">
+			<USlider :model-value="Number(props.value)" :max="100" :aria-label="label" @update:model-value="(v) => emits('update', String(v))" />
+			<UInputNumber
+				:id="controlId"
+				:model-value="Number(props.value)"
+				:min="0"
+				:max="100"
+				class="w-32 shrink-0"
+				@update:model-value="(v) => typeof v === 'number' && Number.isFinite(v) && emits('update', String(v))"
+			/>
+		</span>
 		<UInputNumber
 			v-else-if="range"
 			:id="controlId"
@@ -111,9 +122,11 @@ import SETag from "@/v8/components/icons/SETag.vue";
 import PasswordInput from "@/v8/components/settings/structured/PasswordInput.vue";
 import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
 import PictureChoice, { type Choice } from "@/v8/components/settings/structured/PictureChoice.vue";
+import { storeToRefs } from "pinia";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTranslation } from "@/composables/useTranslation";
 import { ASPECT_RATIOS } from "@/v8/utils/gallerySizes";
-import { ALWAYS_EXPLAINED, SETTING_ICONS, STANDARD_COLORS, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
+import { ALWAYS_EXPLAINED, SE_CHOICES, SETTING_ICONS, STANDARD_COLORS, numberRange, settingOptions } from "@/v8/utils/settingsLayout";
 import {
 	BADGE_PICTURES,
 	HEADER_PICTURES,
@@ -142,6 +155,8 @@ const props = defineProps<{
 	label?: string;
 	/** `value` is an unsaved change. */
 	pending: boolean;
+	/** Offer only these choices. */
+	only?: readonly string[];
 }>();
 
 const emits = defineEmits<{ update: [value: string]; reset: []; clear: [] }>();
@@ -155,6 +170,7 @@ const controlId = computed(() => `setting-${props.config.key}`);
 const label = computed(() => props.label ?? t(`settings_layout.labels.${props.config.key}`, tDoc(props.config)).replace(/\.$/, ""));
 const details = computed(() => tDetails(props.config));
 const range = computed(() => numberRange(props.config.type));
+const isPercent = computed(() => range.value?.min === 0 && range.value.max === 100);
 const icon = computed(() => SETTING_ICONS[props.config.key]);
 const isExplained = computed(() => details.value !== "" && ALWAYS_EXPLAINED.includes(props.config.key));
 
@@ -166,15 +182,21 @@ if (props.config.key === "lang") {
 	});
 }
 
+const { is_se_enabled, is_se_preview_enabled } = storeToRefs(useLycheeStateStore());
+const needsSe = (value: string): boolean =>
+	!is_se_enabled.value && !is_se_preview_enabled.value && (SE_CHOICES[props.config.key]?.includes(value) ?? false);
+
 const options = computed(() =>
 	props.config.key === "lang"
-		? languages.value.map((value) => ({ value, label: value }))
-		: settingOptions(props.config)?.map((o) => ({ value: o.value, label: t(o.label, o.value) })),
+		? languages.value.map((value) => ({ value, label: value, needsSe: false }))
+		: settingOptions(props.config)
+				?.filter((o) => props.only?.includes(o.value) ?? true)
+				.map((o) => ({ value: o.value, label: t(o.label, o.value), needsSe: needsSe(o.value) })),
 );
 
 /** The options under their own names, each with its picture. */
 const drawn = (picture: (value: string) => readonly PictureBox[] | undefined): Choice[] | undefined =>
-	options.value?.map((o) => ({ id: o.value, label: o.label, boxes: picture(o.value) }));
+	options.value?.map((o) => ({ id: o.value, label: o.label, needsSe: o.needsSe, boxes: picture(o.value) }));
 
 const pictures = computed<Choice[] | undefined>(() => {
 	switch (props.config.key) {

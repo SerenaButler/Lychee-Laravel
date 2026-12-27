@@ -1,20 +1,24 @@
 <template>
-	<Fieldset :legend="$t('settings.cssjs.header')" :toggleable="false" :collapsed="false" legend-class="text-primary">
-		<div class="flex flex-col gap-4">
-			<div>
-				<UTextarea v-model="css" class="w-full h-48" :rows="10" />
-				<UButton color="primary" variant="soft" class="w-full justify-center font-bold" @click="saveCss">{{
-					$t("settings.cssjs.change_css")
-				}}</UButton>
-			</div>
-			<div>
-				<UTextarea v-model="js" class="w-full h-48" :rows="10" />
-				<UButton color="primary" variant="soft" class="w-full justify-center font-bold" @click="saveJs">{{
-					$t("settings.cssjs.change_js")
-				}}</UButton>
-			</div>
+	<SettingsCard v-for="editor in editors" :key="editor.id" :icon="editor.icon" :title="editor.title">
+		<div class="flex flex-col gap-4 p-5">
+			<UTextarea
+				v-model="editor.text.value"
+				:aria-label="editor.title"
+				class="w-full"
+				:ui="{ base: 'min-h-[55dvh] font-mono text-sm leading-relaxed' }"
+				spellcheck="false"
+				autocapitalize="off"
+				autocomplete="off"
+			/>
+			<UButton
+				size="lg"
+				class="min-w-28 self-end justify-center"
+				:disabled="editor.text.value === undefined || editor.text.value === editor.stored.value"
+				@click="editor.save"
+				>{{ editor.button }}</UButton
+			>
 		</div>
-	</Fieldset>
+	</SettingsCard>
 </template>
 <script setup lang="ts">
 import SettingsService from "@/services/settings-service";
@@ -22,17 +26,32 @@ import { trans } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { onMounted } from "vue";
 import { ref } from "vue";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 
 const toast = useAppToast();
 
 const css = ref<string | undefined>(undefined);
 const js = ref<string | undefined>(undefined);
+const storedCss = ref<string | undefined>(undefined);
+const storedJs = ref<string | undefined>(undefined);
+
+const editors = [
+	{ id: "css", icon: "lucide:braces", title: "CSS", text: css, stored: storedCss, button: trans("settings.cssjs.change_css"), save: saveCss },
+	{
+		id: "js",
+		icon: "lucide:square-code",
+		title: "JavaScript",
+		text: js,
+		stored: storedJs,
+		button: trans("settings.cssjs.change_js"),
+		save: saveJs,
+	},
+];
 
 function loadCssJs() {
 	SettingsService.getCss()
 		.then((response) => {
-			css.value = response.data;
+			css.value = storedCss.value = response.data;
 		})
 		.catch(() => {
 			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: trans("settings.toasts.error_load_css"), life: 3000 });
@@ -40,7 +59,7 @@ function loadCssJs() {
 
 	SettingsService.getJs()
 		.then((response) => {
-			js.value = response.data;
+			js.value = storedJs.value = response.data;
 		})
 		.catch(() => {
 			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: trans("settings.toasts.error_load_js"), life: 3000 });
@@ -48,8 +67,10 @@ function loadCssJs() {
 }
 
 function saveCss() {
-	SettingsService.setCss(css.value ?? "")
+	const saved = css.value ?? "";
+	SettingsService.setCss(saved)
 		.then(() => {
+			storedCss.value = saved;
 			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), life: 3000 });
 		})
 		.catch(() => {
@@ -58,8 +79,10 @@ function saveCss() {
 }
 
 function saveJs() {
-	SettingsService.setJs(js.value ?? "")
+	const saved = js.value ?? "";
+	SettingsService.setJs(saved)
 		.then(() => {
+			storedJs.value = saved;
 			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), life: 3000 });
 		})
 		.catch(() => {

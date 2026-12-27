@@ -40,6 +40,7 @@ return [
         'photo_id' => 'Foto-ID',
         'random_from_album' => 'Album-ID',
     ],
+    'all_landing' => 'Alle Einstellungen der Landingpage',
     'live_editor' => 'Mit Live-Vorschau bearbeiten',
     'areas' => 'Bereiche',
     'tabs' => [
@@ -74,6 +75,8 @@ return [
         'landing' => 'Landingpage',
         'landing_background' => 'Hintergrund',
         'landing_button' => 'Knopf',
+        'featured_content' => 'Hervorgehoben',
+        'links' => 'Links',
         'landing_details' => 'Details',
         'gallery_header' => 'Galerie-Kopfbild',
         'flow_page' => 'Flow-Seite',

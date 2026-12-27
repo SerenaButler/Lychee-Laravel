@@ -76,6 +76,22 @@
 	}
 }
 
+/* The landing page preview shows the page itself, so it gets the standard tokens back. */
+.settings-page .settings-plain:not(.dark *) {
+	--ui-primary: var(--ui-color-primary-500);
+	--ui-bg: white;
+	--ui-bg-muted: var(--ui-color-neutral-50);
+	--ui-bg-elevated: var(--ui-color-neutral-100);
+	--ui-bg-accented: var(--ui-color-neutral-200);
+	--ui-border: var(--ui-color-neutral-200);
+	--ui-border-accented: var(--ui-color-neutral-300);
+	--ui-text: var(--ui-color-neutral-700);
+	--ui-text-toned: var(--ui-color-neutral-600);
+	--ui-text-muted: var(--ui-color-neutral-500);
+	--ui-text-highlighted: var(--ui-color-neutral-900);
+	--ui-text-inverted: white;
+}
+
 .settings-banner {
 	background-color: var(--settings-banner);
 }

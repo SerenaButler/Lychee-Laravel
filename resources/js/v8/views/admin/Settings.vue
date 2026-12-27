@@ -11,8 +11,7 @@
 	</UHeader>
 	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
 	<div
-		:data-look="look"
-		:style="look === 'custom' ? lookVariables(lookColors) : undefined"
+		v-bind="lookAttributes"
 		class="settings-page pl-[calc(100vw-100%)] flex justify-center pb-10 min-h-[calc(100dvh-var(--ui-header-height))]"
 		:class="{ 'bg-muted': tab !== 'all' }"
 	>
@@ -216,8 +215,8 @@ import { watch } from "vue";
 import SettingsLookSwitch from "@/v8/components/settings/SettingsLookSwitch.vue";
 import SettingsLookEditor from "@/v8/components/settings/SettingsLookEditor.vue";
 import QuickSetup from "@/v8/components/settings/structured/QuickSetup.vue";
-import { DEFAULT_LOOK, SETTINGS_LOOKS, completeColors, lookVariables, type LookColors, type SettingsLook } from "@/v8/utils/settingsLooks";
-import { useLocalStorage } from "@vueuse/core";
+import { usePendingSettings } from "@/v8/composables/settings/usePendingSettings";
+import { useSettingsLook } from "@/v8/composables/settings/useSettingsLook";
 import TabFrame from "@/v8/components/settings/structured/TabFrame.vue";
 import StructuredSettings from "@/v8/components/settings/structured/StructuredSettings.vue";
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON, GENERAL_LAYOUT, SETTINGS_LAYOUTS, plainLayout } from "@/v8/utils/settingsLayout";
@@ -236,24 +235,8 @@ const route = useRoute();
 const isReady = ref(false);
 const configs = ref<App.Http.Resources.Models.ConfigCategoryResource[] | undefined>(undefined);
 const hash = ref("");
-const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
 
-/** Kept per browser; anything unknown in the storage falls back to the standard look. */
-const storedLook = useLocalStorage<string>("lychee-settings-look", DEFAULT_LOOK);
-const look = computed<SettingsLook>({
-	get: () => SETTINGS_LOOKS.find((l) => l === storedLook.value) ?? DEFAULT_LOOK,
-	set: (value) => {
-		storedLook.value = value;
-	},
-});
-
-const storedColors = useLocalStorage<Partial<LookColors>>("lychee-settings-look-colors", {});
-const lookColors = computed<LookColors>({
-	get: () => completeColors(storedColors.value),
-	set: (value) => {
-		storedColors.value = value;
-	},
-});
+const { look, lookColors, lookAttributes } = useSettingsLook();
 
 const { spliter } = useSplitter();
 const { tCatName, tCatDesc } = useTranslation();
@@ -261,6 +244,7 @@ const { tCatName, tCatDesc } = useTranslation();
 const { is_old_style } = storeToRefs(useLycheeStateStore());
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
+const { modified, valueOf, update, reset } = usePendingSettings(allConfigs);
 
 /** The one tab of a page that is not a settings category. */
 function pageTab(icon: string, label: string): { id: string; icon: string; label: string }[] {
@@ -277,11 +261,6 @@ const GENERAL_KEYS = GENERAL_LAYOUT.flatMap((t) => t.sections.flatMap((s) => s.k
 const generalConfigs = computed(() => allConfigs.value.filter((c) => GENERAL_KEYS.includes(c.key)));
 
 const ADVANCED_GROUP = "settings.groups.advanced";
-
-/** The pending edit if there is one, else the stored value. */
-function valueOf(key: string): string | undefined {
-	return modified.value.find((m) => m.key === key)?.value ?? allConfigs.value.find((c) => c.key === key)?.value;
-}
 
 function open(target: string): void {
 	router.push({ name: "settings", params: { tab: target } });
@@ -361,26 +340,6 @@ function load() {
 			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });
 			configs.value = [];
 		});
-}
-
-function update(configKey: string, value: string) {
-	const config = modified.value.find((c) => c.key === configKey);
-	if (config) {
-		config.value = value;
-	} else {
-		const configData = {
-			key: configKey,
-			value: value,
-		};
-		modified.value.push(configData);
-	}
-}
-
-function reset(configKey: string) {
-	const index = modified.value.findIndex((c) => c.key === configKey);
-	if (index !== -1) {
-		modified.value.splice(index, 1);
-	}
 }
 
 function save() {

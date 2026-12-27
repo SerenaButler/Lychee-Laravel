@@ -9,24 +9,39 @@
 				:title="section.id === '' ? undefined : $t(`settings_layout.sections.${section.id}`)"
 			>
 				<div class="divide-y divide-default">
-					<SettingRow
-						v-for="config in section.configs"
-						:key="config.key"
-						:config="config"
-						:value="valueOf(config.key) ?? config.value"
-						:hint="hintOf(config)"
-						:label="sourceOf(config) && $t(`settings_layout.picture_values.${sourceOf(config)}`)"
-						:pending="props.modified.some((m) => m.key === config.key)"
-						@update="(v) => update(config, v)"
-						@reset="emits('reset', config.key)"
-						@clear="emits('filled', config.key, '')"
-					/>
+					<template v-for="config in section.configs" :key="config.key">
+						<ShiftRow
+							v-if="SHIFTS[config.key]"
+							:name="config.key"
+							:label="t(`settings_layout.labels.${config.key}`, tDoc(config))"
+							:distance="valueOf(config.key) ?? config.value"
+							:direction="valueOf(SHIFTS[config.key].direction) ?? ''"
+							:negative="SHIFTS[config.key].negative"
+							:positive="SHIFTS[config.key].positive"
+							:pending="isPending(config.key) || isPending(SHIFTS[config.key].direction)"
+							:expert="config.is_expert"
+							@update="(distance, direction) => updateShift(config, distance, direction)"
+							@reset="[config.key, SHIFTS[config.key].direction].forEach((key) => emits('reset', key))"
+						/>
+						<SettingRow
+							v-else
+							:config="config"
+							:value="valueOf(config.key) ?? config.value"
+							:hint="hintOf(config)"
+							:label="sourceOf(config) && $t(`settings_layout.picture_values.${sourceOf(config)}`)"
+							:pending="isPending(config.key)"
+							:only="config.key === 'landing_animation_preset' ? LANDING_ANIMATIONS[valueOf('landing_layout') ?? ''] : undefined"
+							@update="(v) => update(config, v)"
+							@reset="emits('reset', config.key)"
+							@clear="emits('filled', config.key, '')"
+						/>
+					</template>
 				</div>
 			</SettingsCard>
 			<slot :name="activeTab.id" />
 			<p v-if="missing" class="py-6 text-center text-muted">{{ $t("settings_layout.available_when", { setting: missing }) }}</p>
 			<UButton
-				v-if="expertCount > 0"
+				v-if="expertCount > 0 && !props.editor"
 				block
 				color="primary"
 				variant="subtle"
@@ -38,6 +53,7 @@
 				{{ showsExpert ? $t("settings_layout.hide_advanced") : $t("settings_layout.show_advanced", { count: String(expertCount) }) }}
 			</UButton>
 		</TabFrame>
+		<slot name="aside" />
 		<SettingsPreview
 			v-if="props.preview"
 			:configs="props.configs"
@@ -53,6 +69,7 @@ import { storeToRefs } from "pinia";
 import { trans } from "laravel-vue-i18n";
 import SettingRow from "@/v8/components/settings/structured/SettingRow.vue";
 import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import ShiftRow from "@/v8/components/settings/structured/ShiftRow.vue";
 import TabFrame from "@/v8/components/settings/structured/TabFrame.vue";
 import SettingsPreview from "@/v8/components/settings/structured/SettingsPreview.vue";
 import { useTranslation } from "@/composables/useTranslation";
@@ -60,8 +77,11 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import {
 	CATEGORY_TAB,
 	HIDDEN_SETTINGS,
+	LANDING_ANIMATIONS,
 	LANDING_LAYOUTS,
 	PICTURE_SOURCES,
+	SHIFTS,
+	SHIFT_DIRECTIONS,
 	SOURCES_WITH_VALUE,
 	buildTabs,
 	type SettingsTab,
@@ -81,6 +101,10 @@ const props = defineProps<{
 	modified: Change[];
 	/** Show the gallery preview beside the settings. */
 	preview?: boolean;
+	/** Further tabs that hold nothing but their slot. */
+	slotTabs?: readonly { id: string; icon: string }[];
+	/** Landing page editor: every setting in sight, also while the landing page itself is still turned off. */
+	editor?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -93,10 +117,15 @@ const { is_expert_mode } = storeToRefs(useLycheeStateStore());
 
 /** Without what this page never shows, and without what the chosen landing page layout does not use. */
 const shownConfigs = computed(() =>
-	props.configs.filter((c) => !HIDDEN_SETTINGS.includes(c.key) && (LANDING_LAYOUTS[c.key]?.includes(valueOf("landing_layout") ?? "") ?? true)),
+	props.configs.filter(
+		(c) =>
+			!HIDDEN_SETTINGS.includes(c.key) &&
+			!SHIFT_DIRECTIONS.includes(c.key) &&
+			(LANDING_LAYOUTS[c.key]?.includes(valueOf("landing_layout") ?? "") ?? true),
+	),
 );
 
-const tabs = computed(() => buildTabs(props.layout, shownConfigs.value));
+const tabs = computed(() => [...buildTabs(props.layout, shownConfigs.value), ...(props.slotTabs ?? []).map((tab) => ({ ...tab, sections: [] }))]);
 const tabLabels = computed(() =>
 	tabs.value.map((tab) => ({
 		id: tab.id,
@@ -114,7 +143,7 @@ const activeId = computed<string>({
 });
 
 const expertTabs = ref<Record<string, boolean>>({});
-const showsExpert = computed(() => expertTabs.value[activeTab.value?.id ?? ""] ?? is_expert_mode.value);
+const showsExpert = computed(() => props.editor || (expertTabs.value[activeTab.value?.id ?? ""] ?? is_expert_mode.value));
 
 /** The pending edit if there is one, else the stored value. */
 function valueOf(key: string): string | undefined {
@@ -128,8 +157,14 @@ function sourceOf(config: Config): string | undefined {
 }
 
 function isAvailable(config: Config): boolean {
+	if (config.key === "landing_featured_items_count" && valueOf("landing_featured_items_mode") === "manual") {
+		return false;
+	}
 	const source = sourceOf(config);
-	return config.required_keys.every((k) => valueOf(k) === "1") && (source === undefined || SOURCES_WITH_VALUE.includes(source));
+	return (
+		config.required_keys.every((k) => valueOf(k) === "1" || (props.editor && k === "landing_page_enable")) &&
+		(source === undefined || SOURCES_WITH_VALUE.includes(source))
+	);
 }
 
 const visibleSections = computed(() =>
@@ -150,6 +185,10 @@ const missing = computed(() => {
 	return config ? t(`settings_layout.labels.${config.key}`, tDoc(config)) : undefined;
 });
 
+function isPending(key: string): boolean {
+	return props.modified.some((m) => m.key === key);
+}
+
 /** On a switch that is off: how many settings turning it on brings back. */
 function hintOf(config: Config): string | undefined {
 	if (config.type !== "0|1" || valueOf(config.key) === "1") {
@@ -159,7 +198,24 @@ function hintOf(config: Config): string | undefined {
 	return count > 0 ? trans("settings_layout.unlocks", { count: String(count) }) : undefined;
 }
 
+function updateShift(config: Config, distance: string, direction: string): void {
+	update(config, distance);
+	const other = props.allConfigs.find((c) => c.key === SHIFTS[config.key].direction);
+	if (other) {
+		update(other, direction);
+	}
+}
+
 function update(config: Config, value: string): void {
+	// Another source needs another kind of value; back at the stored source the stored value fits again.
+	const picture = Object.keys(PICTURE_SOURCES).find((key) => PICTURE_SOURCES[key] === config.key);
+	if (picture !== undefined) {
+		if (value === config.value) {
+			emits("reset", picture);
+		} else {
+			emits("filled", picture, "");
+		}
+	}
 	if (value === config.value) {
 		emits("reset", config.key);
 	} else {

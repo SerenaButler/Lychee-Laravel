@@ -1255,6 +1255,39 @@ export const SETTING_ICONS: Readonly<Record<string, string>> = {
 	sm_reddit_url: "social:reddit",
 };
 
+const WELCOME = SETTINGS_LAYOUTS["Mod Welcome"];
+const FEATURED_SECTION = "landing_featured";
+/** The landing page tabs of the editor with live preview: without the gallery header, featured content in a tab of its own. */
+export const LANDING_EDITOR_LAYOUT: readonly SettingsTab[] = [
+	...WELCOME.filter((tab) => tab.id !== "gallery_header").map((tab) => ({
+		...tab,
+		sections: tab.sections.filter((s) => s.id !== FEATURED_SECTION),
+	})),
+	{ id: "featured_content", icon: "lucide:star", sections: WELCOME.flatMap((tab) => tab.sections.filter((s) => s.id === FEATURED_SECTION)) },
+];
+
+/** A distance whose direction is a setting of its own; shown as one slider with the first direction on the left. */
+export const SHIFTS: Readonly<Record<string, { direction: string; negative: string; positive: string }>> = {
+	landing_cta_shift_x: { direction: "landing_cta_shift_x_direction", negative: "left", positive: "right" },
+	landing_cta_shift_y: { direction: "landing_cta_shift_y_direction", negative: "down", positive: "up" },
+	watermark_shift_x: { direction: "watermark_shift_x_direction", negative: "left", positive: "right" },
+	watermark_shift_y: { direction: "watermark_shift_y_direction", negative: "down", positive: "up" },
+};
+export const SHIFT_DIRECTIONS: readonly string[] = Object.values(SHIFTS).map((s) => s.direction);
+
+/** Choices that need Lychee SE although the setting itself does not. */
+export const SE_CHOICES: Readonly<Record<string, readonly string[]>> = {
+	landing_layout: ["portfolio", "meridian", "studio"],
+	landing_animation_preset: ["zoom_in", "parallax_scroll", "slide_reveal"],
+};
+
+/** The landing page animations that differ from each other in a layout; the rest would look the same as one of these. */
+export const LANDING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
+	classic: ["none", "classic_fade"],
+	meridian: ["none", "classic_fade", "slide_reveal"],
+	studio: ["none", "classic_fade", "slide_reveal"],
+};
+
 /** Only on the "all settings" page: the installed version and an address nothing uses yet. */
 export const HIDDEN_SETTINGS: readonly string[] = ["version", "email"];
 
