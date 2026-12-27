@@ -1,14 +1,13 @@
 <template>
-	<UCard v-if="infos" :ui="{ root: 'max-w-7xl mx-auto' }" dir="ltr">
-		<template #header>
-			<span class="font-bold">{{ $t("diagnostics.info") }}</span>
-		</template>
-		<pre><div v-for="(info, idx) in infos" class=" text-muted font-mono text-sm" :key="`info-${idx}`">{{ info }}</div>
-		</pre>
-	</UCard>
+	<SettingsCard icon="lucide:info" :title="$t('diagnostics.info')">
+		<DiagnosticsList v-if="infos" :lines="infos" />
+		<p v-else class="px-4 py-4 text-muted sm:px-5">{{ $t("diagnostics.loading") }}</p>
+	</SettingsCard>
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
+import DiagnosticsList from "@/v8/components/diagnostics/DiagnosticsList.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import DiagnosticsService from "@/services/diagnostics-service";
 
 const infos = ref<string[] | undefined>(undefined);

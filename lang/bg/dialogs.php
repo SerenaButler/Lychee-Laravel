@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Долу',
         'header_none' => 'Без',
         'preview' => 'Преглед',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Неуспешно зареждане на прегледа.',
         'code' => 'Код за вграждане',
         'copy' => 'Копирай в клипборда',

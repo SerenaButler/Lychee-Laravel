@@ -1,23 +1,24 @@
 <template>
-	<UCard :ui="{ root: 'max-w-7xl mx-auto' }" dir="ltr">
-		<template #header>
-			<span class="font-bold">{{ $t("diagnostics.self-diagnosis") }}</span>
-		</template>
-		<div v-if="!errors" class="text-primary font-bold">{{ $t("diagnostics.loading") }}</div>
-		<div v-for="(error, idx) in errors" v-else class="flex flex-col" :key="`error-${idx}`">
-			<div class="w-full flex">
-				<div class="w-24 flex-none capitalize" :class="getCss(error.type)">{{ error.type }}</div>
-				<div class="text-muted">{{ error.message }}</div>
-			</div>
-			<div v-for="(details, idxx) in error.details" class="flex" :key="`error-${idx}-${idxx}`">
-				<div class="w-24 flex-none"></div>
-				<div class="text-muted italic text-xs">{{ details }}</div>
-			</div>
-		</div>
-	</UCard>
+	<SettingsCard icon="lucide:stethoscope" :title="$t('diagnostics.self-diagnosis')">
+		<p v-if="!errors" class="px-4 py-4 text-muted sm:px-5">{{ $t("diagnostics.loading") }}</p>
+		<ul v-else class="divide-y divide-default text-sm" dir="ltr">
+			<li v-for="(error, idx) in errors" :key="`error-${idx}`" class="flex items-start gap-3 px-4 py-2.5 sm:gap-4 sm:px-5">
+				<span class="w-20 shrink-0">
+					<UBadge :color="colorOf(error.type)" :variant="error.type === 'error' ? 'solid' : 'subtle'" class="capitalize">{{
+						error.type
+					}}</UBadge>
+				</span>
+				<div class="min-w-0 flex-1 break-words">
+					<p class="text-highlighted">{{ error.message }}</p>
+					<p v-for="(details, idxx) in error.details" :key="`error-${idx}-${idxx}`" class="text-xs text-muted">{{ details }}</p>
+				</div>
+			</li>
+		</ul>
+	</SettingsCard>
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import DiagnosticsService from "@/services/diagnostics-service";
 
 const errors = ref<App.Http.Resources.Diagnostics.ErrorLine[] | undefined>(undefined);
@@ -33,20 +34,8 @@ function load() {
 	});
 }
 
-function getCss(type: string): string {
-	if (type === "error") {
-		return "text-error font-bold";
-	}
-
-	if (type === "warning") {
-		return "text-orange-500";
-	}
-
-	if (type === "info") {
-		return "text-primary-400";
-	}
-
-	return "";
+function colorOf(type: string): "error" | "warning" | "info" | "neutral" {
+	return type === "error" || type === "warning" || type === "info" ? type : "neutral";
 }
 
 function toArray(data: App.Http.Resources.Diagnostics.ErrorLine[]): string[] {

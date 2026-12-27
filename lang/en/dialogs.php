@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Bottom',
         'header_none' => 'None',
         'preview' => 'Preview',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Failed to load preview.',
         'code' => 'Embed Code',
         'copy' => 'Copy to Clipboard',

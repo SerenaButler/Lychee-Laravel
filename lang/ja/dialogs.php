@@ -137,6 +137,7 @@ return [
         'header_bottom' => '下',
         'header_none' => 'なし',
         'preview' => 'プレビュー',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'プレビューの読み込みに失敗しました。',
         'code' => '埋め込みコード',
         'copy' => 'クリップボードにコピー',

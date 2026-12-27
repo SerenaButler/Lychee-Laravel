@@ -15,6 +15,15 @@ const box = (left: number, top: number, width: number, height: number, tone: Pic
 
 export const PHOTO_TONES: readonly PictureTone[] = ["meadow", "sunset", "sea"];
 
+/** One large photo with a strip of small ones below, only offered for embedding. */
+export const FILMSTRIP_PICTURE: readonly PictureBox[] = [
+	box(20, 8, 60, 56, "sunset"),
+	box(20, 70, 13, 20, "meadow"),
+	box(35.7, 70, 13, 20, "sea"),
+	box(51.3, 70, 13, 20, "sunset"),
+	box(67, 70, 13, 20, "meadow"),
+];
+
 export const LAYOUT_PICTURES: Readonly<Record<App.Enum.PhotoLayoutType, readonly PictureBox[]>> = {
 	justified: [
 		box(6, 9, 34, 38, "meadow"),

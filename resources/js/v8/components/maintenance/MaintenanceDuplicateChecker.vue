@@ -9,10 +9,10 @@
 		<span v-else-if="!isLoaded">{{ $t("maintenance.duplicate-finder.description") }}</span>
 		<LycheeLoadingIcon fast v-if="data === undefined && isLoaded" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="data !== undefined && data.pure_duplicates" to="/duplicatesFinder" color="primary">
+			<UButton variant="outline" v-if="data !== undefined && data.pure_duplicates" to="/duplicatesFinder" color="primary">
 				{{ $t("maintenance.duplicate-finder.show") }}
 			</UButton>
-			<UButton v-if="!isLoaded" color="primary" variant="soft" @click="load">
+			<UButton v-if="!isLoaded" color="primary" variant="outline" @click="load">
 				{{ $t("maintenance.duplicate-finder.load") }}
 			</UButton>
 		</template>

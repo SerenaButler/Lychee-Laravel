@@ -1,5 +1,5 @@
 <template>
-	<section class="overflow-hidden rounded-lg border border-accented bg-default">
+	<section class="overflow-clip rounded-lg border border-accented bg-default">
 		<h2 v-if="props.title" class="settings-head flex items-center gap-3 border-b border-accented bg-elevated px-4 py-2.5 sm:px-5 font-semibold">
 			<UIcon :name="props.icon ?? 'lucide:settings'" class="size-5 shrink-0 text-primary" /><span class="min-w-0 break-words"
 				><span v-if="props.area && props.area !== props.title" class="font-normal text-muted">{{ props.area }} › </span

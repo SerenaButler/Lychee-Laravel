@@ -9,10 +9,10 @@
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
 			<div v-if="!loading" class="flex gap-2">
-				<UButton v-if="data.failed > 0" variant="soft" color="neutral" @click="exec(MaintenanceService.c2paRetry)">
+				<UButton v-if="data.failed > 0" variant="outline" color="neutral" @click="exec(MaintenanceService.c2paRetry)">
 					{{ $t("maintenance.c2pa.retry") }}
 				</UButton>
-				<UButton v-if="data.unchecked > 0" variant="soft" color="primary" @click="exec(MaintenanceService.c2paDo)">
+				<UButton v-if="data.unchecked > 0" variant="outline" color="primary" @click="exec(MaintenanceService.c2paDo)">
 					{{ $t("maintenance.c2pa.button") }}
 				</UButton>
 			</div>

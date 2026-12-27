@@ -136,6 +136,7 @@ return [
         'header_bottom' => '底端',
         'header_none' => '無',
         'preview' => '預覽',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => '無法載入預覽。',
         'code' => '嵌入程式碼',
         'copy' => '複製到剪貼簿',

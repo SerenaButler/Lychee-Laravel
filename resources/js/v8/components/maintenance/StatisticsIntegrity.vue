@@ -7,7 +7,7 @@
 		>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="!loading" color="primary" class="font-bold" @click="exec">
+			<UButton variant="outline" v-if="!loading" color="primary" class="font-bold" @click="exec">
 				{{ $t("maintenance.statistics-check.button") }}
 			</UButton>
 		</template>

@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Nederst',
         'header_none' => 'Ingen',
         'preview' => 'Förhandsgranskning',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Det gick inte att läsa in förhandsgranskningen.',
         'code' => 'Inbäddningskod',
         'copy' => 'Kopiera till urklipp',

@@ -4,7 +4,7 @@
 		<span v-if="!loading" v-html="$t('maintenance.recompute-buckets.description')"></span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="!loading" color="primary" @click="exec">
+			<UButton variant="outline" v-if="!loading" color="primary" @click="exec">
 				{{ $t("maintenance.recompute-buckets.button") }}
 			</UButton>
 		</template>

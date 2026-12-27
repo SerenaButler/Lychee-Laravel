@@ -1,157 +1,107 @@
 <template>
-	<UModal v-model:open="is_embed_code_visible" :dismissible="true">
-		<template #header>
-			<span class="font-bold text-xl">{{
-				config.mode === "stream" ? $t("dialogs.embed_code.title_stream") : $t("dialogs.embed_code.title")
-			}}</span>
-		</template>
-		<template #body>
-			<div class="inline-flex flex-col gap-4 w-full">
-				<!-- Layout Selection -->
-				<div class="flex flex-col gap-2">
-					<label class="font-semibold">{{ $t("dialogs.embed_code.layout") }}</label>
-					<UFieldGroup>
-						<UButton
-							v-for="option in layoutOptions"
-							:key="option.value"
-							size="sm"
-							:color="config.layout === option.value ? 'primary' : 'neutral'"
-							:variant="config.layout === option.value ? 'solid' : 'outline'"
-							@click="
-								() => {
-									config.layout = option.value;
-								}
-							"
-						>
-							{{ option.label }}
-						</UButton>
-					</UFieldGroup>
-				</div>
-
-				<!-- Advanced Options Toggle -->
+	<DialogFrame
+		v-model:open="is_embed_code_visible"
+		wide
+		icon="lucide:code-xml"
+		:title="config.mode === 'stream' ? $t('dialogs.embed_code.title_stream') : $t('dialogs.embed_code.title')"
+		:cancel="$t('dialogs.button.close')"
+		:action="copied ? $t('dialogs.embed_code.copied') : $t('dialogs.embed_code.copy')"
+		:action-icon="copied ? 'lucide:check' : 'lucide:copy'"
+		@submit="copyCode"
+	>
+		<SettingsCard icon="lucide:layout-grid" :title="$t('dialogs.embed_code.layout')">
+			<div class="p-4 sm:p-5">
+				<PictureChoice v-model="layout" :choices="layoutChoices" name="embed_layout" :label="$t('dialogs.embed_code.layout')" />
+			</div>
+			<div v-if="showAdvanced" class="border-t border-default">
+				<FormRow for="maxPhotos" :label="$t('dialogs.embed_code.max_photos')">
+					<USelectMenu
+						id="maxPhotos"
+						v-model="config.maxPhotos"
+						:items="maxPhotosOptions"
+						value-key="value"
+						label-key="label"
+						:search-input="false"
+						class="w-full"
+					/>
+				</FormRow>
+				<FormRow for="spacing" :label="$t('dialogs.embed_code.spacing')">
+					<UInputNumber id="spacing" v-model="config.spacing" :min="0" :max="50" class="w-full" />
+				</FormRow>
+				<FormRow
+					v-if="config.layout === 'justified' || config.layout === 'filmstrip'"
+					for="rowHeight"
+					:label="$t('dialogs.embed_code.row_height')"
+				>
+					<UInputNumber id="rowHeight" v-model="config.targetRowHeight" :min="100" :max="800" class="w-full" />
+				</FormRow>
+				<FormRow v-else for="columnWidth" :label="$t('dialogs.embed_code.column_width')">
+					<UInputNumber id="columnWidth" v-model="config.targetColumnWidth" :min="100" :max="500" class="w-full" />
+				</FormRow>
+				<FormRow for="sortOrder" below :label="$t('dialogs.embed_code.sort_order')">
+					<RadioChoice
+						v-model="sortOrder"
+						:options="sortOrderOptions"
+						name="embed_sort_order"
+						:label="$t('dialogs.embed_code.sort_order')"
+					/>
+				</FormRow>
+				<FormRow for="headerPlacement" below :label="$t('dialogs.embed_code.header_placement')">
+					<RadioChoice
+						v-model="headerPlacement"
+						:options="headerPlacementOptions"
+						name="embed_header_placement"
+						:label="$t('dialogs.embed_code.header_placement')"
+					/>
+				</FormRow>
+			</div>
+			<div class="border-t border-default p-2">
 				<UButton
-					v-if="!showAdvanced"
+					block
 					color="neutral"
 					variant="ghost"
-					icon="lucide:chevron-down"
-					:label="$t('dialogs.embed_code.show_advanced')"
-					@click="
-						() => {
-							showAdvanced = true;
-						}
-					"
+					:icon="showAdvanced ? 'lucide:chevron-up' : 'lucide:chevron-down'"
+					:aria-expanded="showAdvanced"
+					:label="$t(showAdvanced ? 'dialogs.embed_code.hide_advanced' : 'dialogs.embed_code.show_advanced')"
+					@click="showAdvanced = !showAdvanced"
 				/>
-
-				<!-- Advanced Options -->
-				<template v-if="showAdvanced">
-					<UButton
-						color="neutral"
-						variant="ghost"
-						icon="lucide:chevron-up"
-						:label="$t('dialogs.embed_code.hide_advanced')"
-						@click="
-							() => {
-								showAdvanced = false;
-							}
-						"
-					/>
-
-					<div class="grid grid-cols-2 gap-4">
-						<!-- Maximum Photos -->
-						<UFormField :label="$t('dialogs.embed_code.max_photos')">
-							<USelectMenu
-								id="maxPhotos"
-								v-model="config.maxPhotos"
-								:items="maxPhotosOptions"
-								value-key="value"
-								label-key="label"
-								class="w-full"
-							/>
-						</UFormField>
-
-						<!-- Sort Order -->
-						<UFormField :label="$t('dialogs.embed_code.sort_order')">
-							<USelectMenu
-								id="sortOrder"
-								v-model="config.sortOrder"
-								:items="sortOrderOptions"
-								value-key="value"
-								label-key="label"
-								class="w-full"
-							/>
-						</UFormField>
-
-						<!-- Spacing -->
-						<UFormField :label="$t('dialogs.embed_code.spacing')">
-							<UInputNumber id="spacing" v-model="config.spacing" :min="0" :max="50" class="w-full" />
-						</UFormField>
-
-						<!-- Target Row Height (for justified) -->
-						<UFormField
-							v-if="config.layout === 'justified' || config.layout === 'filmstrip'"
-							:label="$t('dialogs.embed_code.row_height')"
-						>
-							<UInputNumber id="rowHeight" v-model="config.targetRowHeight" :min="100" :max="800" class="w-full" />
-						</UFormField>
-
-						<!-- Target Column Width (for grid/masonry/square) -->
-						<UFormField v-if="['square', 'masonry', 'grid'].includes(config.layout)" :label="$t('dialogs.embed_code.column_width')">
-							<UInputNumber id="columnWidth" v-model="config.targetColumnWidth" :min="100" :max="500" class="w-full" />
-						</UFormField>
-					</div>
-
-					<!-- Header Placement Selection -->
-					<div class="flex flex-col gap-2">
-						<label class="font-semibold">{{ $t("dialogs.embed_code.header_placement") }}</label>
-						<UFieldGroup>
-							<UButton
-								v-for="option in headerPlacementOptions"
-								:key="option.value"
-								size="sm"
-								:color="config.headerPlacement === option.value ? 'primary' : 'neutral'"
-								:variant="config.headerPlacement === option.value ? 'solid' : 'outline'"
-								@click="
-									() => {
-										config.headerPlacement = option.value;
-									}
-								"
-							>
-								{{ option.label }}
-							</UButton>
-						</UFieldGroup>
-					</div>
-				</template>
-
-				<!-- Preview -->
-				<div>
-					<label class="font-semibold block mb-2">{{ $t("dialogs.embed_code.preview") }}</label>
-					<div ref="previewContainer" class="border border-default rounded p-4 bg-elevated/50 h-64 overflow-auto"></div>
-				</div>
-
-				<!-- Generated Code -->
-				<div>
-					<label class="font-semibold block mb-2">{{ $t("dialogs.embed_code.code") }}</label>
-					<UTextarea :model-value="generatedCode" readonly :rows="8" class="font-mono text-xs w-full" @focus="selectCode" />
-				</div>
 			</div>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton class="flex-1 justify-center" color="neutral" variant="soft" @click="closeCallback">
-					{{ $t("dialogs.button.close") }}
-				</UButton>
-				<UButton class="flex-1 justify-center" variant="solid" color="primary" icon="lucide:copy" @click="copyCode">
-					{{ copied ? $t("dialogs.embed_code.copied") : $t("dialogs.embed_code.copy") }}
-				</UButton>
+		</SettingsCard>
+
+		<!-- Neither the preview nor the code scrolls on its own: the dialog is the only scroll area. -->
+		<SettingsCard icon="lucide:eye" :title="$t('dialogs.embed_code.preview')">
+			<p class="px-4 pt-3 text-sm text-muted sm:px-5">{{ sprintf($t("dialogs.embed_code.preview_note"), PREVIEW_PHOTOS) }}</p>
+			<div ref="previewContainer" class="min-h-40 overflow-hidden p-4 sm:p-5"></div>
+		</SettingsCard>
+
+		<SettingsCard icon="lucide:braces" :title="$t('dialogs.embed_code.code')">
+			<div class="p-4 sm:p-5">
+				<UTextarea
+					:model-value="generatedCode"
+					readonly
+					autoresize
+					:rows="4"
+					class="w-full"
+					:ui="{ base: 'font-mono text-xs/5 break-all resize-none' }"
+					:aria-label="$t('dialogs.embed_code.code')"
+					@focus="selectCode"
+				/>
 			</div>
-		</template>
-	</UModal>
+		</SettingsCard>
+	</DialogFrame>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import PictureChoice, { type Choice } from "@/v8/components/settings/structured/PictureChoice.vue";
+import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import { FILMSTRIP_PICTURE, LAYOUT_PICTURES } from "@/v8/utils/settingsPictures";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useAlbumStore } from "@/stores/AlbumState";
 import Constants from "@/services/constants";
@@ -194,14 +144,29 @@ const config = ref({
 	headerPlacement: "top" as "top" | "bottom" | "none",
 });
 
-// Layout options
-const layoutOptions = computed<{ label: string; value: "square" | "masonry" | "grid" | "justified" | "filmstrip" }[]>(() => [
-	{ label: trans("gallery.layout.squares"), value: "square" },
-	{ label: trans("gallery.layout.masonry"), value: "masonry" },
-	{ label: trans("gallery.layout.grid"), value: "grid" },
-	{ label: trans("gallery.layout.justified"), value: "justified" },
-	{ label: trans("gallery.layout.filmstrip"), value: "filmstrip" },
+/** The preview is a sample: enough to judge the layout, short enough to be seen as a whole. */
+const PREVIEW_PHOTOS = useBreakpoints(breakpointsTailwind).smaller("sm").value ? 3 : 6;
+
+const layoutChoices = computed<Choice[]>(() => [
+	{ id: "justified", label: trans("settings_layout.pictures.rows"), boxes: LAYOUT_PICTURES.justified },
+	{ id: "square", label: trans("settings_layout.pictures.squares"), boxes: LAYOUT_PICTURES.square },
+	{ id: "masonry", label: trans("settings_layout.pictures.columns"), boxes: LAYOUT_PICTURES.masonry },
+	{ id: "grid", label: trans("settings_layout.pictures.grid"), boxes: LAYOUT_PICTURES.grid },
+	{ id: "filmstrip", label: trans("gallery.layout.filmstrip"), boxes: FILMSTRIP_PICTURE },
 ]);
+
+/** The radio buttons work with plain strings. */
+function choice(key: "layout" | "sortOrder" | "headerPlacement") {
+	return computed<string | undefined>({
+		get: () => config.value[key],
+		set: (value) => Object.assign(config.value, { [key]: value }),
+	});
+}
+const layout = choice("layout");
+const sortOrder = choice("sortOrder");
+const headerPlacement = choice("headerPlacement");
+
+const previewPhotos = computed(() => (config.value.maxPhotos === "none" ? PREVIEW_PHOTOS : Math.min(config.value.maxPhotos, PREVIEW_PHOTOS)));
 
 // Header placement options
 const headerPlacementOptions = computed<{ label: string; value: "top" | "bottom" | "none" }[]>(() => [
@@ -333,10 +298,6 @@ function loadEmbedAssets() {
 	});
 }
 
-function closeCallback() {
-	is_embed_code_visible.value = false;
-}
-
 // Initialize preview
 function initializePreview() {
 	// For album mode, we need an albumId. For stream mode, we don't.
@@ -366,10 +327,9 @@ function initializePreview() {
 			widgetContainer.setAttribute("data-spacing", String(config.value.spacing));
 			widgetContainer.setAttribute("data-target-row-height", String(config.value.targetRowHeight));
 			widgetContainer.setAttribute("data-target-column-width", String(config.value.targetColumnWidth));
-			widgetContainer.setAttribute("data-max-photos", String(config.value.maxPhotos));
+			widgetContainer.setAttribute("data-max-photos", String(previewPhotos.value));
 			widgetContainer.setAttribute("data-sort-order", config.value.sortOrder);
 			widgetContainer.setAttribute("data-header-placement", config.value.headerPlacement);
-			widgetContainer.setAttribute("data-height", "200px"); // Fixed height for preview
 
 			previewContainer.value.appendChild(widgetContainer);
 
@@ -382,14 +342,13 @@ function initializePreview() {
 					spacing: config.value.spacing,
 					targetRowHeight: config.value.targetRowHeight,
 					targetColumnWidth: config.value.targetColumnWidth,
-					maxPhotos: config.value.maxPhotos,
+					maxPhotos: previewPhotos.value,
 					sortOrder: config.value.sortOrder,
 					showTitle: config.value.showTitle,
 					showDescription: config.value.showDescription,
 					showCaptions: config.value.showCaptions,
 					showExif: config.value.showExif,
 					headerPlacement: config.value.headerPlacement,
-					height: "200px",
 				};
 
 				// Only add albumId for album mode

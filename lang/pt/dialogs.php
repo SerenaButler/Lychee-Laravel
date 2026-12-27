@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Fundo',
         'header_none' => 'Nenhum',
         'preview' => 'Pré-visualização',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Falha ao carregar a pré-visualização.',
         'code' => 'Código de incorporação',
         'copy' => 'Copiar para a área de transferência',

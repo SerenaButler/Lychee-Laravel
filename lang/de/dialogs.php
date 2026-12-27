@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Unten',
         'header_none' => 'Keine',
         'preview' => 'Vorschau',
+        'preview_note' => 'Beispiel mit bis zu %d Fotos.',
         'preview_failed' => 'Vorschau konnte nicht geladen werden.',
         'code' => 'Einbettungscode',
         'copy' => 'In die Zwischenablage kopieren',

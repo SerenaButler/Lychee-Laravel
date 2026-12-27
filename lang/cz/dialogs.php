@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Dole',
         'header_none' => 'Nikde',
         'preview' => 'Náhled',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Chyba při načítání náhledu.',
         'code' => 'Vložit kód',
         'copy' => 'Zkopírovat do schránky',

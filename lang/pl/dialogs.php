@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Dół',
         'header_none' => 'Brak',
         'preview' => 'Podgląd',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Nie udało się załadować podglądu.',
         'code' => 'Kod osadzania',
         'copy' => 'Kopiuj do schowka',

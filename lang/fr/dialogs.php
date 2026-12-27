@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Bas',
         'header_none' => 'Sans',
         'preview' => 'Prévisualiser',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Échec du chargement de l\'aperçu.',
         'code' => 'Code embarqué',
         'copy' => 'Copier dans le Presse-papier',

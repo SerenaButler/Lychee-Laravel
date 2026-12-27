@@ -1,5 +1,5 @@
 <template>
-	<UModal v-model:open="open" :title="props.title" :ui="{ content: 'max-w-2xl max-h-[calc(100dvh-2rem)]' }">
+	<UModal v-model:open="open" :title="props.title" :ui="{ content: [props.wide ? 'max-w-4xl' : 'max-w-2xl', 'max-h-[calc(100dvh-2rem)]'] }">
 		<template #content>
 			<div v-bind="lookAttributes" class="settings-page flex min-h-0 flex-1 flex-col bg-muted">
 				<div
@@ -14,14 +14,14 @@
 				</div>
 				<div class="flex shrink-0 justify-end gap-2 border-t border-accented bg-default px-4 py-3">
 					<UButton size="lg" color="neutral" variant="outline" class="max-sm:flex-1 max-sm:justify-center" @click="open = false">{{
-						$t("dialogs.button.cancel")
+						props.cancel ?? $t("dialogs.button.cancel")
 					}}</UButton>
 					<UButton
 						size="lg"
 						color="primary"
 						variant="solid"
 						class="max-sm:flex-1 max-sm:justify-center"
-						:icon="props.icon"
+						:icon="props.actionIcon ?? props.icon"
 						:disabled="props.disabled"
 						@click="emits('submit')"
 						>{{ props.action }}</UButton
@@ -35,7 +35,15 @@
 import { useSettingsLook } from "@/v8/composables/settings/useSettingsLook";
 
 /** Dialog in the style of the settings page: title bar, scrolling sections, "cancel" and one action at the bottom. */
-const props = defineProps<{ title: string; icon: string; action: string; disabled?: boolean }>();
+const props = defineProps<{
+	title: string;
+	icon: string;
+	action: string;
+	disabled?: boolean;
+	cancel?: string;
+	actionIcon?: string;
+	wide?: boolean;
+}>();
 const emits = defineEmits<{ submit: [] }>();
 const open = defineModel<boolean>("open", { required: true });
 

@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Унизу',
         'header_none' => 'Без заголовка',
         'preview' => 'Попередній перегляд',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Не вдалося завантажити попередній перегляд.',
         'code' => 'Код вбудовування',
         'copy' => 'Копіювати в буфер обміну',

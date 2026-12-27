@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'أسفل',
         'header_none' => 'لا شيء',
         'preview' => 'معاينة',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'فشل تحميل المعاينة.',
         'code' => 'كود التضمين',
         'copy' => 'نسخ إلى الحافظة',

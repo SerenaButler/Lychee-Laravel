@@ -137,6 +137,7 @@ return [
         'header_bottom' => '아래쪽',
         'header_none' => '없음',
         'preview' => '미리 보기',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => '미리 보기를 불러오지 못했습니다.',
         'code' => '삽입 코드',
         'copy' => '클립보드에 복사',

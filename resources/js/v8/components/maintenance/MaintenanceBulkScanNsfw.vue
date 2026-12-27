@@ -4,7 +4,7 @@
 		<span v-if="!loading">{{ $t("maintenance.bulk-scan-nsfw.description") }}</span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton v-if="!loading" color="primary" variant="soft" @click="exec">
+			<UButton v-if="!loading" color="primary" variant="outline" @click="exec">
 				{{ $t("maintenance.bulk-scan-nsfw.button") }}
 			</UButton>
 		</template>

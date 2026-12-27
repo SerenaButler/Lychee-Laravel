@@ -1,50 +1,45 @@
 <template>
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("maintenance.title") }}
-	</UHeader>
-	<div class="text-muted text-center mt-2 p-2">
-		{{ $t("maintenance.description") }}
-	</div>
-	<div class="max-w-7xl mt-9 mx-auto flex flex-col divide-y divide-default w-full px-4 sm:px-6 lg:px-8">
-		<MaintenanceOptimize />
-		<MaintenanceFlushCache />
-		<MaintenanceGenSizevariants :sv="2" />
-		<MaintenanceGenSizevariants :sv="3" />
-		<MaintenanceGenSizevariants :sv="4" />
-		<MaintenanceGenSizevariants :sv="5" />
-		<MaintenanceGenSizevariants :sv="8" />
-		<MaintenanceFixJobs />
-		<MaintenanceFixTree />
-		<MaintenanceFilesize />
-		<MaintenanceOldOrders v-if="rights?.modules.is_mod_webshop_enabled" />
-		<MaintenanceFulfillOrders v-if="rights?.modules.is_mod_webshop_enabled" />
-		<MaintenanceFulfillPrecompute />
-		<MaintenanceRecomputeTakenAtRange />
-		<MaintenanceBackfillAlbumSizes />
-		<MaintenanceRecomputeBuckets />
-		<MaintenanceFlushQueue />
-		<MaintenanceMissingPalettes />
-		<MaintenanceLightroomEdits />
-		<MaintenanceC2pa />
-		<MaintenancePurgeTrash />
-		<MaintenanceResizeOriginals />
-		<StatisticsIntegrity />
-		<MaintenanceCleaning path="filesystems.disks.extract-jobs.root" />
-		<MaintenanceCleaning path="filesystems.disks.image-jobs.root" />
-		<MaintenanceCleaning path="filesystems.disks.image-upload.root" />
-		<MaintenanceBulkScanNsfw v-if="rights?.modules.is_nsfw_classifier_enabled" />
-		<template v-if="is_face_recognition_enabled">
-			<MaintenanceBulkScanFaces />
-			<MaintenanceRunClustering />
-			<MaintenanceDestroyDismissedFaces />
-			<MaintenanceSyncFaceEmbeddings ref="syncFaceEmbeddingsRef" />
-			<MaintenanceResetFaceScanStatus />
-			<MaintenancePurgeOrphanFaceEmbeddings @purged="syncFaceEmbeddingsRef?.load()" />
-		</template>
-	</div>
+	<AdminPage :title="$t('maintenance.title')" :description="$t('maintenance.description')">
+		<SettingsCard icon="lucide:wrench" :title="$t('maintenance.title')">
+			<div class="divide-y divide-default">
+				<MaintenanceOptimize />
+				<MaintenanceFlushCache />
+				<MaintenanceGenSizevariants :sv="2" />
+				<MaintenanceGenSizevariants :sv="3" />
+				<MaintenanceGenSizevariants :sv="4" />
+				<MaintenanceGenSizevariants :sv="5" />
+				<MaintenanceGenSizevariants :sv="8" />
+				<MaintenanceFixJobs />
+				<MaintenanceFixTree />
+				<MaintenanceFilesize />
+				<MaintenanceOldOrders v-if="rights?.modules.is_mod_webshop_enabled" />
+				<MaintenanceFulfillOrders v-if="rights?.modules.is_mod_webshop_enabled" />
+				<MaintenanceFulfillPrecompute />
+				<MaintenanceRecomputeTakenAtRange />
+				<MaintenanceBackfillAlbumSizes />
+				<MaintenanceRecomputeBuckets />
+				<MaintenanceFlushQueue />
+				<MaintenanceMissingPalettes />
+				<MaintenanceLightroomEdits />
+				<MaintenanceC2pa />
+				<MaintenancePurgeTrash />
+				<MaintenanceResizeOriginals />
+				<StatisticsIntegrity />
+				<MaintenanceCleaning path="filesystems.disks.extract-jobs.root" />
+				<MaintenanceCleaning path="filesystems.disks.image-jobs.root" />
+				<MaintenanceCleaning path="filesystems.disks.image-upload.root" />
+				<MaintenanceBulkScanNsfw v-if="rights?.modules.is_nsfw_classifier_enabled" />
+				<template v-if="is_face_recognition_enabled">
+					<MaintenanceBulkScanFaces />
+					<MaintenanceRunClustering />
+					<MaintenanceDestroyDismissedFaces />
+					<MaintenanceSyncFaceEmbeddings ref="syncFaceEmbeddingsRef" />
+					<MaintenanceResetFaceScanStatus />
+					<MaintenancePurgeOrphanFaceEmbeddings @purged="syncFaceEmbeddingsRef?.load()" />
+				</template>
+			</div>
+		</SettingsCard>
+	</AdminPage>
 </template>
 <script setup lang="ts">
 import MaintenanceCleaning from "@/v8/components/maintenance/MaintenanceCleaning.vue";
@@ -54,7 +49,8 @@ import MaintenanceFixTree from "@/v8/components/maintenance/MaintenanceFixTree.v
 import MaintenanceGenSizevariants from "@/v8/components/maintenance/MaintenanceGenSizevariants.vue";
 import MaintenanceOptimize from "@/v8/components/maintenance/MaintenanceOptimize.vue";
 import MaintenanceFlushCache from "@/v8/components/maintenance/MaintenanceFlushCache.vue";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import StatisticsIntegrity from "@/v8/components/maintenance/StatisticsIntegrity.vue";
 import MaintenanceMissingPalettes from "@/v8/components/maintenance/MaintenanceMissingPalettes.vue";
 import MaintenanceLightroomEdits from "@/v8/components/maintenance/MaintenanceLightroomEdits.vue";

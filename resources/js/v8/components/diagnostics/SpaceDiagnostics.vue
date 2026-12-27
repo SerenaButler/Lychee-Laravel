@@ -1,18 +1,18 @@
 <template>
-	<UCard :ui="{ root: 'max-w-7xl mx-auto' }" dir="ltr">
-		<template #header>
-			<span class="font-bold">{{ $t("diagnostics.space") }}</span>
-		</template>
-		<UButton v-if="!requested" variant="solid" color="primary" icon="lucide:refresh-cw" class="w-48 justify-center font-bold" @click="load">{{
-			$t("diagnostics.load_space")
-		}}</UButton>
-		<div v-if="requested && !space" class="text-primary font-bold">{{ $t("diagnostics.loading") }}</div>
-		<pre v-if="space"><div v-for="(spaceLine, idx) in space" class=" text-muted font-mono" :key="`space-${idx}`">{{ spaceLine }}</div>
-		</pre>
-	</UCard>
+	<SettingsCard icon="lucide:hard-drive" :title="$t('diagnostics.space')">
+		<DiagnosticsList v-if="space" :lines="space" />
+		<div v-else class="px-4 py-4 text-muted sm:px-5">
+			<UButton v-if="!requested" variant="outline" color="neutral" size="lg" icon="lucide:refresh-cw" @click="load">{{
+				$t("diagnostics.load_space")
+			}}</UButton>
+			<template v-else>{{ $t("diagnostics.loading") }}</template>
+		</div>
+	</SettingsCard>
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
+import DiagnosticsList from "@/v8/components/diagnostics/DiagnosticsList.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import DiagnosticsService from "@/services/diagnostics-service";
 
 const requested = ref(false);

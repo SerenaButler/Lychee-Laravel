@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'In basso',
         'header_none' => 'Nessuna',
         'preview' => 'Anteprima',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Impossibile caricare l\'anteprima.',
         'code' => 'Codice di incorporamento',
         'copy' => 'Copia negli appunti',

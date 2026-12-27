@@ -4,7 +4,7 @@
 		<span v-if="!loading" v-html="description"></span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton v-if="data !== 0 && !loading" color="error" variant="soft" @click="exec">
+			<UButton v-if="data !== 0 && !loading" color="error" variant="outline" @click="exec">
 				{{ $t("maintenance.destroy-dismissed-faces.action") }}
 			</UButton>
 		</template>

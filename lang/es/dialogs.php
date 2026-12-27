@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Abajo',
         'header_none' => 'Ninguna',
         'preview' => 'Vista previa',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Error al cargar la vista previa.',
         'code' => 'Código para insertar',
         'copy' => 'Copiar al portapapeles',

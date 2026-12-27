@@ -1,123 +1,117 @@
 <template>
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("moderation.title") }}
-	</UHeader>
+	<AdminPage :title="$t('moderation.title')">
+		<TabFrame v-model:active="activeTab" :tabs="tabItems">
+			<template v-if="activeTab === 'pending'">
+				<p class="text-toned">{{ $t("moderation.description") }}</p>
 
-	<UCard class="max-w-5xl mx-auto mt-4">
-		<UTabs v-model="activeTab" :items="tabItems" class="w-full" variant="link" :dir="isLTR() ? 'ltr' : 'rtl'">
-			<template #pending>
-				<p class="text-muted mb-6 text-center">{{ $t("moderation.description") }}</p>
-
-				<!-- Loading initial -->
 				<div v-if="loading && photos.length === 0" class="flex justify-center py-12">
 					<LycheeLoadingIcon fast class="text-3xl" />
 				</div>
-
-				<!-- Empty state -->
-				<div v-else-if="!loading && photos.length === 0" class="text-center py-12">
-					<div class="text-muted mb-4">
-						<UIcon name="lucide:check-circle" class="text-4xl" />
+				<SettingsCard v-else-if="photos.length === 0">
+					<div class="flex flex-col items-center gap-3 px-4 py-12 text-center text-toned">
+						<UIcon name="lucide:circle-check" class="size-10 text-success" />
+						<p>{{ $t("moderation.no_pending") }}</p>
 					</div>
-					<p class="text-muted">{{ $t("moderation.no_pending") }}</p>
-				</div>
-
-				<!-- Bulk actions bar (always visible to prevent layout shift) -->
-				<div class="flex items-center gap-2 mb-3 px-1 h-8">
-					<span class="text-muted text-sm">{{ selectedIds.size }} {{ $t("moderation.selected") }}</span>
-					<template v-if="selectedIds.size > 0">
+				</SettingsCard>
+				<SettingsCard v-else>
+					<!-- The buttons stay in place without a selection, so the table does not jump. -->
+					<div class="flex flex-wrap items-center gap-2 border-b border-accented px-4 py-3">
+						<span class="me-auto text-sm" :class="selectedIds.size > 0 ? 'font-semibold text-highlighted' : 'text-muted'"
+							>{{ selectedIds.size }} {{ $t("moderation.selected") }}</span
+						>
 						<UButton
+							size="lg"
 							variant="solid"
+							color="primary"
 							icon="lucide:check"
-							color="success"
-							size="sm"
+							:disabled="selectedIds.size === 0"
 							:label="$t('moderation.approve_selected')"
 							@click="approveSelected"
 						/>
 						<UButton
-							variant="solid"
-							icon="lucide:trash"
+							size="lg"
+							variant="outline"
 							color="error"
-							size="sm"
+							icon="lucide:trash"
+							:disabled="selectedIds.size === 0"
 							:label="$t('moderation.delete_selected')"
 							@click="deleteSelected"
 						/>
-					</template>
-				</div>
+					</div>
+					<!-- Photos table -->
+					<UTable :data="photos" :columns="columns" :ui="{ thead: 'bg-elevated', td: 'text-toned' }" class="text-sm">
+						<template #select-header>
+							<UCheckbox :model-value="allSelected" @update:model-value="toggleAll" />
+						</template>
+						<template #select-cell="{ row }">
+							<UCheckbox
+								:model-value="selectedIds.has(row.original.photo_id)"
+								@update:model-value="() => toggleOne(row.original.photo_id)"
+							/>
+						</template>
 
-				<!-- Photos table -->
-				<UTable v-if="photos.length > 0" :data="photos" :columns="columns" sticky class="max-h-[65vh] text-sm">
-					<template #select-header>
-						<UCheckbox :model-value="allSelected" @update:model-value="toggleAll" />
-					</template>
-					<template #select-cell="{ row }">
-						<UCheckbox
-							:model-value="selectedIds.has(row.original.photo_id)"
-							@update:model-value="() => toggleOne(row.original.photo_id)"
-						/>
-					</template>
+						<template #thumbnail-cell="{ row }">
+							<img
+								v-if="row.original.thumb_url"
+								:src="row.original.thumb_url"
+								:alt="row.original.title"
+								class="w-16 h-16 object-cover rounded cursor-pointer hover:opacity-80"
+								@click="openPhoto(row.original.photo_id)"
+							/>
+							<UIcon v-else name="lucide:image" class="text-2xl text-muted" />
+						</template>
 
-					<template #thumbnail-cell="{ row }">
-						<img
-							v-if="row.original.thumb_url"
-							:src="row.original.thumb_url"
-							:alt="row.original.title"
-							class="w-16 h-16 object-cover rounded cursor-pointer hover:opacity-80"
-							@click="openPhoto(row.original.photo_id)"
-						/>
-						<UIcon v-else name="lucide:image" class="text-2xl text-muted" />
-					</template>
+						<template #album-cell="{ row }">
+							<RouterLink
+								v-if="row.original.album_title"
+								:to="{ name: 'album', params: { albumId: row.original.album_id } }"
+								class="text-primary hover:underline"
+							>
+								{{ row.original.album_title }}
+							</RouterLink>
+							<span v-else class="text-muted">—</span>
+						</template>
 
-					<template #album-cell="{ row }">
-						<RouterLink
-							v-if="row.original.album_title"
-							:to="{ name: 'album', params: { albumId: row.original.album_id } }"
-							class="text-primary-400 hover:underline"
-						>
-							{{ row.original.album_title }}
-						</RouterLink>
-						<span v-else class="text-muted">—</span>
-					</template>
+						<template #created_at-cell="{ row }">
+							<span class="whitespace-nowrap">{{ new Date(row.original.created_at).toLocaleDateString() }}</span>
+						</template>
 
-					<template #created_at-cell="{ row }">
-						<span class="whitespace-nowrap">{{ new Date(row.original.created_at).toLocaleDateString() }}</span>
-					</template>
+						<template #nsfw_status-cell="{ row }">
+							<UBadge v-if="row.original.nsfw_status === 'review'" color="warning" class="text-xs">
+								{{ $t("moderation.nsfw_review") }}
+							</UBadge>
+						</template>
 
-					<template #nsfw_status-cell="{ row }">
-						<UBadge v-if="row.original.nsfw_status === 'review'" color="warning" class="text-xs">
-							{{ $t("moderation.nsfw_review") }}
-						</UBadge>
-					</template>
+						<template #actions-cell="{ row }">
+							<div class="flex gap-1">
+								<UButton
+									icon="lucide:check"
+									color="success"
+									variant="ghost"
+									size="sm"
+									@click="approveSingle(row.original.photo_id)"
+								/>
+								<UButton icon="lucide:trash" color="error" variant="ghost" size="sm" @click="deleteSingle(row.original.photo_id)" />
+							</div>
+						</template>
 
-					<template #actions-cell="{ row }">
-						<div class="flex gap-1">
-							<UButton icon="lucide:check" color="success" variant="ghost" size="sm" @click="approveSingle(row.original.photo_id)" />
-							<UButton icon="lucide:trash" color="error" variant="ghost" size="sm" @click="deleteSingle(row.original.photo_id)" />
-						</div>
-					</template>
-
-					<template #body-bottom>
-						<tr>
-							<td colspan="8">
-								<div ref="sentinel" class="flex justify-center py-4">
-									<LycheeLoadingIcon fast v-if="loading && photos.length > 0" class="text-2xl" />
-								</div>
-							</td>
-						</tr>
-					</template>
-				</UTable>
+						<template #body-bottom>
+							<tr>
+								<td colspan="8" class="p-0">
+									<div ref="sentinel" class="flex min-h-px justify-center">
+										<LycheeLoadingIcon fast v-if="loading && photos.length > 0" class="my-4 text-2xl" />
+									</div>
+								</td>
+							</tr>
+						</template>
+					</UTable>
+				</SettingsCard>
 			</template>
-			<template #history>
-				<ModerationHistoryTable @open-photo="openPhoto" />
-			</template>
+			<ModerationHistoryTable v-else-if="activeTab === 'history'" @open-photo="openPhoto" />
 			<!-- Feature 133, FR-133-12: every stored comment, Pro only (D20). -->
-			<template #comments>
-				<CommentModerationTab />
-			</template>
-		</UTabs>
-	</UCard>
+			<CommentModerationTab v-else-if="activeTab === 'comments'" />
+		</TabFrame>
+	</AdminPage>
 
 	<!-- Photo lightbox (full screen) -->
 	<div v-if="photoVisible" class="fixed inset-0 z-50 bg-black flex items-center justify-center" @click="closePhoto">
@@ -127,7 +121,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import TabFrame from "@/v8/components/settings/structured/TabFrame.vue";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import PhotoBox from "@/v8/components/gallery/photoModule/PhotoBox.vue";
 import ModerationHistoryTable from "@/v8/components/admin/moderation/ModerationHistoryTable.vue";
@@ -138,25 +134,23 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
 import { trans } from "laravel-vue-i18n";
-import { useLtRorRtL } from "@/utils/Helpers";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UCheckbox from "@nuxt/ui/components/Checkbox.vue";
 import UBadge from "@nuxt/ui/components/Badge.vue";
-import type { TableColumn, TabsItem } from "@nuxt/ui";
+import type { TableColumn } from "@nuxt/ui";
 
 type Photo = App.Http.Resources.Models.ModerationResource;
 
 const toast = useAppToast();
 const { confirm } = useConfirmDialog();
 const photoStore = usePhotoStore();
-const { isLTR } = useLtRorRtL();
 
 const activeTab = ref("pending");
 const lycheeStore = useLycheeStateStore();
-const tabItems = computed<TabsItem[]>(() => [
-	{ label: trans("moderation.tab_pending"), value: "pending", icon: "lucide:clock", slot: "pending" },
-	{ label: trans("moderation.tab_history"), value: "history", icon: "lucide:history", slot: "history" },
-	...(lycheeStore.is_pro_enabled ? [{ label: trans("comments.title"), value: "comments", icon: "lucide:message-square", slot: "comments" }] : []),
+const tabItems = computed(() => [
+	{ id: "pending", label: trans("moderation.tab_pending"), icon: "lucide:clock" },
+	{ id: "history", label: trans("moderation.tab_history"), icon: "lucide:history" },
+	...(lycheeStore.is_pro_enabled ? [{ id: "comments", label: trans("comments.title"), icon: "lucide:message-square" }] : []),
 ]);
 
 const loading = ref(false);

@@ -137,6 +137,7 @@ return [
 		'header_bottom' => 'Bawah',
 		'header_none' => 'Tidak ada',
 		'preview' => 'Pratinjau',
+		'preview_note' => 'A sample of up to %d photos.',
 		'preview_failed' => 'Gagal memuat pratinjau.',
 		'code' => 'Kode Sematan',
 		'copy' => 'Salin ke Papan Klip',

@@ -4,7 +4,7 @@
 		<span v-if="!loading" v-html="description"></span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="data > 0 && !loading" color="primary" @click="exec">
+			<UButton variant="outline" v-if="data > 0 && !loading" color="primary" @click="exec">
 				{{ $t("maintenance.missing-palettes.button") }}
 			</UButton>
 		</template>

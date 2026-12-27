@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Alul',
         'header_none' => 'Nincs',
         'preview' => 'Előnézet',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Az előnézet betöltése sikertelen.',
         'code' => 'Beágyazási kód',
         'copy' => 'Másolás vágólapra',

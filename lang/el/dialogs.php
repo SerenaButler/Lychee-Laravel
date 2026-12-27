@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Κάτω',
         'header_none' => 'Καμία',
         'preview' => 'Προεπισκόπηση',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Αποτυχία φόρτωσης προεπισκόπησης.',
         'code' => 'Κώδικας ενσωμάτωσης',
         'copy' => 'Αντιγραφή στο πρόχειρο',

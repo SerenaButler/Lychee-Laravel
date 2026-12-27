@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Alt',
         'header_none' => 'Yok',
         'preview' => 'Önizleme',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Önizleme yüklenemedi.',
         'code' => 'Yerleştirme Kodu',
         'copy' => 'Panoya Kopyala',

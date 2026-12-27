@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Dưới cùng',
         'header_none' => 'Không có',
         'preview' => 'Xem trước',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Không thể tải bản xem trước.',
         'code' => 'Mã nhúng',
         'copy' => 'Sao chép vào bộ nhớ tạm',

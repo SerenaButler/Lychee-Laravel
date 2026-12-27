@@ -4,7 +4,7 @@
 		<span v-if="!loading">{{ stats }}</span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="fixable && !loading" :to="{ name: 'tree' }" color="primary">
+			<UButton variant="outline" v-if="fixable && !loading" :to="{ name: 'tree' }" color="primary">
 				{{ $t("maintenance.fix-tree.button") }}
 			</UButton>
 		</template>

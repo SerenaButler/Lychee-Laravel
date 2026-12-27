@@ -4,7 +4,7 @@
 		<span v-if="!loading" v-html="description"></span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="data > 0 && !loading" color="error" @click="exec">
+			<UButton variant="outline" v-if="data > 0 && !loading" color="error" @click="exec">
 				{{ $t("maintenance.flush-queue.button") }}
 			</UButton>
 		</template>

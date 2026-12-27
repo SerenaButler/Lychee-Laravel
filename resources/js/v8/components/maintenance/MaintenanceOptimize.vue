@@ -5,12 +5,12 @@
 		<LycheeLoadingIcon fast v-if="loading && data.length === 0" class="inline-block text-2xl" />
 		<span v-if="data.length > 0">{{ $t("toasts.success") }}</span>
 		<template #actions>
-			<UButton variant="soft" v-if="data.length === 0 && !loading" color="primary" @click="exec">
+			<UButton variant="outline" v-if="data.length === 0 && !loading" color="primary" @click="exec">
 				{{ $t("maintenance.optimize.button") }}
 			</UButton>
 		</template>
 	</MaintenanceRow>
-	<pre v-if="data.length > 0" class="text-2xs max-h-40 overflow-y-auto mb-3">{{ data.join("\n") }}</pre>
+	<pre v-if="data.length > 0" class="max-h-40 overflow-y-auto px-4 py-3 text-xs sm:px-5">{{ data.join("\n") }}</pre>
 </template>
 
 <script setup lang="ts">

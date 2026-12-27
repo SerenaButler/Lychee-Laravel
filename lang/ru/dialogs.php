@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Снизу',
         'header_none' => 'Нет',
         'preview' => 'Предпросмотр',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Не удалось загрузить предпросмотр.',
         'code' => 'Код для встраивания',
         'copy' => 'Копировать в буфер обмена',

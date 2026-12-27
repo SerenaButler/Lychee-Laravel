@@ -1,29 +1,24 @@
 <template>
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("diagnostics.title") }}
-		<template #right>
-			<UTooltip v-if="isSecureContext" :text="$t('diagnostics.copy_to_clipboard')">
+	<AdminPage :title="$t('diagnostics.title')">
+		<template #header>
+			<UTooltip :text="$t(isSecureContext ? 'diagnostics.copy_to_clipboard' : 'diagnostics.copy_on_secure_context')">
 				<UButton
-					:disabled="!canCopy"
-					variant="ghost"
+					:disabled="!isSecureContext || !canCopy"
+					size="lg"
+					class="me-2"
+					variant="outline"
 					color="neutral"
 					:aria-label="$t('diagnostics.copy_to_clipboard')"
 					icon="lucide:copy"
 					@click="copy"
 				/>
 			</UTooltip>
-			<UTooltip v-else :text="$t('diagnostics.copy_on_secure_context')">
-				<UButton :disabled="true" variant="ghost" color="neutral" :aria-label="$t('diagnostics.copy_to_clipboard')" icon="lucide:copy" />
-			</UTooltip>
 		</template>
-	</UHeader>
-	<ErrorsDiagnotics @loaded="loadError" />
-	<InfoDiagnostics v-if="user?.id" @loaded="loadInfo" />
-	<SpaceDiagnostics v-if="user?.id" />
-	<ConfigurationsDiagnostics v-if="user?.id" @loaded="loadConfig" />
+		<ErrorsDiagnotics @loaded="loadError" />
+		<InfoDiagnostics v-if="user?.id" @loaded="loadInfo" />
+		<SpaceDiagnostics v-if="user?.id" />
+		<ConfigurationsDiagnostics v-if="user?.id" @loaded="loadConfig" />
+	</AdminPage>
 </template>
 <script setup lang="ts">
 import { ref, computed } from "vue";
@@ -35,7 +30,7 @@ import { useUserStore } from "@/stores/UserState";
 import { storeToRefs } from "pinia";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { trans } from "laravel-vue-i18n";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
 
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);

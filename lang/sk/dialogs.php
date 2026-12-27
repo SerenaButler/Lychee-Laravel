@@ -137,6 +137,7 @@ return [
         'header_bottom' => 'Dole',
         'header_none' => 'Žiadne',
         'preview' => 'Náhľad',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Náhľad sa nepodarilo načítať.',
         'code' => 'Kód na vloženie',
         'copy' => 'Kopírovať do schránky',

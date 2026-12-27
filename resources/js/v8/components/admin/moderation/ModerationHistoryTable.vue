@@ -5,55 +5,58 @@
 	</div>
 
 	<!-- Empty state -->
-	<div v-else-if="!loading && events.length === 0" class="text-center py-12">
-		<div class="text-muted mb-4">
-			<UIcon name="lucide:check-circle" class="text-4xl" />
+	<SettingsCard v-else-if="events.length === 0">
+		<div class="flex flex-col items-center gap-3 px-4 py-12 text-center text-toned">
+			<UIcon name="lucide:history" class="size-10 text-muted" />
+			<p>{{ $t("moderation.no_history") }}</p>
 		</div>
-		<p class="text-muted">{{ $t("moderation.no_history") }}</p>
-	</div>
+	</SettingsCard>
 
-	<UTable v-if="events.length > 0" :data="events" :columns="columns" sticky class="max-h-[65vh] text-sm">
-		<template #thumbnail-cell="{ row }">
-			<button
-				type="button"
-				class="flex items-center justify-center w-16 min-w-16 h-16 rounded cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-primary"
-				:aria-label="row.original.photo_title"
-				:title="row.original.photo_title"
-				@click="emits('open-photo', row.original.photo_id)"
-			>
-				<img v-if="row.original.thumb_url" :src="row.original.thumb_url" alt="" class="w-16 h-16 object-cover rounded" />
-				<UIcon v-else name="lucide:image" class="text-2xl text-muted" />
-			</button>
-		</template>
+	<SettingsCard v-else>
+		<UTable :data="events" :columns="columns" :ui="{ thead: 'bg-elevated', td: 'text-toned' }" class="text-sm">
+			<template #thumbnail-cell="{ row }">
+				<button
+					type="button"
+					class="flex items-center justify-center w-16 min-w-16 h-16 rounded cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-primary"
+					:aria-label="row.original.photo_title"
+					:title="row.original.photo_title"
+					@click="emits('open-photo', row.original.photo_id)"
+				>
+					<img v-if="row.original.thumb_url" :src="row.original.thumb_url" alt="" class="w-16 h-16 object-cover rounded" />
+					<UIcon v-else name="lucide:image" class="text-2xl text-muted" />
+				</button>
+			</template>
 
-		<template #event-cell="{ row }">
-			<UBadge :color="row.original.event === 'held' ? 'warning' : 'success'" class="text-xs">
-				{{ moderationEventLabel(row.original) }}
-			</UBadge>
-		</template>
+			<template #event-cell="{ row }">
+				<UBadge :color="row.original.event === 'held' ? 'warning' : 'success'" class="text-xs">
+					{{ moderationEventLabel(row.original) }}
+				</UBadge>
+			</template>
 
-		<template #by-cell="{ row }">
-			{{ moderationEventActor(row.original) }}
-		</template>
+			<template #by-cell="{ row }">
+				{{ moderationEventActor(row.original) }}
+			</template>
 
-		<template #created_at-cell="{ row }">
-			<span class="whitespace-nowrap">{{ new Date(row.original.created_at).toLocaleString() }}</span>
-		</template>
+			<template #created_at-cell="{ row }">
+				<span class="whitespace-nowrap">{{ new Date(row.original.created_at).toLocaleString() }}</span>
+			</template>
 
-		<template #body-bottom>
-			<tr>
-				<td colspan="6">
-					<div ref="sentinel" class="flex justify-center py-4">
-						<LycheeLoadingIcon fast v-if="loading && events.length > 0" class="text-2xl" />
-					</div>
-				</td>
-			</tr>
-		</template>
-	</UTable>
+			<template #body-bottom>
+				<tr>
+					<td colspan="6" class="p-0">
+						<div ref="sentinel" class="flex min-h-px justify-center">
+							<LycheeLoadingIcon fast v-if="loading && events.length > 0" class="my-4 text-2xl" />
+						</div>
+					</td>
+				</tr>
+			</template>
+		</UTable>
+	</SettingsCard>
 </template>
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import ModerationService from "@/services/moderation-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { moderationEventActor, moderationEventLabel } from "@/v8/utils/moderationEvents";

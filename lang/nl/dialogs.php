@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Onder',
         'header_none' => 'Geen',
         'preview' => 'Voorbeeld',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Laden van voorbeeld mislukt.',
         'code' => 'Insluitcode',
         'copy' => 'Kopiëren naar klembord',

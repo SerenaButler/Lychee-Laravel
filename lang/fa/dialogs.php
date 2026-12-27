@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'پایین',
         'header_none' => 'هیچ‌کدام',
         'preview' => 'پیش‌نمایش',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'بارگذاری پیش‌نمایش ناموفق بود.',
         'code' => 'کد جاسازی',
         'copy' => 'کپی در کلیپ‌بورد',

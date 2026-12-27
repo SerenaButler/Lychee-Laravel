@@ -4,7 +4,7 @@
 		<span v-if="!loading">{{ $t("maintenance.flush-cache.description") }}</span>
 		<LycheeLoadingIcon fast v-if="loading" class="inline-block text-2xl" />
 		<template #actions>
-			<UButton variant="soft" v-if="!loading" color="warning" @click="exec">
+			<UButton variant="outline" v-if="!loading" color="warning" @click="exec">
 				{{ $t("maintenance.flush-cache.button") }}
 			</UButton>
 		</template>

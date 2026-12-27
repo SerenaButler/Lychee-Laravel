@@ -136,6 +136,7 @@ return [
         'header_bottom' => 'Bunn',
         'header_none' => 'Ingen',
         'preview' => 'Forhåndsvisning',
+        'preview_note' => 'A sample of up to %d photos.',
         'preview_failed' => 'Kunne ikke laste inn forhåndsvisningen.',
         'code' => 'Innbyggingskode',
         'copy' => 'Kopier til utklippstavlen',
