@@ -6,221 +6,142 @@
 			<OpenLeftMenu />
 		</template>
 		{{ $t("users.title") }}
+		<template #right><SettingsLookSwitch v-model="look" @edit="router.push({ name: 'settings', params: { tab: 'look' } })" /></template>
 	</UHeader>
-	<USlideover v-model:open="isLegendOpen" side="right" class="w-sm">
-		<template #header><span class="text-xl">{{ $t("users.legend") }}</span></template>
-		<template #body>
-			<ul class="text-muted flex flex-col gap-y-4">
-				<li class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:upload" class="text-lg" />
-					<span>{{ $t("users.upload_rights") }}</span>
-				</li>
-				<li class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:share-2" class="text-lg" />
-					<span>{{ $t("users.share_rights") }}</span>
-				</li>
-				<li class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:pencil" class="text-lg" />
-					<span>{{ $t("users.content_rights") }}</span>
-				</li>
-				<li class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:bot" class="text-lg" />
-					<span>{{ $t("users.mcp_rights") }}</span>
-				</li>
-				<li class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:lock-open" class="text-xl" />
-					<span>{{ $t("users.edit_rights") }}</span>
-				</li>
-				<li class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:shield" class="text-success text-xl -mt-1" />
-					<span>{{ $t("users.upload_trust_level") }}</span>
-				</li>
-				<li v-if="is_se_enabled" class="text-sm flex items-start gap-x-4">
-					<UIcon name="lucide:chart-pie" class="text-lg" />
-					<span>{{ $t("users.quota") }}</span>
+
+	<div v-bind="lookAttributes" class="settings-page flex min-h-[calc(100dvh-var(--ui-header-height))] justify-center bg-muted">
+		<div class="w-full max-w-5xl p-4 pb-10">
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+				<p class="min-w-64 flex-1 text-toned">{{ $t("users.description") }}</p>
+				<div class="flex flex-wrap gap-2">
+					<UButton
+						size="lg"
+						color="neutral"
+						variant="outline"
+						icon="lucide:mail-plus"
+						:label="$t('users.invite.button')"
+						@click="inviteUser"
+					/>
+					<UButton size="lg" color="primary" variant="solid" icon="lucide:user-plus" :label="$t('users.create')" @click="createUser" />
+				</div>
+			</div>
+
+			<div v-if="isLoadingUsers && users.length === 0" class="flex justify-center py-12">
+				<LycheeLoadingIcon fast class="text-3xl" />
+			</div>
+			<ul v-else class="flex flex-col gap-4">
+				<!-- `content-visibility` leaves out the rendering of users off screen, for installations with very many of them. -->
+				<li v-for="user in users" :key="user.id" class="[contain-intrinsic-size:auto_9rem] [content-visibility:auto]">
+					<SettingsCard icon="lucide:user" :title="user.username">
+						<template #badge>
+							<UBadge
+								class="shrink-0"
+								v-if="user.may_administrate"
+								:color="user.is_owner ? 'primary' : 'neutral'"
+								:variant="user.is_owner ? 'solid' : 'outline'"
+								icon="lucide:crown"
+							>
+								{{ $t(user.is_owner ? "users.line.owner" : "users.line.admin") }}
+							</UBadge>
+						</template>
+						<template #actions>
+							<UButton
+								color="neutral"
+								variant="outline"
+								icon="lucide:user-pen"
+								:disabled="user.is_owner"
+								:label="$t('users.line.edit')"
+								:aria-label="$t('users.line.edit')"
+								:ui="{ label: 'max-sm:hidden' }"
+								@click="editUser(user.id)"
+							/>
+							<UButton
+								color="error"
+								variant="outline"
+								icon="lucide:user-minus"
+								:disabled="user.is_owner"
+								:label="$t('users.line.delete')"
+								:aria-label="$t('users.line.delete')"
+								:ui="{ label: 'max-sm:hidden' }"
+								@click="deleteUser(user)"
+							/>
+						</template>
+						<ul class="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 text-sm sm:grid-cols-3 sm:px-5 lg:grid-cols-5">
+							<li
+								v-for="right in RIGHTS"
+								:key="right.key"
+								:title="$t(right.hint)"
+								class="flex items-center gap-2"
+								:class="user[right.key] ? 'text-highlighted' : 'text-muted'"
+							>
+								<UIcon
+									:name="user[right.key] ? 'lucide:circle-check' : 'lucide:circle-minus'"
+									class="size-4.5 shrink-0"
+									:class="user[right.key] ? 'text-success' : 'text-dimmed'"
+								/>
+								<span>{{ $t(right.label) }}</span>
+							</li>
+						</ul>
+						<div class="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-default px-4 py-3 text-sm sm:px-5">
+							<span class="flex items-center gap-2" :title="trustLevelInfo(user.upload_trust_level).text">
+								<UIcon name="lucide:shield" class="size-4.5 shrink-0" :class="trustLevelInfo(user.upload_trust_level).class" />
+								<span class="text-muted">{{ $t("users.create_edit.upload_trust_level") }}</span>
+								<span class="font-medium text-highlighted">{{
+									$t(`users.create_edit.trust_level_options.${user.upload_trust_level}`)
+								}}</span>
+							</span>
+							<span v-if="user.space !== null || user.quota_kb !== null" class="flex min-w-60 flex-1 items-center gap-3">
+								<UIcon name="lucide:hard-drive" class="size-4.5 shrink-0 text-muted" />
+								<UProgress :model-value="spaceRatio(user)" :color="meterColor(user)" class="flex-1" />
+								<span dir="ltr" class="whitespace-nowrap text-highlighted">{{ formattedSpace(user) }}</span>
+							</span>
+						</div>
+					</SettingsCard>
 				</li>
 			</ul>
-		</template>
-	</USlideover>
-
-	<div class="max-w-3xl mx-auto p-4">
-		<div class="flex items-start justify-between gap-4">
-			<p class="text-highlighted">{{ $t("users.description") }}</p>
-			<UButton
-				icon="lucide:circle-help"
-				color="neutral"
-				variant="ghost"
-				size="sm"
-				:aria-label="$t('users.legend')"
-				@click="isLegendOpen = true"
-			/>
 		</div>
-		<div class="flex justify-end my-8 gap-2">
-			<UButton variant="solid" color="warning" @click="inviteUser">{{ $t("users.invite.button") }}</UButton>
-			<UButton variant="solid" color="success" @click="createUser">{{ $t("users.create") }}</UButton>
-		</div>
-
-		<UTable
-			:data="users"
-			:columns="columns"
-			:loading="isLoadingUsers"
-			sticky
-			:virtualize="{ estimateSize: 29, overscan: 12 }"
-			:ui="{ base: 'table-fixed', td: 'px-4 py-1' }"
-			class="max-h-[65vh]"
-		>
-			<template #username-cell="{ row }">
-				<span class="flex items-center gap-1">
-					{{ row.original.username }}
-					<UTooltip v-if="row.original.may_administrate" :text="$t(row.original.is_owner ? 'users.line.owner' : 'users.line.admin')">
-						<UIcon name="lucide:crown" :class="row.original.is_owner ? 'text-red-600' : 'text-orange-400'" />
-					</UTooltip>
-				</span>
-			</template>
-
-			<template #may_upload-header>
-				<UTooltip :text="$t('users.upload_rights')">
-					<UIcon name="lucide:upload" />
-				</UTooltip>
-			</template>
-			<template #may_upload-cell="{ row }">
-				<UIcon
-					:name="row.original.may_upload ? 'lucide:check' : 'lucide:x'"
-					:class="row.original.may_upload ? 'text-success' : 'text-muted opacity-30'"
-				/>
-			</template>
-
-			<template #may_share-header>
-				<UTooltip :text="$t('users.share_rights')">
-					<UIcon name="lucide:share-2" />
-				</UTooltip>
-			</template>
-			<template #may_share-cell="{ row }">
-				<UIcon
-					:name="row.original.may_share ? 'lucide:check' : 'lucide:x'"
-					:class="row.original.may_share ? 'text-success' : 'text-muted opacity-30'"
-				/>
-			</template>
-
-			<template #may_edit-header>
-				<UTooltip :text="$t('users.content_rights')">
-					<UIcon name="lucide:pencil" />
-				</UTooltip>
-			</template>
-			<template #may_edit-cell="{ row }">
-				<UIcon
-					:name="row.original.may_edit ? 'lucide:check' : 'lucide:x'"
-					:class="row.original.may_edit ? 'text-success' : 'text-muted opacity-30'"
-				/>
-			</template>
-
-			<template #may_use_mcp-header>
-				<UTooltip :text="$t('users.mcp_rights')">
-					<UIcon name="lucide:bot" />
-				</UTooltip>
-			</template>
-			<template #may_use_mcp-cell="{ row }">
-				<UIcon
-					:name="row.original.may_use_mcp ? 'lucide:check' : 'lucide:x'"
-					:class="row.original.may_use_mcp ? 'text-success' : 'text-muted opacity-30'"
-				/>
-			</template>
-
-			<template #may_edit_own_settings-header>
-				<UTooltip :text="$t('users.edit_rights')">
-					<UIcon name="lucide:lock-open" />
-				</UTooltip>
-			</template>
-			<template #may_edit_own_settings-cell="{ row }">
-				<UIcon
-					:name="row.original.may_edit_own_settings ? 'lucide:check' : 'lucide:x'"
-					:class="row.original.may_edit_own_settings ? 'text-success' : 'text-muted opacity-30'"
-				/>
-			</template>
-
-			<template #upload_trust_level-header>
-				<UTooltip :text="$t('users.upload_trust_level')">
-					<UIcon name="lucide:shield" />
-				</UTooltip>
-			</template>
-			<template #upload_trust_level-cell="{ row }">
-				<UTooltip :text="trustLevelInfo(row.original.upload_trust_level).text">
-					<UIcon name="lucide:shield" :class="trustLevelInfo(row.original.upload_trust_level).class" />
-				</UTooltip>
-			</template>
-
-			<template #quota-header>
-				<UTooltip :text="$t('users.quota')">
-					<UIcon name="lucide:chart-pie" class="text-lg" />
-				</UTooltip>
-			</template>
-			<template #quota-cell="{ row }">
-				<UTooltip v-if="row.original.quota_kb !== null" :text="formattedQuota(row.original)">
-					<UIcon name="lucide:chart-pie" class="text-lg" />
-				</UTooltip>
-			</template>
-
-			<template #space-cell="{ row }">
-				<div v-if="row.original.space !== null && spaceRatio(row.original) > 0">
-					<UProgress :model-value="spaceRatio(row.original)" :color="meterColor(row.original)" class="w-full min-w-16" />
-					<span dir="ltr">{{ formattedSpace(row.original) }}</span>
-				</div>
-			</template>
-
-			<template #actions-cell="{ row }">
-				<div class="flex justify-end">
-					<UButton
-						color="neutral"
-						:disabled="row.original.is_owner"
-						variant="ghost"
-						icon="lucide:user-pen"
-						:label="$t('users.line.edit')"
-						@click="editUser(row.original.id)"
-					/>
-					<UButton
-						color="error"
-						variant="ghost"
-						:disabled="row.original.is_owner"
-						icon="lucide:user-minus"
-						:label="$t('users.line.delete')"
-						@click="deleteUser(row.original)"
-					/>
-				</div>
-			</template>
-		</UTable>
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { storeToRefs } from "pinia";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 import CreateEditUser from "@/v8/components/forms/users/CreateEditUser.vue";
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import UserManagementService from "@/services/user-management-service";
 import UsersService from "@/services/users-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { trans } from "laravel-vue-i18n";
+import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
+import SettingsLookSwitch from "@/v8/components/settings/SettingsLookSwitch.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import InviteUser from "@/v8/components/modals/InviteUser.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
+import { useSettingsLook } from "@/v8/composables/settings/useSettingsLook";
 import { useSizeVariantStats } from "@/v8/composables/useSizeVariantStats";
-import UButton from "@nuxt/ui/components/Button.vue";
-import UTooltip from "@nuxt/ui/components/Tooltip.vue";
-import UProgress from "@nuxt/ui/components/Progress.vue";
-import type { TableColumn } from "@nuxt/ui";
 
 type User = App.Http.Resources.Models.UserManagementResource;
 
+/** What a user may do, with the full explanation as tooltip. */
+const RIGHTS = [
+	{ key: "may_upload", label: "users.rights.upload", hint: "users.upload_rights" },
+	{ key: "may_share", label: "users.rights.share", hint: "users.share_rights" },
+	{ key: "may_edit", label: "users.rights.edit", hint: "users.content_rights" },
+	{ key: "may_use_mcp", label: "users.rights.mcp", hint: "users.mcp_rights" },
+	{ key: "may_edit_own_settings", label: "users.rights.profile", hint: "users.edit_rights" },
+] as const;
+
+const router = useRouter();
+const { look, lookAttributes } = useSettingsLook();
 const { sizeToUnit } = useSizeVariantStats();
 
 const lycheeStore = useLycheeStateStore();
 lycheeStore.load();
-const { is_se_enabled } = storeToRefs(lycheeStore);
 
 const users = ref<User[]>([]);
 const isLoadingUsers = ref(true);
 const isCreateUserVisible = ref(false);
 const isInviteUserVisible = ref(false);
-const isLegendOpen = ref(false);
 const totalUsedSpace = ref(0);
 
 const toast = useAppToast();
@@ -228,17 +149,12 @@ const { confirm } = useConfirmDialog();
 
 const selectedUser = ref<User | undefined>(undefined);
 const isEdit = ref(false);
-const isQuotaEnabled = computed(() => is_se_enabled.value && users.value.reduce((acc, user) => acc || user.quota_kb !== null, false));
 
 function spaceRatio(user: User): number {
 	if (user.quota_kb !== null) {
 		return ((user.space ?? 0) * 100) / (user.quota_kb * 1024);
 	}
 	return ((user.space ?? 0) * 100) / (totalUsedSpace.value || 1);
-}
-
-function formattedQuota(user: User): string {
-	return user.quota_kb !== null ? sizeToUnit(user.quota_kb * 1024) : "";
 }
 
 function formattedSpace(user: User): string {
@@ -251,10 +167,10 @@ function formattedSpace(user: User): string {
 function meterColor(user: User): "error" | "warning" | "success" | "primary" {
 	const ratio = spaceRatio(user);
 	if (user.quota_kb !== null) {
-		if (ratio > 80) {
-			return "warning";
+		if (ratio > 90) {
+			return "error";
 		}
-		return ratio > 90 ? "error" : "success";
+		return ratio > 80 ? "warning" : "success";
 	}
 	return ratio > 90 ? "error" : "primary";
 }
@@ -267,26 +183,6 @@ function trustLevelInfo(level: string): { text: string; class: string } {
 	};
 	return map[level] ?? { text: trans("users.create_edit.upload_trust_level_check"), class: "text-error" };
 }
-
-const columns = computed<TableColumn<User>[]>(() => {
-	const cols: TableColumn<User>[] = [
-		{ accessorKey: "username", header: trans("users.username") },
-		{ id: "may_upload" },
-		{ id: "may_share" },
-		{ id: "may_edit" },
-		{ id: "may_use_mcp" },
-		{ id: "may_edit_own_settings" },
-		{ id: "upload_trust_level" },
-	];
-
-	if (isQuotaEnabled.value) {
-		cols.push({ id: "quota" });
-	}
-
-	cols.push({ id: "space" }, { id: "actions" });
-
-	return cols;
-});
 
 function load() {
 	isLoadingUsers.value = true;

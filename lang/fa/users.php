@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'بارگذاری سطح اعتماد — تعیین می‌کند که آیا محتوای بارگذاری‌شده بلافاصله عمومی می‌شود یا خیر.',
 
     'quota' => 'در صورت تنظیم، کاربر دارای سهمیه فضا برای تصاویر (بر حسب کیلوبایت) است.',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'کاربر حذف شد',
     'user_created' => 'کاربر ایجاد شد',
     'user_updated' => 'کاربر به‌روزرسانی شد',

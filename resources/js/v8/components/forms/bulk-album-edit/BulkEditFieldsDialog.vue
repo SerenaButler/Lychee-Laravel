@@ -260,9 +260,8 @@ function sentOrder(pair: SortingPair): string | null {
 }
 
 function selectedLabel(option: SelectOption<string | null> | undefined): string {
-	// A single space (matching USelectMenu's own placeholder fallback) keeps the
-	// trigger's line box at its normal height; an empty string collapses it.
-	return option ? trans(option.label) : " ";
+	// A non-breaking space keeps the trigger at its normal height; anything else empty collapses it.
+	return option ? trans(option.label) : "\u00a0";
 }
 
 function onTextChange(key: string, val: string | null): void {

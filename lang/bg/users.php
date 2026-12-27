@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Ниво на доверие при качване — определя дали качванията стават публични веднага.',
 
     'quota' => 'Ако е зададено, потребителят има квота за място за снимки (в kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Потребителят е изтрит',
     'user_created' => 'Потребителят е създаден',
     'user_updated' => 'Потребителят е обновен',

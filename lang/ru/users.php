@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Уровень доверия загрузок — определяет, становятся ли загрузки сразу публичными.',
 
     'quota' => 'Если установлено, у пользователя есть квота места для фотографий (в кБ).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Пользователь удалён',
     'user_created' => 'Пользователь создан',
     'user_updated' => 'Пользователь обновлён',

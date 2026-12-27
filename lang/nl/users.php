@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Vertrouwensniveau voor uploads — bepaalt of geüploade inhoud direct openbaar is.',
 
     'quota' => 'Wanneer ingesteld, heeft de gebruiker een ruimtequotum voor foto’s (in kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Gebruiker verwijderd',
     'user_created' => 'Gebruiker aangemaakt',
     'user_updated' => 'Gebruiker bijgewerkt',

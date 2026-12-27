@@ -19,6 +19,13 @@ return [
     'mcp_rights' => 'When selected, the user can connect AI assistants through the MCP server.',
     'upload_trust_level' => 'Upload trust level — controls whether uploads are immediately public.',
     'quota' => 'When set, the user has a space quota for pictures (in kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'User deleted',
     'user_created' => 'User created',
     'user_updated' => 'User updated',

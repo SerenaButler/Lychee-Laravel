@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Nível de confiança de carregamento — controla se os carregamentos ficam imediatamente públicos.',
 
     'quota' => 'Quando definido, o utilizador tem uma quota de espaço para imagens (em kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Utilizador eliminado',
     'user_created' => 'Utilizador criado',
     'user_updated' => 'Utilizador atualizado',

@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Mức tin cậy tải lên — kiểm soát việc ảnh tải lên có được công khai ngay hay không.',
 
     'quota' => 'Khi được đặt, người dùng có hạn ngạch dung lượng cho ảnh (tính bằng kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Đã xóa người dùng',
     'user_created' => 'Đã tạo người dùng',
     'user_updated' => 'Đã cập nhật người dùng',

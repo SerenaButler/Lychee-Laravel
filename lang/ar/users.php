@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'مستوى ثقة التحميل — يتحكم فيما إذا كانت التحميلات تصبح عامة فورًا.',
 
     'quota' => 'عند التعيين، يكون للمستخدم حصة مساحة للصور (بالكيلوبايت).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'تم حذف المستخدم',
     'user_created' => 'تم إنشاء المستخدم',
     'user_updated' => 'تم تحديث المستخدم',

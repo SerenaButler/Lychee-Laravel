@@ -19,6 +19,13 @@ return [
 	'mcp_rights' => 'Jika dipilih, pengguna dapat menghubungkan asisten AI melalui server MCP.',
 	'upload_trust_level' => 'Tingkat kepercayaan unggahan — mengontrol apakah unggahan langsung bersifat publik.',
 	'quota' => 'Jika disetel, pengguna memiliki kuota ruang untuk gambar (dalam kB).',
+	'rights' => [
+		'upload' => 'Upload',
+		'share' => 'Share albums',
+		'edit' => 'Edit own content',
+		'mcp' => 'AI assistants',
+		'profile' => 'Edit own profile',
+	],
 	'user_deleted' => 'Pengguna dihapus',
 	'user_created' => 'Pengguna dibuat',
 	'user_updated' => 'Pengguna diperbarui',

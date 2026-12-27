@@ -19,6 +19,13 @@ return [
     'mcp_rights' => 'Når valgt, kan brukeren koble til KI-assistenter via MCP-serveren.',
     'upload_trust_level' => 'Tillitsnivå for opplasting – styrer om opplastinger er offentlige umiddelbart.',
     'quota' => 'Når dette er angitt, har brukeren en diskplasskvote for bilder (i kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Brukeren ble slettet',
     'user_created' => 'Brukeren ble laget',
     'user_updated' => 'Brukeren ble oppdatert',

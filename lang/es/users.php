@@ -18,6 +18,13 @@ return [
     'mcp_rights' => 'Si se selecciona, el usuario puede conectar asistentes de IA a través del servidor MCP.',
     'upload_trust_level' => 'Nivel de confianza de subida - controla si las subidas son públicas de inmediato.',
     'quota' => 'Cuando se configura, el usuario dispone de una cuota de espacio para imágenes (en kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Usuario eliminado',
     'user_created' => 'Creado por el usuario',
     'user_updated' => 'Usuario actualizado',

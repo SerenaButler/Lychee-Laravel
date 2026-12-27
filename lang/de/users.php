@@ -18,6 +18,13 @@ return [
     'mcp_rights' => 'Wenn ausgewählt, kann der Benutzer KI-Assistenten über den MCP-Server verbinden.',
     'upload_trust_level' => 'Vertrauensstufe für Uploads – Legt fest, ob Uploads sofort öffentlich zugänglich sind.',
     'quota' => 'Wenn diese Option gesetzt ist, verfügt der Benutzer über ein Platzkontingent für Bilder (in kB).',
+    'rights' => [
+        'upload' => 'Hochladen',
+        'share' => 'Alben teilen',
+        'edit' => 'Eigene Inhalte bearbeiten',
+        'mcp' => 'KI-Assistenten',
+        'profile' => 'Eigenes Profil bearbeiten',
+    ],
     'user_deleted' => 'Benutzer gelöscht',
     'user_created' => 'Benutzer erstellt',
     'user_updated' => 'Benutzer aktualisiert',

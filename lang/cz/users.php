@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Úroveň důvěryhodnosti při nahrávání — určuje, jestli je nahraný obsah okamžitě zveřejněný.',
 
     'quota' => 'Pokud nastaveno, určuje limit objemu nahraných fotografií (v kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Uživatel smazán',
     'user_created' => 'Uživatel vytvořen',
     'user_updated' => 'Uživatel aktualizován',

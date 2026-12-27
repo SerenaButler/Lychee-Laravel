@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => '上传信任级别 — 控制上传内容是否立即公开。',
 
     'quota' => '设置后，用户将有照片空间配额限制（以 kB 为单位）。',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => '用户已删除',
     'user_created' => '用户已创建',
     'user_updated' => '用户已更新',

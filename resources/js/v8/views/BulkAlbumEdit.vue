@@ -8,100 +8,93 @@
 	<!-- Edit Fields Dialog -->
 	<BulkEditFieldsDialog v-model:visible="isEditFieldsVisible" :album-ids="selectedIds" @patched="onPatched" />
 
-	<!-- Toolbar -->
 	<UHeader :toggle="false">
 		<template #left>
 			<OpenLeftMenu />
 		</template>
 		{{ $t("bulk_album_edit.title") }}
+		<template #right><SettingsLookSwitch v-model="look" @edit="router.push({ name: 'settings', params: { tab: 'look' } })" /></template>
 	</UHeader>
-	<UMain class="p-4">
-		<p class="text-center text-muted text-sm mb-4">{{ $t("bulk_album_edit.description") }}</p>
-		<!-- Warning -->
-		<p class="text-center text-highlighted text-sm mb-4">{{ $t("bulk_album_edit.warning") }}</p>
+	<div v-bind="lookAttributes" class="settings-page flex h-[calc(100dvh-var(--ui-header-height))] min-h-[36rem] flex-col gap-4 bg-muted p-4">
+		<UAlert
+			color="neutral"
+			variant="outline"
+			icon="lucide:triangle-alert"
+			class="shrink-0"
+			:ui="{ icon: 'text-warning' }"
+			:title="$t('bulk_album_edit.warning')"
+		/>
 
-		<!-- Filter + controls bar -->
-		<div class="flex flex-wrap items-center gap-2 mb-3">
-			<UInput
-				v-model="search"
-				size="sm"
-				:placeholder="$t('bulk_album_edit.filter_placeholder')"
-				class="flex-1 min-w-48"
-				@update:model-value="onSearchInput"
-			/>
-		</div>
+		<SettingsCard icon="lucide:images" :title="$t('bulk_album_edit.description')" class="flex min-h-0 flex-1 flex-col">
+			<!-- The buttons stay in place without a selection, so the table does not jump. -->
+			<div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-accented px-4 py-3">
+				<UInput
+					v-model="search"
+					size="lg"
+					icon="lucide:search"
+					:placeholder="$t('bulk_album_edit.filter_placeholder')"
+					class="w-full sm:w-80"
+					@update:model-value="onSearchInput"
+				/>
+				<UButton
+					size="lg"
+					color="neutral"
+					variant="outline"
+					icon="lucide:list-checks"
+					:label="$t('bulk_album_edit.select_all_matching')"
+					@click="selectAllMatching"
+				/>
+				<span class="text-sm sm:ms-auto" :class="selectedIds.length > 0 ? 'font-semibold text-highlighted' : 'text-muted'">
+					{{ trans_choice("bulk_album_edit.total_selected", selectedIds.length, { n: String(selectedIds.length) }) }}
+				</span>
+				<UButton
+					size="lg"
+					color="primary"
+					variant="solid"
+					icon="lucide:pencil"
+					:disabled="selectedIds.length === 0"
+					:label="$t('bulk_album_edit.action_edit_fields')"
+					@click="isEditFieldsVisible = true"
+				/>
+				<UButton
+					v-if="numUsers > 1"
+					size="lg"
+					color="neutral"
+					variant="outline"
+					icon="lucide:user"
+					:disabled="selectedIds.length === 0"
+					:label="$t('bulk_album_edit.action_set_owner')"
+					@click="isSetOwnerVisible = true"
+				/>
+				<UButton
+					size="lg"
+					color="error"
+					variant="outline"
+					icon="lucide:trash"
+					:disabled="selectedIds.length === 0"
+					:label="$t('bulk_album_edit.action_delete')"
+					@click="isDeleteVisible = true"
+				/>
+			</div>
 
-		<!-- Selection + action bar -->
-		<div class="flex flex-wrap items-center gap-2 mb-3">
-			<span class="text-muted text-sm">
-				{{ trans_choice("bulk_album_edit.total_selected", selectedIds.length, { n: String(selectedIds.length) }) }}
-			</span>
-
-			<UButton
-				size="sm"
-				color="neutral"
-				variant="soft"
-				:label="$t('bulk_album_edit.select_all_page')"
-				@click="toggleSelectPage(!isPageAllSelected)"
-			/>
-
-			<UButton size="sm" color="neutral" variant="soft" :label="$t('bulk_album_edit.select_all_matching')" @click="selectAllMatching" />
-
-			<UButton
-				v-if="selectedIds.length > 0"
-				size="sm"
-				color="error"
-				variant="soft"
-				:label="$t('bulk_album_edit.action_delete')"
-				icon="lucide:trash"
-				@click="
-					() => {
-						isDeleteVisible = true;
-					}
-				"
-			/>
-			<UButton
-				v-if="selectedIds.length > 0 && numUsers > 1"
-				size="sm"
-				color="neutral"
-				variant="soft"
-				:label="$t('bulk_album_edit.action_set_owner')"
-				icon="lucide:user"
-				@click="
-					() => {
-						isSetOwnerVisible = true;
-					}
-				"
-			/>
-			<UButton
-				variant="solid"
-				v-if="selectedIds.length > 0"
-				size="sm"
-				color="primary"
-				:label="$t('bulk_album_edit.action_edit_fields')"
-				icon="lucide:pencil"
-				@click="
-					() => {
-						isEditFieldsVisible = true;
-					}
-				"
-			/>
-		</div>
-
-		<!-- Loading state -->
-		<div v-if="loading" class="flex justify-center py-12">
-			<LycheeLoadingIcon fast />
-		</div>
-
-		<!-- Table -->
-		<div v-else>
+			<div v-if="loading" class="flex justify-center py-12">
+				<LycheeLoadingIcon fast />
+			</div>
 			<UTable
+				v-else
 				:data="albums"
 				:columns="columns"
 				sticky
-				:ui="{ base: 'table-fixed', td: 'px-4 py-0', tr: 'hover:bg-primary/5 border-none' }"
-				:virtualize="{ estimateSize: 28, overscan: 50 }"
-				class="max-h-[calc(100vh-var(--ui-header-height))] text-sm"
+				:meta="{ class: { tr: (row) => (selectedIds.includes(row.original.id) ? 'bg-primary/10' : '') } }"
+				:ui="{
+					base: ['w-full table-fixed', isPhone ? '' : 'min-w-[80rem]'],
+					thead: 'bg-elevated backdrop-blur-none',
+					th: 'px-2 py-2 text-xs',
+					td: 'px-2 py-0 text-toned',
+					tr: 'h-11 hover:bg-primary/5',
+				}"
+				:virtualize="{ estimateSize: 45, overscan: 30 }"
+				class="min-h-0 flex-1 text-sm"
 			>
 				<template #select-header>
 					<UCheckbox
@@ -113,8 +106,28 @@
 					<UCheckbox :model-value="selectedIds.includes(row.original.id)" @update:model-value="() => toggleRow(row.original.id)" />
 				</template>
 				<template #title-cell="{ row }">
-					<span :style="`padding-left: ${(albumDepths[row.index] - 1) * 1.25}rem`" class="inline-flex items-center gap-1">
-						<span v-if="albumDepths[row.index] > 0" class="text-muted mr-1">└─</span>
+					<span class="flex items-center gap-1" :style="{ paddingInlineStart: `${Math.max(albumDepths[row.index] - 1, 0) * 1.25}rem` }">
+						<UIcon
+							v-if="albumDepths[row.index] > 0"
+							name="lucide:corner-down-right"
+							class="size-4 shrink-0 text-dimmed rtl:-scale-x-100"
+						/>
+						<UInput
+							v-if="editingTitleId === row.original.id"
+							v-model="editingTitleValue"
+							autofocus
+							class="flex-1"
+							@blur="saveTitle(row.original)"
+							@keyup.enter="saveTitle(row.original)"
+							@keyup.escape="cancelEditTitle"
+						/>
+						<span
+							v-else
+							class="cursor-text truncate font-medium text-highlighted hover:text-primary"
+							:title="row.original.title"
+							@click="startEditTitle(row.original)"
+							>{{ row.original.title }}</span
+						>
 						<UButton
 							:to="{ name: 'album', params: { albumId: row.original.id } }"
 							target="_blank"
@@ -122,28 +135,20 @@
 							variant="ghost"
 							color="neutral"
 							icon="lucide:external-link"
-							class="shrink-0"
+							class="shrink-0 text-muted"
 						/>
-						<UInput
-							v-if="editingTitleId === row.original.id"
-							v-model="editingTitleValue"
-							size="sm"
-							class="w-64"
-							@blur="saveTitle(row.original)"
-							@keyup.enter="saveTitle(row.original)"
-							@keyup.escape="cancelEditTitle"
-						/>
-						<span v-else class="cursor-text hover:text-primary" @click="startEditTitle(row.original)">{{ row.original.title }}</span>
 					</span>
 				</template>
 				<template v-for="hint in switchHeaders" :key="hint.id" #[`${hint.id}-header`]>
-					<UTooltip :text="$t(hint.label)">
-						<UIcon :name="hint.icon" class="size-4" role="img" :aria-label="$t(hint.label)" />
-					</UTooltip>
+					<span class="flex flex-col items-center gap-1">
+						<UIcon :name="hint.icon" class="size-4 text-primary" />
+						<span class="whitespace-normal leading-tight">{{ $t(hint.label) }}</span>
+					</span>
 				</template>
 				<template #is_nsfw-cell="{ row }">
 					<USwitch
-						size="xs"
+						size="sm"
+						class="justify-center"
 						:model-value="row.original.is_nsfw"
 						color="error"
 						@update:model-value="(val: boolean) => onInlineToggle(row.original.id, 'is_nsfw', val)"
@@ -151,14 +156,16 @@
 				</template>
 				<template #is_public-cell="{ row }">
 					<USwitch
-						size="xs"
+						size="sm"
+						class="justify-center"
 						:model-value="row.original.is_public"
 						@update:model-value="(val: boolean) => onInlineToggle(row.original.id, 'is_public', val)"
 					/>
 				</template>
 				<template #is_link_required-cell="{ row }">
 					<USwitch
-						size="xs"
+						size="sm"
+						class="justify-center"
 						:model-value="row.original.is_link_required"
 						:disabled="!row.original.is_public"
 						@update:model-value="(val: boolean) => onInlineToggle(row.original.id, 'is_link_required', val)"
@@ -166,7 +173,8 @@
 				</template>
 				<template #grants_download-cell="{ row }">
 					<USwitch
-						size="xs"
+						size="sm"
+						class="justify-center"
 						:model-value="row.original.grants_download"
 						:disabled="!row.original.is_public"
 						@update:model-value="(val: boolean) => onInlineToggle(row.original.id, 'grants_download', val)"
@@ -174,7 +182,8 @@
 				</template>
 				<template #grants_full_photo_access-cell="{ row }">
 					<USwitch
-						size="xs"
+						size="sm"
+						class="justify-center"
 						:model-value="row.original.grants_full_photo_access"
 						:disabled="!row.original.is_public"
 						@update:model-value="(val: boolean) => onInlineToggle(row.original.id, 'grants_full_photo_access', val)"
@@ -182,7 +191,8 @@
 				</template>
 				<template #grants_upload-cell="{ row }">
 					<USwitch
-						size="xs"
+						size="sm"
+						class="justify-center"
 						:model-value="row.original.grants_upload"
 						:disabled="!row.original.is_public || !is_se_enabled"
 						color="error"
@@ -190,14 +200,17 @@
 					/>
 				</template>
 				<template #photo_sorting-cell="{ row }">
-					<div class="flex items-center justify-center gap-1">
+					<div class="flex items-center gap-1">
 						<USelectMenu
 							v-if="editingSortingId === row.original.id + '_photo'"
 							:model-value="optionFor(photoSortingColumnItems, row.original.photo_sorting_col)"
 							:items="photoSortingColumnItems"
 							label-key="label"
 							size="sm"
-							class="text-xs w-32"
+							default-open
+							:search-input="false"
+							:ui="{ content: 'min-w-48' }"
+							class="min-w-0 flex-1 text-xs"
 							@update:model-value="
 								(v: SelectOption<App.Enum.ColumnSortingPhotoType | null> | undefined) =>
 									savePhotoSortingCol(row.original.id, v?.value ?? null)
@@ -209,7 +222,7 @@
 						</USelectMenu>
 						<span
 							v-else
-							class="cursor-text text-xs hover:text-primary w-32 text-center"
+							class="min-w-0 flex-1 cursor-pointer truncate rounded-md border border-accented px-2 py-1 text-start text-xs hover:border-primary"
 							@click="startEditPhotoSorting(row.original.id)"
 							>{{ sortingColumnLabel(photoSortingColumnItems, row.original.photo_sorting_col) }}</span
 						>
@@ -230,14 +243,17 @@
 					</div>
 				</template>
 				<template #album_sorting-cell="{ row }">
-					<div class="flex items-center justify-center gap-1">
+					<div class="flex items-center gap-1">
 						<USelectMenu
 							v-if="editingSortingId === row.original.id + '_album'"
 							:model-value="optionFor(albumSortingColumnItems, row.original.album_sorting_col)"
 							:items="albumSortingColumnItems"
 							label-key="label"
 							size="sm"
-							class="text-xs w-32"
+							default-open
+							:search-input="false"
+							:ui="{ content: 'min-w-48' }"
+							class="min-w-0 flex-1 text-xs"
 							@update:model-value="
 								(v: SelectOption<App.Enum.ColumnSortingAlbumType | null> | undefined) =>
 									saveAlbumSortingCol(row.original.id, v?.value ?? null)
@@ -249,7 +265,7 @@
 						</USelectMenu>
 						<span
 							v-else
-							class="cursor-text text-xs hover:text-primary w-32 text-center"
+							class="min-w-0 flex-1 cursor-pointer truncate rounded-md border border-accented px-2 py-1 text-start text-xs hover:border-primary"
 							@click="startEditAlbumSorting(row.original.id)"
 							>{{ sortingColumnLabel(albumSortingColumnItems, row.original.album_sorting_col) }}</span
 						>
@@ -278,17 +294,22 @@
 					<UButton size="sm" variant="ghost" color="neutral" icon="lucide:pencil" @click="quickEditAlbum(row.original.id)" />
 				</template>
 			</UTable>
-		</div>
-	</UMain>
+		</SettingsCard>
+	</div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { trans, trans_choice } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import SettingsLookSwitch from "@/v8/components/settings/SettingsLookSwitch.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import { useSettingsLook } from "@/v8/composables/settings/useSettingsLook";
 import DeleteDialog from "@/v8/components/forms/gallery-dialogs/DeleteDialog.vue";
 import BulkSetOwnerDialog from "@/v8/components/forms/bulk-album-edit/BulkSetOwnerDialog.vue";
 import BulkEditFieldsDialog from "@/v8/components/forms/bulk-album-edit/BulkEditFieldsDialog.vue";
@@ -297,7 +318,7 @@ import AlbumListV3Service from "@/services/album-list-v3-service";
 import AlbumService from "@/services/album-service";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import UsersService from "@/services/users-service";
-import { photoSortingColumnsOptions, albumSortingColumnsOptions, type SelectOption } from "@/config/constants";
+import { licenseOptions, photoSortingColumnsOptions, albumSortingColumnsOptions, type SelectOption } from "@/config/constants";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { takenRangeLabel } from "@/v8/utils/takenRange";
 import { optionFor, sortingOrderValueFor, withDefaultOption } from "@/v8/utils/albumSelectOptions";
@@ -305,6 +326,11 @@ import type { TableColumn } from "@nuxt/ui";
 
 /** A bulk edit row of this page: the shared row plus the capture range of the v3 fields (FR-103-14). */
 type BulkAlbumRow = BulkAlbumResource & { min_taken_at: string | null; max_taken_at: string | null };
+
+const router = useRouter();
+const { look, lookAttributes } = useSettingsLook();
+// A phone shows the columns that fit; everything else is in the dialog behind the pencil.
+const isPhone = useBreakpoints(breakpointsTailwind).smaller("sm");
 
 const toast = useAppToast();
 const albumListStore = useAlbumListStore();
@@ -356,76 +382,50 @@ const isPageAllSelected = computed<boolean>(() => {
 	return albums.value.length > 0 && albums.value.every((a) => selectedIds.value.includes(a.id));
 });
 
-// Fixed per-column widths keep the (table-fixed) layout stable under virtualized
-// scrolling. Every column needs one, including `title` — leaving any column's width
-// unset lets the browser keep re-deriving it from whichever row is currently mounted
-// at the top of the viewport, so it visibly jumps as virtualized rows swap in/out.
-// `min-w-*`/`max-w-*` (not just `w-*`) are needed to actually pin it — Nuxt UI's
-// cell content can still push a plain `width` wider otherwise.
-//
-// The three classes for a given column must be written out in full below (not built
-// via `` `min-${width}` `` etc.) — Tailwind's build-time scanner only picks up complete
-// literal class-name tokens from the source text, it never evaluates template literals.
-function centeredCol(widthClasses: string): { class: { th: string; td: string } } {
-	return { class: { th: `text-center ${widthClasses} truncate`, td: `text-center ${widthClasses} truncate` } };
-}
-
-function widthCol(widthClasses: string): { class: { th: string; td: string } } {
-	return { class: { th: widthClasses, td: `${widthClasses} truncate` } };
+// `table-fixed` with a set table width takes the column widths from the header row alone, so they
+// stay put while virtualized rows come and go. The title has no width and gets what is left.
+// Full literal class names: Tailwind's scanner does not evaluate template literals.
+function col(id: string, width: string, extra: Partial<TableColumn<BulkAlbumRow>> = {}): TableColumn<BulkAlbumRow> {
+	return { id, meta: { class: { th: width, td: "truncate" } }, ...extra } as TableColumn<BulkAlbumRow>;
 }
 
 const columns = computed<TableColumn<BulkAlbumRow>[]>(() => {
-	const cols: TableColumn<BulkAlbumRow>[] = [
-		{ id: "select", meta: centeredCol("w-16 min-w-16 max-w-16") },
-		{ id: "title", header: trans("bulk_album_edit.col_title"), meta: widthCol("w-96 min-w-96 max-w-96") },
-		{
-			id: "owner",
-			accessorKey: "owner_name",
-			header: trans("bulk_album_edit.col_owner"),
-			meta: widthCol("w-32 min-w-32 max-w-32"),
-		},
-		{
-			id: "license",
-			header: trans("bulk_album_edit.col_license"),
-			cell: ({ row }) => row.original.license ?? "—",
-			meta: centeredCol("w-24 min-w-24 max-w-24"),
-		},
-		{ id: "is_nsfw", header: trans("bulk_album_edit.col_is_nsfw"), meta: centeredCol("w-16 min-w-16 max-w-16") },
-		{ id: "is_public", header: trans("bulk_album_edit.col_is_public"), meta: centeredCol("w-16 min-w-16 max-w-16") },
-		{
-			id: "is_link_required",
-			header: trans("bulk_album_edit.col_is_link_required"),
-			meta: centeredCol("w-16 min-w-16 max-w-16"),
-		},
-		{
-			id: "grants_download",
-			header: trans("bulk_album_edit.col_grants_download"),
-			meta: centeredCol("w-16 min-w-16 max-w-16"),
-		},
-		{
-			id: "grants_full_photo_access",
-			header: trans("bulk_album_edit.col_grants_full_photo_access"),
-			meta: centeredCol("w-16 min-w-16 max-w-16"),
-		},
-	];
-
-	if (is_se_enabled.value || is_se_preview_enabled.value) {
-		cols.push({
-			id: "grants_upload",
-			header: trans("bulk_album_edit.col_grants_upload"),
-			meta: centeredCol("w-16 min-w-16 max-w-16"),
-		});
+	const select = col("select", "w-12 ps-4", { meta: { class: { th: "w-12 ps-4", td: "ps-4" } } });
+	const title = col("title", "", { header: trans("bulk_album_edit.col_title") });
+	const actions = col("actions", "w-14");
+	if (isPhone.value) {
+		return [select, title, switchCol("is_public"), actions];
 	}
-
+	const cols = [
+		select,
+		title,
+		col("owner", "w-24", { accessorKey: "owner_name", header: trans("bulk_album_edit.col_owner") } as Partial<TableColumn<BulkAlbumRow>>),
+		col("license", "w-36", {
+			header: trans("bulk_album_edit.col_license"),
+			cell: ({ row }) => licenseLabel(row.original.license),
+		}),
+		...["is_nsfw", "is_public", "is_link_required", "grants_download", "grants_full_photo_access"].map(switchCol),
+	];
+	if (is_se_enabled.value || is_se_preview_enabled.value) {
+		cols.push(switchCol("grants_upload"));
+	}
 	cols.push(
-		{ id: "photo_sorting", header: trans("bulk_album_edit.col_photo_sorting"), meta: centeredCol("w-48 min-w-48 max-w-48") },
-		{ id: "album_sorting", header: trans("bulk_album_edit.col_album_sorting"), meta: centeredCol("w-48 min-w-48 max-w-48") },
-		{ id: "created_at", header: trans("bulk_album_edit.col_created_at"), meta: widthCol("w-28 min-w-28 max-w-28") },
-		{ id: "actions", meta: centeredCol("w-20 min-w-20 max-w-20") },
+		col("photo_sorting", "w-36", { header: trans("bulk_album_edit.col_photo_sorting") }),
+		col("album_sorting", "w-36", { header: trans("bulk_album_edit.col_album_sorting") }),
+		col("created_at", "w-28", { header: trans("bulk_album_edit.col_created_at") }),
+		actions,
 	);
-
 	return cols;
 });
+
+/** The short code of a CC license, the full names do not fit the column. */
+function licenseLabel(license: string | null): string {
+	return license?.startsWith("CC") === true ? license : sortingColumnLabel(licenseOptions, license);
+}
+
+function switchCol(id: string): TableColumn<BulkAlbumRow> {
+	return { id, meta: { class: { th: "w-18 text-center", td: "text-center" } } };
+}
 
 // Feature 105 (FR-105-10): a column following the gallery setting is the "Default" entry.
 const photoSortingColumnItems = withDefaultOption(photoSortingColumnsOptions);
@@ -437,9 +437,8 @@ function sortingColumnLabel<T>(options: SelectOption<T>[], value: string | null)
 }
 
 function selectedLabel<T>(option: SelectOption<T> | undefined): string {
-	// A single space (matching USelectMenu's own placeholder fallback) keeps the
-	// trigger's line box at its normal height; an empty string collapses it.
-	return option ? trans(option.label) : " ";
+	// A non-breaking space keeps the trigger at its normal height; anything else empty collapses it.
+	return option ? trans(option.label) : "\u00a0";
 }
 
 function formatDate(iso: string): string {

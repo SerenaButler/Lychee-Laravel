@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Επίπεδο εμπιστοσύνης μεταφόρτωσης — καθορίζει αν οι μεταφορτώσεις γίνονται αμέσως δημόσιες.',
 
     'quota' => 'Όταν έχει οριστεί, ο χρήστης έχει όριο χώρου για εικόνες (σε kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Ο χρήστης διαγράφηκε',
     'user_created' => 'Ο χρήστης δημιουργήθηκε',
     'user_updated' => 'Ο χρήστης ενημερώθηκε',

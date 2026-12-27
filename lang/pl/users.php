@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Poziom zaufania przesyłania — określa, czy przesłane pliki są od razu publiczne.',
 
     'quota' => 'Po ustawieniu użytkownik ma limit miejsca na zdjęcia (w kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Użytkownik usunięty',
     'user_created' => 'Uzytkownik utworzony',
     'user_updated' => 'Aktualizacja użytkownika',

@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'アップロード信頼レベル — アップロードを直ちに公開するかどうかを制御します。',
 
     'quota' => '設定すると、ユーザーには写真用の容量クォータ（kB 単位）が適用されます。',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'ユーザーを削除しました',
     'user_created' => 'ユーザーを作成しました',
     'user_updated' => 'ユーザーを更新しました',

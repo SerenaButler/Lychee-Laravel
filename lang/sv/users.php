@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Förtroendenivå för uppladdning — styr om uppladdningar blir offentliga direkt.',
 
     'quota' => 'När angivet har användaren en lagringskvot för bilder (i kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Användare raderad',
     'user_created' => 'Användare skapad',
     'user_updated' => 'Användare uppdaterad',

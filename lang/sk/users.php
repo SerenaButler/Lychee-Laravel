@@ -20,6 +20,13 @@ return [
     'upload_trust_level' => 'Úroveň dôvery pri nahrávaní — určuje, či sú nahrané súbory hneď verejné.',
 
     'quota' => 'Ak je nastavené, používateľ má kvótu úložiska pre obrázky (v kB).',
+    'rights' => [
+        'upload' => 'Upload',
+        'share' => 'Share albums',
+        'edit' => 'Edit own content',
+        'mcp' => 'AI assistants',
+        'profile' => 'Edit own profile',
+    ],
     'user_deleted' => 'Používateľ odstránený',
     'user_created' => 'Používateľ vytvorený',
     'user_updated' => 'Používateľ aktualizovaný',
