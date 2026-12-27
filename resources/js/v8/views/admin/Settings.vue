@@ -5,120 +5,113 @@
 			<OpenLeftMenu />
 		</template>
 		{{ $t("settings.title") }}
-		<template v-if="tab !== 'all'" #right>
+		<template #right>
 			<USwitch v-model="is_expert_mode" :aria-label="$t('settings.all.expert_settings')" :ui="{ label: 'flex items-center gap-2 text-muted' }">
 				<template #label
 					><span class="hidden sm:inline">{{ $t("settings.all.expert_settings") }}</span><UIcon name="lucide:graduation-cap" class="size-5"
 				/></template>
 			</USwitch>
+			<UTooltip v-if="tab === 'all' || is_old_style" :text="$t('settings.all.old_setting_style')">
+				<UButton
+					class="ms-4"
+					size="lg"
+					icon="lucide:file-pen-line"
+					:color="is_old_style ? 'primary' : 'neutral'"
+					:variant="is_old_style ? 'solid' : 'outline'"
+					:aria-label="$t('settings.all.old_setting_style')"
+					:aria-pressed="is_old_style"
+					@click="is_old_style = !is_old_style"
+				/>
+			</UTooltip>
 			<SettingsLookSwitch class="ms-4" v-model="look" @edit="open('look')" />
 		</template>
 	</UHeader>
-	<div class="text-center lg:hidden font-bold text-error py-3" v-html="$t('settings.small_screen')"></div>
 	<div
 		v-bind="lookAttributes"
-		class="settings-page pl-[calc(100vw-100%)] flex justify-center pb-10 min-h-[calc(100dvh-var(--ui-header-height))]"
-		:class="{ 'bg-muted': tab !== 'all' }"
+		class="settings-page pl-[calc(100vw-100%)] flex justify-center bg-muted pb-10 min-h-[calc(100dvh-var(--ui-header-height))]"
 	>
 		<div class="max-w-[88rem] w-full p-4">
-			<ConfirmSave
-				:is-save-visible="modified.length > 0"
-				:is-collapsed="isCollapsed"
-				:has-experts="hasExperts"
-				:are-all-settings-enabled="tab === 'all'"
-				:count="modified.length"
-				@save="save"
-				@discard="discard"
-				@ready="isReady = true"
-			/>
+			<UnsavedBar v-if="modified.length > 0" class="mb-4" :count="modified.length" @save="save" @discard="discard" />
 			<template v-if="isReady && configs !== undefined">
-				<div v-if="tab !== 'all'" class="flex gap-4 flex-wrap lg:flex-nowrap mt-2">
-					<div class="w-full lg:w-3xs shrink-0">
-						<nav
-							class="settings-nav mt-2 flex flex-col rounded-lg border border-default bg-default p-2 lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto"
+				<div v-if="tab !== 'all'" class="flex gap-4 flex-wrap lg:flex-nowrap">
+					<SettingsNav :current="currentName">
+						<a
+							v-if="galleryConfigs.length > 0"
+							class="mb-2 flex items-center gap-3 rounded-md px-3 py-2 font-semibold hover:bg-elevated cursor-pointer"
+							:class="navItemClass('quick-setup')"
+							@click="open('quick-setup')"
 						>
-							<a
-								v-if="galleryConfigs.length > 0"
-								class="mb-2 flex items-center gap-3 rounded-md px-3 py-2 font-semibold hover:bg-elevated cursor-pointer"
-								:class="navItemClass('quick-setup')"
-								@click="open('quick-setup')"
+							<UIcon name="lucide:wand-sparkles" class="size-4.5 shrink-0" :class="{ 'text-primary': tab !== 'quick-setup' }" />
+							{{ $t("settings_layout.setup.title") }}
+						</a>
+						<hr v-if="galleryConfigs.length > 0" class="mb-2 border-default" />
+						<a
+							class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
+							:class="navItemClass('')"
+							@click="router.push({ name: 'settings', params: { tab: '' } })"
+						>
+							<UIcon :name="DEFAULT_CATEGORY_ICON" class="size-4.5 shrink-0" />
+							{{ $t("settings.groups.general") }}
+						</a>
+						<template v-for="(group, gIdx) in menuGroups" :key="`group-${gIdx}`">
+							<button
+								v-if="gIdx > 0"
+								type="button"
+								class="mt-2 flex items-center gap-3 border-t border-default px-3 pt-3 pb-2 font-semibold text-highlighted cursor-pointer"
+								:aria-expanded="isGroupOpen(group)"
+								@click="openGroups[group.header] = !isGroupOpen(group)"
 							>
-								<UIcon name="lucide:wand-sparkles" class="size-4.5 shrink-0" :class="{ 'text-primary': tab !== 'quick-setup' }" />
-								{{ $t("settings_layout.setup.title") }}
-							</a>
-							<hr v-if="galleryConfigs.length > 0" class="mb-2 border-default" />
-							<a
-								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
-								:class="navItemClass('')"
-								@click="router.push({ name: 'settings', params: { tab: '' } })"
-							>
-								<UIcon :name="DEFAULT_CATEGORY_ICON" class="size-4.5 shrink-0" />
-								{{ $t("settings.groups.general") }}
-							</a>
-							<template v-for="(group, gIdx) in menuGroups" :key="`group-${gIdx}`">
-								<button
-									v-if="gIdx > 0"
-									type="button"
-									class="mt-2 flex items-center gap-3 border-t border-default px-3 pt-3 pb-2 font-semibold text-highlighted cursor-pointer"
-									:aria-expanded="isGroupOpen(group)"
-									@click="openGroups[group.header] = !isGroupOpen(group)"
+								<UIcon
+									:name="group.header === 'settings.groups.modules' ? 'lucide:puzzle' : 'lucide:users'"
+									class="size-4.5 shrink-0 text-primary"
+								/>
+								<span class="flex-1 text-start">{{ $t(group.header) }}</span>
+								<UIcon
+									name="lucide:chevron-down"
+									class="size-4 text-muted transition-transform"
+									:class="{ 'ltr:-rotate-90 rtl:rotate-90': !isGroupOpen(group) }"
+								/>
+							</button>
+							<template v-if="gIdx === 0 || isGroupOpen(group)">
+								<a
+									v-for="item in group.items"
+									:key="item.cat"
+									class="flex items-center gap-3 rounded-md py-2 hover:bg-elevated cursor-pointer"
+									:class="[navItemClass(item.cat), gIdx === 0 ? 'px-3' : 'ps-10.5 pe-3']"
+									@click="router.push({ name: 'settings', params: { tab: item.cat } })"
 								>
-									<UIcon
-										:name="group.header === 'settings.groups.modules' ? 'lucide:puzzle' : 'lucide:users'"
-										class="size-4.5 shrink-0 text-primary"
-									/>
-									<span class="flex-1 text-start">{{ $t(group.header) }}</span>
-									<UIcon
-										name="lucide:chevron-down"
-										class="size-4 text-muted transition-transform"
-										:class="{ 'ltr:-rotate-90 rtl:rotate-90': !isGroupOpen(group) }"
-									/>
-								</button>
-								<template v-if="gIdx === 0 || isGroupOpen(group)">
-									<a
-										v-for="item in group.items"
-										:key="item.cat"
-										class="flex items-center gap-3 rounded-md py-2 hover:bg-elevated cursor-pointer"
-										:class="[navItemClass(item.cat), gIdx === 0 ? 'px-3' : 'ps-10.5 pe-3']"
-										@click="router.push({ name: 'settings', params: { tab: item.cat } })"
-									>
-										<UIcon
-											v-if="gIdx === 0"
-											:name="CATEGORY_ICONS[item.cat] ?? DEFAULT_CATEGORY_ICON"
-											class="size-4.5 shrink-0"
-										/>
-										{{ item.label }}
-									</a>
-									<a
-										v-if="group.header === ADVANCED_GROUP"
-										class="flex items-center gap-3 rounded-md py-2 ps-10.5 pe-3 hover:bg-elevated cursor-pointer"
-										:class="navItemClass('look')"
-										@click="open('look')"
-									>
-										{{ $t("settings_layout.looks.editor_title") }}
-										<UBadge size="sm" color="neutral" variant="subtle">{{ $t("settings_layout.looks.editor_test") }}</UBadge>
-									</a>
-								</template>
+									<UIcon v-if="gIdx === 0" :name="CATEGORY_ICONS[item.cat] ?? DEFAULT_CATEGORY_ICON" class="size-4.5 shrink-0" />
+									{{ item.label }}
+								</a>
+								<a
+									v-if="group.header === ADVANCED_GROUP"
+									class="flex items-center gap-3 rounded-md py-2 ps-10.5 pe-3 hover:bg-elevated cursor-pointer"
+									:class="navItemClass('look')"
+									@click="open('look')"
+								>
+									{{ $t("settings_layout.looks.editor_title") }}
+									<UBadge size="sm" color="neutral" variant="subtle">{{ $t("settings_layout.looks.editor_test") }}</UBadge>
+								</a>
 							</template>
-							<hr class="my-2 border-default" />
-							<a
-								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
-								:class="navItemClass('CssJs')"
-								@click="router.push({ name: 'settings', params: { tab: 'CssJs' } })"
-							>
-								<UIcon name="lucide:code" class="size-4.5 shrink-0" />
-								{{ $t("settings.cssjs.header") }}
-							</a>
-							<a
-								class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
-								@click="router.push({ name: 'settings', params: { tab: 'all' } })"
-							>
-								<UIcon name="lucide:triangle-alert" class="size-4.5 shrink-0 text-warning-600" />
-								{{ $t("settings.tabs.all_settings") }}
-							</a>
-						</nav>
-					</div>
-					<div class="w-full min-w-0 mt-2" :class="{ 'max-w-4xl': tab !== 'Gallery' && tab !== 'quick-setup' }">
+						</template>
+						<hr class="my-2 border-default" />
+						<a
+							class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
+							:class="navItemClass('CssJs')"
+							@click="router.push({ name: 'settings', params: { tab: 'CssJs' } })"
+						>
+							<UIcon name="lucide:code" class="size-4.5 shrink-0" />
+							{{ $t("settings.cssjs.header") }}
+						</a>
+						<a
+							class="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-elevated cursor-pointer"
+							@click="router.push({ name: 'settings', params: { tab: 'all' } })"
+						>
+							<UIcon name="lucide:triangle-alert" class="size-4.5 shrink-0 text-warning-600" />
+							{{ $t("settings.tabs.all_settings") }}
+						</a>
+					</SettingsNav>
+					<div class="w-full min-w-0" :class="{ 'max-w-4xl': tab !== 'Gallery' && tab !== 'quick-setup' }">
 						<TabFrame
 							v-if="tab === 'quick-setup' && galleryConfigs.length > 0"
 							active="page"
@@ -194,7 +187,7 @@
 						</template>
 					</div>
 				</div>
-				<AllSettings v-else :configs="configs" :hash="hash" :modified="modified" @filled="update" @reset="reset" />
+				<AllSettings v-else :configs="configs" :modified="modified" @filled="update" @reset="reset" />
 			</template>
 		</div>
 	</div>
@@ -211,7 +204,8 @@ import { onMounted, onUnmounted } from "vue";
 import { useDarkMode } from "@/v8/composables/useDarkMode";
 import { useSplitter } from "@/composables/album/splitter";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
-import ConfirmSave from "@/v8/components/settings/ConfirmSave.vue";
+import UnsavedBar from "@/v8/components/settings/UnsavedBar.vue";
+import SettingsNav from "@/v8/components/settings/SettingsNav.vue";
 import General from "@/v8/components/settings/General.vue";
 import AllSettings from "@/v8/components/settings/AllSettings.vue";
 import CssJs from "@/v8/components/settings/CssJs.vue";
@@ -284,19 +278,14 @@ function isGroupOpen(group: { header: string; items: { cat: string }[] }): boole
 	);
 }
 
-const isCollapsed = computed(() => {
-	return tab.value !== "all" && (!is_old_style.value || ["", "CssJs", "quick-setup", "look"].includes(tab.value));
-});
-
-const hasExperts = computed(() => {
-	if (configs.value === undefined) {
-		return false;
-	}
-	if (tab.value === "all") {
-		return true;
-	}
-
-	return configs.value?.filter((c) => c.cat === tab.value).some((c) => c.configs.some((config) => config.is_expert));
+const currentName = computed(() => {
+	const names: Record<string, string> = {
+		"": trans("settings.groups.general"),
+		"quick-setup": trans("settings_layout.setup.title"),
+		look: trans("settings_layout.looks.editor_title"),
+		CssJs: trans("settings.cssjs.header"),
+	};
+	return names[tab.value] ?? menuGroups.value.flatMap((g) => g.items).find((item) => item.cat === tab.value)?.label ?? tab.value;
 });
 
 const menuGroups = computed(() => {
@@ -334,6 +323,21 @@ const menuGroups = computed(() => {
 		})),
 	}));
 });
+
+/** The admin's defaults for expert mode and the old style. */
+function loadDefaults() {
+	SettingsService.init()
+		.then((response) => {
+			is_old_style.value = response.data.default_old_settings;
+			is_expert_mode.value = response.data.default_expert_settings;
+		})
+		.catch((e) => {
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message, life: 3000 });
+		})
+		.finally(() => {
+			isReady.value = true;
+		});
+}
 
 function load() {
 	SettingsService.getAll()
@@ -427,6 +431,7 @@ function setDarkMode() {
 }
 
 onMounted(() => {
+	loadDefaults();
 	load();
 });
 

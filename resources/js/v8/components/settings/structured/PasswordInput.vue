@@ -1,9 +1,9 @@
 <template>
-	<div class="flex flex-wrap items-start gap-3">
+	<div class="flex w-full flex-wrap items-start gap-3 sm:w-auto">
 		<UBadge class="mt-1" size="lg" :color="isSet ? 'success' : 'neutral'" variant="soft">
 			{{ isSet ? $t("settings.password_field.set") : $t("settings.password_field.not_set") }}
 		</UBadge>
-		<div class="flex w-60 flex-col gap-2">
+		<div class="flex min-w-0 flex-1 flex-col sm:w-60 sm:flex-none gap-2">
 			<InputPassword
 				:id="props.id"
 				:model-value="props.value"

@@ -1,12 +1,12 @@
 <template>
 	<section class="overflow-hidden rounded-lg border border-primary/40 bg-(--settings-panel)">
-		<header class="flex flex-wrap items-center gap-3 settings-banner border-b border-primary/40 px-6 py-3">
+		<header class="flex flex-wrap items-center gap-3 settings-banner border-b border-primary/40 px-4 py-3 sm:px-6">
 			<UIcon name="lucide:wand-sparkles" class="size-7 text-primary" />
-			<h2 class="flex-1 text-xl font-semibold text-highlighted">{{ $t("settings_layout.setup.intro") }}</h2>
+			<h2 class="flex-1 font-semibold sm:text-xl text-highlighted">{{ $t("settings_layout.setup.intro") }}</h2>
 			<UButton color="neutral" variant="outline" size="lg" @click="emits('close')">{{ $t("settings_layout.setup.all_settings") }}</UButton>
 		</header>
 
-		<nav :aria-label="$t('settings_layout.setup.questions')" class="flex flex-wrap gap-2 border-b border-default bg-elevated px-6 py-3">
+		<nav :aria-label="$t('settings_layout.setup.questions')" class="flex flex-wrap gap-2 border-b border-default bg-elevated px-4 py-3 sm:px-6">
 			<UButton
 				v-for="(name, i) in stepNames"
 				:key="i"
@@ -20,7 +20,7 @@
 			>
 		</nav>
 
-		<div class="flex flex-col gap-6 p-6 lg:flex-row lg:items-stretch">
+		<div class="flex flex-col gap-6 p-4 sm:p-6 lg:flex-row lg:items-stretch">
 			<div class="flex min-w-0 flex-1 flex-col">
 				<template v-if="question">
 					<h3 class="text-xl font-semibold text-highlighted">{{ $t(`settings_layout.setup.${question.id}.question`) }}</h3>

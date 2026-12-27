@@ -1,42 +1,67 @@
 <template>
-	<div v-if="configs">
-		<div class="flex relative items-start flex-row-reverse justify-between gap-8">
-			<UPageAside class="top-11 hidden sticky sm:block">
-				<UNavigationMenu orientation="vertical" :items="navItems" highlight />
-			</UPageAside>
-			<div id="allSettings" class="w-full">
-				<Fieldset
-					v-for="(configGroup, key) in props.configs"
-					:id="String(key)"
-					:key="key"
-					:legend="tCatName({ key: configGroup.cat, name: configGroup.name })"
-					:toggleable="true"
-					class="mb-4 hover:border-primary-500 pt-2"
-				>
+	<div class="flex flex-wrap gap-4 lg:flex-nowrap">
+		<SettingsNav :current="categories[activeIndex]?.name ?? ''">
+			<RouterLink
+				:to="{ name: 'settings', params: { tab: '' } }"
+				class="mb-2 flex items-center gap-3 rounded-md px-3 py-2 font-semibold hover:bg-elevated"
+			>
+				<UIcon name="lucide:arrow-left" class="size-4.5 shrink-0 text-primary rtl:rotate-180" />{{ $t("settings.all.back_to_settings") }}
+			</RouterLink>
+			<hr class="mb-2 border-default" />
+			<a
+				v-for="(category, i) in categories"
+				:key="category.config.cat"
+				:href="`#${category.id}`"
+				class="flex items-center gap-3 rounded-md px-3 py-1.5 hover:bg-elevated"
+				:class="{ 'settings-nav-active font-semibold': i === activeIndex }"
+				:aria-current="i === activeIndex ? 'location' : undefined"
+				@click.prevent="goto(i)"
+			>
+				<UIcon :name="category.icon" class="size-4.5 shrink-0" />{{ category.name }}
+			</a>
+		</SettingsNav>
+		<div class="flex w-full min-w-0 max-w-4xl flex-col gap-8">
+			<section v-for="category in categories" :id="category.id" :key="category.config.cat" class="scroll-mt-32 lg:scroll-mt-18">
+				<h2 class="mb-3 flex items-center gap-3 px-1 text-xl font-semibold text-highlighted">
+					<UIcon :name="category.icon" class="size-6 shrink-0 text-primary" />{{ category.name }}
+				</h2>
+				<div v-if="is_old_style" class="rounded-lg border border-accented bg-default p-5">
 					<ConfigGroup
-						:configs="configGroup.configs"
+						:configs="category.config.configs"
 						:all-configs="allConfigs"
 						:modified="props.modified"
-						@filled="filled"
-						@reset="reset"
+						@filled="(key, value) => emits('filled', key, value)"
+						@reset="(key) => emits('reset', key)"
 					/>
-				</Fieldset>
-			</div>
+				</div>
+				<StructuredSettings
+					v-else
+					flat
+					:layout="category.layout"
+					:configs="category.config.configs"
+					:all-configs="allConfigs"
+					:modified="props.modified"
+					@filled="(key, value) => emits('filled', key, value)"
+					@reset="(key) => emits('reset', key)"
+				/>
+			</section>
 		</div>
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import ConfigGroup from "./ConfigGroup.vue";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { storeToRefs } from "pinia";
+import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
+import SettingsNav from "@/v8/components/settings/SettingsNav.vue";
+import StructuredSettings from "@/v8/components/settings/structured/StructuredSettings.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import type { NavigationMenuItem } from "@nuxt/ui";
+import { useLycheeStateStore } from "@/stores/LycheeState";
+import { CATEGORY_ICONS, SETTINGS_LAYOUTS, plainLayout } from "@/v8/utils/settingsLayout";
 
-const { tCatName } = useTranslation();
-
+/** Every category on one long page, with a list to jump between them. */
 const props = defineProps<{
 	configs: App.Http.Resources.Models.ConfigCategoryResource[];
-	hash: string;
 	modified: App.Http.Resources.Editable.EditableConfigResource[];
 }>();
 
@@ -45,87 +70,48 @@ const emits = defineEmits<{
 	reset: [key: string];
 }>();
 
+const { tCatName } = useTranslation();
+const { is_old_style } = storeToRefs(useLycheeStateStore());
+
 const allConfigs = computed(() => props.configs.flatMap((c) => c.configs));
+const categories = computed(() =>
+	props.configs.map((config, i) => {
+		const layout = SETTINGS_LAYOUTS[config.cat] ?? plainLayout(config.cat, config.configs);
+		return {
+			config,
+			layout,
+			id: `settings-category-${i}`,
+			icon: CATEGORY_ICONS[config.cat] ?? layout[0].icon,
+			name: tCatName({ key: config.cat, name: config.name }),
+		};
+	}),
+);
 
-function reset(configKey: string) {
-	emits("reset", configKey);
-}
-
-function filled(key: string, value: string) {
-	emits("filled", key, value);
-}
-
-// Index of the settings category currently scrolled into view, tracked via IntersectionObserver
-// below (replaces the previous @sidsbrmnn/scrollspy dependency).
 const activeIndex = ref(0);
 
-const navItems = computed<NavigationMenuItem[]>(() => {
-	if (!props.configs) {
-		return [];
-	}
-	return props.configs.map((c, key) => ({
-		label: tCatName({ key: c.cat, name: c.name }),
-		active: activeIndex.value === key,
-		onSelect: (e: Event) => {
-			e.preventDefault();
-			goto(key);
-		},
-	}));
-});
-
-function goto(index: number) {
-	const el = document.getElementById(String(index));
-	if (el) {
-		el.scrollIntoView({ behavior: "smooth" });
-	}
+function goto(index: number): void {
+	document.getElementById(categories.value[index].id)?.scrollIntoView({ behavior: "smooth" });
 }
 
-let observer: IntersectionObserver | null = null;
-
-function cleanupObserver() {
-	observer?.disconnect();
-	observer = null;
-}
-
-function setupObserver() {
-	cleanupObserver();
-
-	const sections = props.configs.map((_c, key) => document.getElementById(String(key))).filter((el): el is HTMLElement => el !== null);
-
-	if (sections.length === 0) {
-		return;
-	}
-
-	// Triggers once a section crosses roughly the top third of the viewport, so the highlighted
-	// nav item tracks whichever section is currently "in reading position", not just any overlap.
-	observer = new IntersectionObserver(
-		(entries) => {
-			for (const entry of entries) {
-				if (entry.isIntersecting) {
-					const index = sections.indexOf(entry.target as HTMLElement);
-					if (index !== -1) {
-						activeIndex.value = index;
-					}
-				}
-			}
-		},
-		{ rootMargin: "-10% 0px -70% 0px", threshold: 0 },
-	);
-
-	sections.forEach((el) => observer?.observe(el));
-}
-
-onMounted(() => {
-	nextTick(() => setupObserver());
-});
-
-onUnmounted(cleanupObserver);
-
-watch(
-	() => props.hash,
-	() => {
-		activeIndex.value = 0;
-		nextTick(() => setupObserver());
-	},
+// The list may be longer than the window: keep the current entry in sight, without moving the page.
+watch(activeIndex, () =>
+	nextTick(() => {
+		const nav = document.getElementById("settings-navigation");
+		const entry = nav?.querySelector<HTMLElement>("[aria-current]");
+		if (nav && entry) {
+			nav.scrollTop += entry.getBoundingClientRect().top - nav.getBoundingClientRect().top - nav.clientHeight / 2;
+		}
+	}),
 );
+
+// The current category is the last one that begins in the upper quarter of the window.
+function findCurrent(): void {
+	const index = categories.value.findLastIndex(({ id }) => {
+		const section = document.getElementById(id);
+		return section !== null && section.getBoundingClientRect().top <= window.innerHeight / 4;
+	});
+	activeIndex.value = Math.max(index, 0);
+}
+useEventListener(window, "scroll", findCurrent, { passive: true });
+onMounted(findCurrent);
 </script>

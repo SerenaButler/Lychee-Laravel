@@ -2,9 +2,13 @@
 	<div
 		role="radiogroup"
 		:aria-label="props.label"
-		class="grid gap-3"
+		class="grid gap-2 sm:gap-3"
 		:class="
-			props.large ? 'sm:grid-cols-2' : props.choices.length === 9 ? 'max-w-xl grid-cols-3' : 'grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]'
+			props.large
+				? 'sm:grid-cols-2'
+				: props.choices.length === 9
+					? 'max-w-xl grid-cols-3'
+					: [props.choices.length === 3 ? 'grid-cols-3' : 'grid-cols-2', 'sm:grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]']
 		"
 	>
 		<label
@@ -28,7 +32,7 @@
 					><UIcon :name="choice.icon" class="size-12 text-primary"
 				/></span>
 			</span>
-			<span class="flex items-start gap-2 px-3 py-2">
+			<span class="flex items-start gap-2 px-2 py-2 sm:px-3">
 				<input
 					v-model="model"
 					type="radio"
@@ -37,8 +41,8 @@
 					:disabled="choice.needsSe"
 					class="mt-1 size-4 shrink-0 accent-primary"
 				/>
-				<span>
-					<span class="block font-semibold text-highlighted" :class="{ 'text-sm': !props.large }"
+				<span class="min-w-0">
+					<span class="block font-semibold text-highlighted" :class="{ 'text-xs/5 wrap-break-word hyphens-auto sm:text-sm': !props.large }"
 						>{{ choice.label }} <SETag v-if="choice.needsSe"
 					/></span>
 					<span v-if="choice.note" class="block text-sm text-muted">{{ choice.note }}</span>

@@ -1,5 +1,5 @@
 <template>
-	<div class="px-5 py-3" :class="{ 'bg-(--settings-expert)': props.expert }">
+	<div class="px-4 py-3 sm:px-5" :class="{ 'bg-(--settings-expert)': props.expert }">
 		<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
 			<span class="flex flex-1 basis-56 items-center gap-1.5">
 				<label :for="id" class="font-medium text-highlighted">{{ props.label }}</label>
@@ -9,7 +9,7 @@
 				:id="id"
 				:model-value="signed"
 				:format-options="{ useGrouping: false }"
-				class="w-60"
+				class="w-full sm:w-60"
 				@update:model-value="(v) => typeof v === 'number' && Number.isFinite(v) && set(v)"
 			/>
 		</div>

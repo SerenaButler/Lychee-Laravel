@@ -1,5 +1,8 @@
 <template>
-	<div class="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 min-h-14" :class="{ 'bg-(--settings-expert)': props.config.is_expert }">
+	<div
+		class="flex items-center gap-x-6 gap-y-2 px-4 py-2.5 min-h-14 sm:px-5"
+		:class="[{ 'bg-(--settings-expert)': props.config.is_expert }, props.config.type === '0|1' ? 'flex-nowrap' : 'flex-wrap']"
+	>
 		<div class="flex flex-1 basis-56 min-w-0 flex-col">
 			<span class="flex items-center gap-1.5">
 				<span
@@ -79,7 +82,7 @@
 			:items="options"
 			value-key="value"
 			:search-input="options.length > 10"
-			class="w-60"
+			class="w-full sm:w-60"
 			@update:model-value="(v: string) => emits('update', v)"
 		/>
 		<span v-else-if="isPercent" class="flex w-full items-center gap-4 sm:w-80">
@@ -100,14 +103,24 @@
 			:min="range.min"
 			:max="range.max"
 			:format-options="{ useGrouping: false }"
-			class="w-60"
+			class="w-full sm:w-60"
 			@update:model-value="(v) => typeof v === 'number' && Number.isFinite(v) && emits('update', String(v))"
+		/>
+		<UTextarea
+			v-else-if="props.config.key === 'landing_about_text'"
+			:id="controlId"
+			:model-value="props.value"
+			:rows="5"
+			autoresize
+			class="w-full"
+			@update:model-value="(v) => emits('update', String(v))"
 		/>
 		<UInput
 			v-else
 			:id="controlId"
 			:model-value="props.value"
-			:class="icon ? 'w-full sm:w-96' : 'w-60'"
+			class="w-full"
+			:class="props.config.type === 'string' ? 'sm:w-[60%]' : 'sm:w-60'"
 			@update:model-value="(v) => emits('update', String(v))"
 		/>
 	</div>

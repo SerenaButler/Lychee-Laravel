@@ -1288,7 +1288,7 @@ export const LANDING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
 	studio: ["none", "classic_fade", "slide_reveal"],
 };
 
-/** Only on the "all settings" page: the installed version and an address nothing uses yet. */
+/** Never shown here: the installed version (only the old style has it) and an address nothing uses yet. */
 export const HIDDEN_SETTINGS: readonly string[] = ["version", "email"];
 
 /** Layout of a category without one of its own: every setting in one block. */

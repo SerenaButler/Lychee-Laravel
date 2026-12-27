@@ -1,11 +1,19 @@
 <template>
-	<div class="flex flex-col items-stretch gap-6 xl:flex-row xl:items-start">
-		<TabFrame v-if="activeTab" v-model:active="activeId" :tabs="tabLabels" class="flex-1">
+	<div class="flex flex-col items-stretch gap-6 xl:flex-row" :class="{ 'xl:items-start': !props.editor }">
+		<slot name="aside" />
+		<component
+			:is="props.flat ? 'div' : TabFrame"
+			v-if="activeTab"
+			v-bind="props.flat ? {} : { tabs: tabLabels, active: activeId, 'onUpdate:active': (id: string) => (activeId = id) }"
+			class="flex-1"
+			:class="{ 'flex min-w-0 flex-col gap-5': props.flat }"
+		>
 			<slot v-if="activeTab.id === tabs[0].id" name="intro" />
 			<SettingsCard
 				v-for="section in visibleSections"
-				:key="section.id"
+				:key="section.key"
 				:icon="section.icon"
+				:area="section.area"
 				:title="section.id === '' ? undefined : $t(`settings_layout.sections.${section.id}`)"
 			>
 				<div class="divide-y divide-default">
@@ -20,6 +28,8 @@
 							:positive="SHIFTS[config.key].positive"
 							:pending="isPending(config.key) || isPending(SHIFTS[config.key].direction)"
 							:expert="config.is_expert"
+							:class="{ 'opacity-60': requirementOf(config) }"
+							:inert="requirementOf(config) !== undefined || undefined"
 							@update="(distance, direction) => updateShift(config, distance, direction)"
 							@reset="[config.key, SHIFTS[config.key].direction].forEach((key) => emits('reset', key))"
 						/>
@@ -28,6 +38,8 @@
 							:config="config"
 							:value="valueOf(config.key) ?? config.value"
 							:hint="hintOf(config)"
+							:class="{ 'opacity-60': requirementOf(config) }"
+							:inert="requirementOf(config) !== undefined || undefined"
 							:label="sourceOf(config) && $t(`settings_layout.picture_values.${sourceOf(config)}`)"
 							:pending="isPending(config.key)"
 							:only="config.key === 'landing_animation_preset' ? LANDING_ANIMATIONS[valueOf('landing_layout') ?? ''] : undefined"
@@ -38,10 +50,10 @@
 					</template>
 				</div>
 			</SettingsCard>
-			<slot :name="activeTab.id" />
+			<slot v-if="!props.flat" :name="activeTab.id" />
 			<p v-if="missing" class="py-6 text-center text-muted">{{ $t("settings_layout.available_when", { setting: missing }) }}</p>
 			<UButton
-				v-if="expertCount > 0 && !props.editor"
+				v-if="expertCount > 0 && !props.editor && !props.flat"
 				block
 				color="primary"
 				variant="subtle"
@@ -52,8 +64,7 @@
 			>
 				{{ showsExpert ? $t("settings_layout.hide_advanced") : $t("settings_layout.show_advanced", { count: String(expertCount) }) }}
 			</UButton>
-		</TabFrame>
-		<slot name="aside" />
+		</component>
 		<SettingsPreview
 			v-if="props.preview"
 			:configs="props.configs"
@@ -105,6 +116,8 @@ const props = defineProps<{
 	slotTabs?: readonly { id: string; icon: string }[];
 	/** Landing page editor: every setting in sight, also while the landing page itself is still turned off. */
 	editor?: boolean;
+	/** For the page with all settings: no tabs, and what is not available yet is shown but cannot be changed. */
+	flat?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -121,7 +134,7 @@ const shownConfigs = computed(() =>
 		(c) =>
 			!HIDDEN_SETTINGS.includes(c.key) &&
 			!SHIFT_DIRECTIONS.includes(c.key) &&
-			(LANDING_LAYOUTS[c.key]?.includes(valueOf("landing_layout") ?? "") ?? true),
+			(props.flat || (LANDING_LAYOUTS[c.key]?.includes(valueOf("landing_layout") ?? "") ?? true)),
 	),
 );
 
@@ -160,33 +173,48 @@ function sourceOf(config: Config): string | undefined {
 	return key === undefined ? undefined : valueOf(key);
 }
 
+/** What has to be turned on before a setting can be used, only on the page with all settings. */
+function requirementOf(config: Config): string | undefined {
+	return props.flat ? config.required_keys.find((k) => valueOf(k) !== "1") : undefined;
+}
+
 function isAvailable(config: Config): boolean {
 	if (config.key === "landing_featured_items_count" && valueOf("landing_featured_items_mode") === "manual") {
 		return false;
 	}
 	const source = sourceOf(config);
 	return (
-		config.required_keys.every((k) => valueOf(k) === "1" || (props.editor && k === "landing_page_enable")) &&
+		config.required_keys.every((k) => props.flat || valueOf(k) === "1" || (props.editor && k === "landing_page_enable")) &&
 		(source === undefined || SOURCES_WITH_VALUE.includes(source))
 	);
 }
 
 const visibleSections = computed(() =>
-	(activeTab.value?.sections ?? [])
-		.map((s) => ({ ...s, configs: s.configs.filter((c) => isAvailable(c) && (showsExpert.value || !c.is_expert)) }))
+	(props.flat ? tabs.value : activeTab.value ? [activeTab.value] : [])
+		.flatMap((tab) =>
+			tab.sections.map((s) => ({
+				...s,
+				key: `${tab.id}-${s.id}`,
+				area: props.flat && tabs.value.length > 1 ? trans(`settings_layout.tabs.${tab.id}`) : undefined,
+				configs: s.configs.filter((c) => isAvailable(c) && (showsExpert.value || !c.is_expert)),
+			})),
+		)
 		.filter((s) => s.configs.length > 0),
 );
 
 const expertCount = computed(() => (activeTab.value?.sections ?? []).flatMap((s) => s.configs).filter((c) => c.is_expert && isAvailable(c)).length);
+
+function labelOf(key: string | undefined): string | undefined {
+	const config = props.allConfigs.find((c) => c.key === key);
+	return config ? t(`settings_layout.labels.${config.key}`, tDoc(config)) : undefined;
+}
 
 /** A tab with nothing to show: the switch that has to be turned on for it. */
 const missing = computed(() => {
 	if (visibleSections.value.length > 0 || expertCount.value > 0) {
 		return undefined;
 	}
-	const key = activeTab.value?.sections[0]?.configs[0]?.required_keys.find((k) => valueOf(k) !== "1");
-	const config = props.allConfigs.find((c) => c.key === key);
-	return config ? t(`settings_layout.labels.${config.key}`, tDoc(config)) : undefined;
+	return labelOf(activeTab.value?.sections[0]?.configs[0]?.required_keys.find((k) => valueOf(k) !== "1"));
 });
 
 function isPending(key: string): boolean {
@@ -195,6 +223,10 @@ function isPending(key: string): boolean {
 
 /** On a switch that is off: how many settings turning it on brings back. */
 function hintOf(config: Config): string | undefined {
+	if (props.flat) {
+		const setting = labelOf(requirementOf(config));
+		return setting ? trans("settings_layout.available_when", { setting }) : undefined;
+	}
 	if (config.type !== "0|1" || valueOf(config.key) === "1") {
 		return undefined;
 	}

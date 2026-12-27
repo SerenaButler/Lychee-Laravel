@@ -1,30 +1,34 @@
 <template>
-	<section class="settings-preview rounded-lg border border-default bg-elevated p-4">
-		<div class="mb-1 flex items-center gap-3">
-			<UIcon name="lucide:eye" class="size-5 text-primary" />
-			<h2 class="flex-1 font-semibold text-highlighted">{{ $t("landing_config.preview_title") }}</h2>
-			<UFieldGroup>
-				<UButton
-					v-for="[orientation, icon] in ORIENTATIONS"
-					:key="orientation"
-					:icon="icon"
-					size="lg"
-					:color="previewOrientation === orientation ? 'primary' : 'neutral'"
-					:variant="previewOrientation === orientation ? 'solid' : 'outline'"
-					:aria-label="$t(`landing_config.preview_orientation_${orientation}`)"
-					:aria-pressed="previewOrientation === orientation"
-					@click="previewOrientation = orientation"
-				/>
-			</UFieldGroup>
-		</div>
-		<p class="mb-3 text-sm text-muted">{{ $t("landing_config.preview_hint") }}</p>
-		<div class="settings-plain mx-auto overflow-hidden rounded-lg border border-default bg-black" :style="frame">
-			<div class="origin-top-left" style="transform: scale(0.5); width: 200%; height: 200%">
-				<component :is="LAYOUTS[data.layout] ?? LandingClassic" :data="data" :preview-orientation="previewOrientation" />
+	<section class="settings-preview rounded-lg border border-default bg-elevated p-3 sm:p-4">
+		<!-- The panel is as high as the settings beside it; what it holds stays in sight while scrolling. -->
+		<div class="xl:sticky xl:top-20">
+			<div class="mb-1 flex items-center gap-3">
+				<UIcon name="lucide:eye" class="size-5 text-primary" />
+				<h2 class="flex-1 font-semibold text-highlighted">{{ $t("landing_config.preview_title") }}</h2>
+				<UFieldGroup>
+					<UButton
+						v-for="[orientation, icon] in ORIENTATIONS"
+						:key="orientation"
+						:icon="icon"
+						size="lg"
+						:color="previewOrientation === orientation ? 'primary' : 'neutral'"
+						:variant="previewOrientation === orientation ? 'solid' : 'outline'"
+						:aria-label="$t(`landing_config.preview_orientation_${orientation}`)"
+						:aria-pressed="previewOrientation === orientation"
+						@click="previewOrientation = orientation"
+					/>
+				</UFieldGroup>
 			</div>
+			<p class="mb-3 text-sm text-muted">{{ $t("landing_config.preview_hint") }}</p>
+			<div class="settings-plain mx-auto overflow-hidden rounded-lg border border-default bg-black" :style="frame">
+				<div class="origin-top-left" style="transform: scale(0.5); width: 200%; height: 200%">
+					<component :is="LAYOUTS[data.layout] ?? LandingClassic" :data="data" :preview-orientation="previewOrientation" />
+				</div>
+			</div>
+			<p v-if="pictureError" class="mt-3 text-sm text-error">{{ $t("landing_config.background_load_error") }}</p>
+			<p v-else-if="pictureHint" class="mt-3 text-sm text-muted">{{ pictureHint }}</p>
+			<div class="mt-4 flex justify-center"><slot /></div>
 		</div>
-		<p v-if="pictureError" class="mt-3 text-sm text-error">{{ $t("landing_config.background_load_error") }}</p>
-		<p v-else-if="pictureHint" class="mt-3 text-sm text-muted">{{ pictureHint }}</p>
 	</section>
 </template>
 <script setup lang="ts">
@@ -39,7 +43,7 @@ import LandingPortfolio from "@/v8/views/landing/LandingPortfolio.vue";
 import LandingMeridian from "@/v8/views/landing/LandingMeridian.vue";
 import LandingStudio from "@/v8/views/landing/LandingStudio.vue";
 
-/** The real landing page at half size, fed with the unsaved settings. */
+/** The real landing page at half size, fed with the unsaved settings. The slot is for a link below it. */
 const props = defineProps<{
 	/** What visitors get right now. */
 	stored: App.Http.Resources.GalleryConfigs.LandingPageResource;

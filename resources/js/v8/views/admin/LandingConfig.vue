@@ -143,10 +143,8 @@
 						</SettingsCard>
 					</template>
 					<template #aside>
-						<div class="flex min-w-0 flex-1 flex-col gap-4 xl:sticky xl:top-16 xl:mt-12">
-							<LandingPreview :stored="stored" :value-of="valueOf" :links="links" />
+						<LandingPreview class="min-w-0 flex-1" :stored="stored" :value-of="valueOf" :links="links">
 							<UButton
-								class="self-center"
 								color="neutral"
 								variant="outline"
 								size="lg"
@@ -154,7 +152,7 @@
 								:to="{ name: 'settings', params: { tab: 'Mod Welcome' } }"
 								>{{ $t("settings_layout.all_landing") }}</UButton
 							>
-						</div>
+						</LandingPreview>
 					</template>
 				</StructuredSettings>
 			</template>
