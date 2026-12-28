@@ -3,7 +3,7 @@
 		<template #content>
 			<div v-bind="lookAttributes" class="settings-page flex min-h-0 flex-1 flex-col bg-muted">
 				<div
-					class="flex shrink-0 items-center gap-3 border-b border-accented bg-default py-3 ps-5 pe-3 text-lg font-semibold text-highlighted"
+					class="flex shrink-0 items-center gap-3 border-b border-accented bg-default py-3 ps-5 pe-3 text-base font-semibold text-highlighted"
 				>
 					<UIcon :name="props.icon" class="size-5 shrink-0 text-primary" />
 					<span class="min-w-0 flex-1 truncate" aria-hidden="true">{{ props.title }}</span>

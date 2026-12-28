@@ -159,7 +159,7 @@
 								@reset="reset"
 							>
 								<template v-if="descriptionOf(config) !== ''" #intro>
-									<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+									<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
 										<p class="configDescription max-w-prose flex-1 basis-80 text-toned" v-html="descriptionOf(config)" />
 										<UButton v-if="config.cat === 'Mod Welcome'" size="lg" icon="lucide:eye" :to="{ name: 'landing-config' }">{{
 											$t("settings_layout.live_editor")

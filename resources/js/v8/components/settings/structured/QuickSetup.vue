@@ -2,7 +2,7 @@
 	<section class="overflow-hidden rounded-lg border border-primary/40 bg-(--settings-panel)">
 		<header class="flex flex-wrap items-center gap-3 settings-banner border-b border-primary/40 px-4 py-3 sm:px-6">
 			<UIcon name="lucide:wand-sparkles" class="size-7 text-primary" />
-			<h2 class="flex-1 font-semibold sm:text-xl text-highlighted">{{ $t("settings_layout.setup.intro") }}</h2>
+			<h2 class="flex-1 font-semibold sm:text-lg text-highlighted">{{ $t("settings_layout.setup.intro") }}</h2>
 			<UButton color="neutral" variant="outline" size="lg" @click="emits('close')">{{ $t("settings_layout.setup.all_settings") }}</UButton>
 		</header>
 
@@ -23,7 +23,7 @@
 		<div class="flex flex-col gap-6 p-4 sm:p-6 lg:flex-row lg:items-stretch">
 			<div class="flex min-w-0 flex-1 flex-col">
 				<template v-if="question">
-					<h3 class="text-xl font-semibold text-highlighted">{{ $t(`settings_layout.setup.${question.id}.question`) }}</h3>
+					<h3 class="text-lg font-semibold text-highlighted">{{ $t(`settings_layout.setup.${question.id}.question`) }}</h3>
 					<p class="mt-1 mb-5 max-w-prose text-muted">{{ $t(`settings_layout.setup.${question.id}.hint`) }}</p>
 					<PictureChoice
 						:key="question.id"
@@ -36,7 +36,7 @@
 					/>
 				</template>
 				<template v-else>
-					<h3 class="text-xl font-semibold text-highlighted">
+					<h3 class="text-lg font-semibold text-highlighted">
 						{{
 							changes.length > 0
 								? $t("settings_layout.setup.changes", { count: String(changes.length) })

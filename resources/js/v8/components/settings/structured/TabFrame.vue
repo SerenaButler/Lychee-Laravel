@@ -20,7 +20,7 @@
 				:class="[
 					tab.id === active
 						? 'border-t-4 border-t-primary bg-(--settings-panel) font-semibold text-highlighted [border-bottom-color:var(--settings-panel)]'
-						: 'settings-head bg-elevated text-toned hover:bg-accented',
+						: 'settings-head bg-elevated text-toned hover:bg-(--settings-panel) hover:text-highlighted',
 					props.tabs.length > 1
 						? 'cursor-pointer max-sm:min-w-min max-sm:flex-1 max-sm:flex-col max-sm:gap-1 max-sm:self-stretch max-sm:px-1 max-sm:py-2 max-sm:text-xs max-sm:leading-tight sm:h-10 sm:shrink-0 sm:gap-2 sm:whitespace-nowrap sm:px-3.5 sm:aria-selected:h-12'
 						: 'h-12 cursor-default gap-2 whitespace-nowrap px-3.5',

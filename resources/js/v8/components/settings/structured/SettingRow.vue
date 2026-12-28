@@ -25,8 +25,8 @@
 				</UPopover>
 				<ResetField v-if="props.pending" @click="emits('reset')" />
 			</span>
-			<span v-if="isExplained" class="max-w-prose text-sm text-muted" v-html="details" />
-			<span v-if="props.hint" class="max-w-prose text-sm text-muted">{{ props.hint }}</span>
+			<span v-if="isExplained" class="max-w-prose text-[0.8125rem]/5 text-muted" v-html="details" />
+			<span v-if="props.hint" class="max-w-prose text-[0.8125rem]/5 text-muted">{{ props.hint }}</span>
 		</div>
 
 		<PictureChoice

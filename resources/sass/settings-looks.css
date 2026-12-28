@@ -5,6 +5,10 @@
   standard look; dark mode always uses the standard tokens.
 */
 .settings-page {
+	/* Dense pages of forms and tables: 14px, as Nuxt UI's own buttons and inputs. Card titles are 15px, explanations 13px. */
+	font-size: 0.875rem;
+	line-height: 1.5;
+
 	/* Where everything sticky starts: below the header, and below the bar for unsaved changes if it is there. */
 	--settings-top: calc(var(--ui-header-height) + 0.5rem);
 	--settings-panel: var(--ui-bg);

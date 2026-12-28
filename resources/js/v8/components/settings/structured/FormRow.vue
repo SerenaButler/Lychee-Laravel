@@ -12,8 +12,8 @@
 					}}</label>
 					<SETag v-if="props.needsSe" />
 				</span>
-				<span v-if="props.hint" class="max-w-prose text-sm text-muted">{{ props.hint }}</span>
-				<span v-if="props.error" class="text-sm text-error">{{ props.error }}</span>
+				<span v-if="props.hint" class="max-w-prose text-[0.8125rem]/5 text-muted">{{ props.hint }}</span>
+				<span v-if="props.error" class="text-[0.8125rem]/5 text-error">{{ props.error }}</span>
 			</div>
 		</div>
 		<div :class="props.inline ? 'shrink-0' : props.below ? 'w-full pb-1' : 'w-full sm:w-72'"><slot /></div>

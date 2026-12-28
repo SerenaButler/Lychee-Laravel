@@ -27,7 +27,7 @@
 				:key="category.config.cat"
 				class="scroll-mt-[calc(var(--settings-top)+4rem)] lg:scroll-mt-(--settings-top)"
 			>
-				<h2 class="mb-3 flex items-center gap-3 px-1 text-xl font-semibold text-highlighted">
+				<h2 class="mb-3 flex items-center gap-3 px-1 text-lg font-semibold text-highlighted">
 					<UIcon :name="category.icon" class="size-6 shrink-0 text-primary" />{{ category.name }}
 				</h2>
 				<div v-if="is_old_style" class="rounded-lg border border-accented bg-default p-5">
