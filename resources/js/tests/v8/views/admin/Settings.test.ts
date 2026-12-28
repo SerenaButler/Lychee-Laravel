@@ -15,6 +15,7 @@ import SettingsSearchResults from "@/v8/components/settings/SettingsSearchResult
 import SettingsService from "@/services/settings-service";
 import MaintenanceService from "@/services/maintenance-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useColorSchemeStore } from "@/stores/ColorSchemeState";
 import { useSettingsStore } from "@/stores/SettingsState";
 import { category, config, stubs } from "../../components/settings/settingsStubs";
 
@@ -59,7 +60,7 @@ function freshConfigs(values: Record<string, string> = {}, isPasswordSet = true)
 		category(
 			"System",
 			[
-				config("dark_mode_enabled", "0|1", value("dark_mode_enabled", "0"), { documentation: "Dark mode" }),
+				config("color_scheme", "light|dark|system", value("color_scheme", "light"), { documentation: "Colour scheme" }),
 				config("lang", "string", value("lang", "en"), { documentation: "Language" }),
 				config("primary_color", "color", value("primary_color", "#00A6F4"), { documentation: "Primary colour" }),
 				config("dropbox_key", "string", value("dropbox_key", ""), { documentation: "Dropbox API key" }),
@@ -575,11 +576,16 @@ describe("v8 Settings", () => {
 			expect(rowOf("gallery_password").textContent).toContain("settings.password_field.not_set");
 		});
 
-		it("shows dark mode at once, and keeps it only when it gets stored", async () => {
+		it("shows a colour scheme at once, and keeps it only when it gets stored (FR-145-06)", async () => {
 			const isDark = () => document.body.classList.contains("dark");
+			const pick = async () => {
+				useSettingsStore().update("color_scheme", "dark");
+				await nextTick();
+			};
 			await mountSettings("System");
-			await toggle("dark_mode_enabled");
+			await pick();
 			expect(isDark()).toBe(true);
+			expect(localStorage.getItem("lychee-dark-mode-override")).toBeNull();
 			await wrapper!
 				.findAll("button")
 				.find((b) => b.text() === "settings_layout.discard")!
@@ -587,12 +593,14 @@ describe("v8 Settings", () => {
 			await flushPromises();
 			expect(isDark()).toBe(false);
 
-			await toggle("dark_mode_enabled");
-			const stored = { data: freshConfigs({ dark_mode_enabled: "1" }) } as never;
+			await pick();
+			const stored = { data: freshConfigs({ color_scheme: "dark" }) } as never;
 			vi.mocked(SettingsService.setConfigs).mockResolvedValueOnce(stored);
 			vi.mocked(SettingsService.getAll).mockResolvedValueOnce(stored);
 			await clickSave();
 			expect(isDark()).toBe(true);
+			expect(useColorSchemeStore().default_scheme).toBe("dark");
+			expect(useColorSchemeStore().browser_scheme).toBeNull();
 			document.body.classList.remove("dark");
 		});
 

@@ -568,7 +568,7 @@ return [
         'low_number_of_shoots_per_day' => 'Wenige Fotos pro Tag',
         'medium_number_of_shoots_per_day' => 'Einige Fotos pro Tag',
         'high_number_of_shoots_per_day' => 'Viele Fotos pro Tag',
-        'dark_mode_enabled' => 'Dunkler Modus',
+        'color_scheme' => 'Farbschema',
         'primary_color' => 'Akzentfarbe',
         'lang' => 'Sprache',
         'nsfw_visible' => 'Sensible Alben anzeigen',

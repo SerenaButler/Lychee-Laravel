@@ -7,6 +7,7 @@
 import {
 	albumSortingColumnsOptions,
 	aspectRatioOptions,
+	colorSchemeOptions,
 	mapProvidersOptions,
 	toolsOptions,
 	currencyOptions,
@@ -508,7 +509,7 @@ export const SETTINGS_LAYOUTS: Readonly<Record<string, readonly SettingsTab[]>> 
 			icon: "lucide:globe",
 			sections: [
 				{ id: "site", icon: "lucide:globe", keys: ["site_title", "site_owner", "home_page_default"] },
-				{ id: "appearance", icon: "lucide:palette", keys: ["dark_mode_enabled", "primary_color", "lang", "use_admin_dashboard"] },
+				{ id: "appearance", icon: "lucide:palette", keys: ["color_scheme", "primary_color", "lang", "use_admin_dashboard"] },
 				{ id: "notifications", icon: "lucide:bell", keys: ["new_photos_notification"] },
 			],
 		},
@@ -1213,7 +1214,7 @@ export const GENERAL_LAYOUT: readonly SettingsTab[] = [
 		id: "system",
 		icon: "lucide:sliders-horizontal",
 		sections: [
-			{ id: "appearance", icon: "lucide:palette", keys: ["dark_mode_enabled", "primary_color", "lang"] },
+			{ id: "appearance", icon: "lucide:palette", keys: ["color_scheme", "primary_color", "lang"] },
 			{ id: "behavior", icon: "lucide:settings", keys: ["nsfw_visible", "cache_enabled"] },
 		],
 	},
@@ -1417,6 +1418,7 @@ export function buildTabs(layout: readonly SettingsTab[], configs: Config[]): Bu
 }
 
 const NAMED_OPTIONS: Readonly<Record<string, readonly SelectOption<string>[]>> = {
+	color_scheme: colorSchemeOptions,
 	default_license: licenseOptions,
 	sorting_pinned_albums_col: albumSortingColumnsOptions,
 	sorting_pinned_albums_order: sortingOrdersOptions,

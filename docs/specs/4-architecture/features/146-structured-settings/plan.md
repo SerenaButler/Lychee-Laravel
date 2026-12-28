@@ -15,7 +15,7 @@ An admin opens a category, sees a few titled sections instead of one long list, 
 
 ## Dependencies & Interfaces
 - Feature 139: `stores/SettingsState.ts` for loading, pending edits and writes, `v8/utils/settingsSearch.ts` for matching.
-- Feature 145: `color_scheme` replaces `dark_mode_enabled`. The prototype still uses the old setting and has to be moved onto it before the first code PR.
+- Feature 145: `color_scheme` replaces `dark_mode_enabled`. The prototype uses it, and shows a scheme in the page before it is saved.
 - Nuxt UI components already in use. No new dependency.
 
 ## Assumptions & Risks

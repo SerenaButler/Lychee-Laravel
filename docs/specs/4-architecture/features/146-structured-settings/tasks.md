@@ -14,7 +14,7 @@ Code for most tasks exists in the prototype branch. A task is ticked only when i
 
 ### I1 – Agree on the spec
 - [ ] T-146-01 – Get Q-146-01 … Q-146-05 answered, fold the answers into the spec, write ADR-146-01.
-- [ ] T-146-02 – Move the prototype onto `color_scheme` (Feature 145) and run the analysis gate.
+- [ ] T-146-02 – Run the analysis gate.
 
 ### I2 – Tabs, sections and rows
 - [ ] T-146-03 – Tests for the layout helper (FR-146-01 … FR-146-03, S-146-01 … S-146-04).  

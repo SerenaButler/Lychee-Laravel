@@ -568,7 +568,7 @@ return [
         'low_number_of_shoots_per_day' => 'Few photos per day',
         'medium_number_of_shoots_per_day' => 'Some photos per day',
         'high_number_of_shoots_per_day' => 'Many photos per day',
-        'dark_mode_enabled' => 'Dark mode',
+        'color_scheme' => 'Colour scheme',
         'primary_color' => 'Accent color',
         'lang' => 'Language',
         'nsfw_visible' => 'Show sensitive albums',

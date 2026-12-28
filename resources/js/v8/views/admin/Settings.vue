@@ -264,6 +264,7 @@ import {
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import { useSettingsStore } from "@/stores/SettingsState";
+import { useColorSchemeStore } from "@/stores/ColorSchemeState";
 import { useTranslation } from "@/composables/useTranslation";
 import SettingsSearchResults from "@/v8/components/settings/SettingsSearchResults.vue";
 import { filterConfigCategories, isSettingShown, searchTerms } from "@/v8/utils/settingsSearch";
@@ -511,33 +512,34 @@ function setLanguage(sent: { key: string; value: string }[]) {
 		});
 }
 
-/** The dark mode switch shows its effect at once; unless it gets stored, the page goes back to how it was. */
-const { isDark, show: showDark, clearOverride } = useDarkMode();
-const storedDark = () => allConfigs.value.find((c) => c.key === "dark_mode_enabled")?.value;
-let darkBefore: { shown: boolean; stored: string | undefined } | undefined;
-function endDarkPreview() {
-	if (darkBefore === undefined) {
+/** The colour scheme shows its effect at once; unless it gets stored, the page goes back to how it was. */
+const colorScheme = useColorSchemeStore();
+const { applyGlobal } = useDarkMode();
+const storedScheme = () => allConfigs.value.find((c) => c.key === "color_scheme")?.value;
+let schemeBefore: { browser: App.Enum.ColorScheme | null; stored: string | undefined } | undefined;
+function endSchemePreview() {
+	if (schemeBefore === undefined) {
 		return;
 	}
-	const stored = storedDark();
-	if (stored !== undefined && stored !== darkBefore.stored) {
-		// Also against an older choice made for this browser only.
-		showDark(stored === "1");
-		clearOverride();
+	const stored = storedScheme();
+	if (stored !== undefined && stored !== schemeBefore.stored) {
+		// A saved admin default applies at once and drops this browser's own choice (FR-145-06).
+		applyGlobal(stored as App.Enum.ColorScheme);
 	} else {
-		showDark(darkBefore.shown);
+		colorScheme.browser_scheme = schemeBefore.browser;
 	}
-	darkBefore = undefined;
+	schemeBefore = undefined;
 }
 watch(
-	() => modified.value.find((c) => c.key === "dark_mode_enabled")?.value,
+	() => modified.value.find((c) => c.key === "color_scheme")?.value,
 	(value) => {
-		if (value === undefined) {
-			endDarkPreview();
+		if (!value) {
+			endSchemePreview();
 			return;
 		}
-		darkBefore ??= { shown: isDark.value, stored: storedDark() };
-		showDark(value === "1");
+		schemeBefore ??= { browser: colorScheme.browser_scheme, stored: storedScheme() };
+		// Only in the page, not in the browser's storage.
+		colorScheme.browser_scheme = value as App.Enum.ColorScheme;
 	},
 );
 
@@ -548,7 +550,7 @@ onMounted(() => {
 	load();
 });
 onUnmounted(() => {
-	endDarkPreview();
+	endSchemePreview();
 	settingsStore.reset();
 });
 
