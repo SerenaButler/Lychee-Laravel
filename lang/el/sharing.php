@@ -32,6 +32,18 @@ return [
     'users' => 'Χρήστες',
     'no_users' => 'Δεν υπάρχουν διαθέσιμοι χρήστες.',
     'no_albums' => 'Δεν υπάρχουν διαθέσιμα άλμπουμ.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Παρέχει δικαίωμα ανάγνωσης',
         'original' => 'Παρέχει πρόσβαση στην αρχική φωτογραφία',

@@ -1,35 +1,19 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true" :content="contentProps">
-		<template #body>
-			<p class="text-center text-muted max-w-xl text-wrap">
-				{{ confirmation }}<br />
-				<span class="text-warning flex items-center justify-center gap-1 mt-1">
-					<UIcon name="lucide:triangle-alert" />{{ $t("dialogs.delete_album.warning") }}
-				</span>
-			</p>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton
-					color="neutral"
-					variant="soft"
-					class="flex-1 justify-center font-bold"
-					@click="
-						() => {
-							visible = false;
-						}
-					"
-				>
-					{{ $t("dialogs.button.cancel") }}
-				</UButton>
-				<UButton color="error" variant="solid" class="flex-1 justify-center font-bold" @click="execute">
-					{{ $t("dialogs.button.delete") }}
-				</UButton>
-			</div>
-		</template>
-	</UModal>
+	<ConfirmFrame
+		v-model:open="visible"
+		icon="lucide:trash"
+		color="error"
+		:title="$t('dialogs.button.delete')"
+		:action="$t('dialogs.button.delete')"
+		:message="confirmation"
+		:warning="$t('dialogs.delete_album.warning')"
+		:content="contentProps"
+		@submit="execute"
+	/>
 </template>
+
 <script setup lang="ts">
+import ConfirmFrame from "@/v8/components/settings/structured/ConfirmFrame.vue";
 import { computed } from "vue";
 import PhotoService from "@/services/photo-service";
 import AlbumService from "@/services/album-service";

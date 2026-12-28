@@ -32,6 +32,18 @@ return [
     'users' => 'Người dùng',
     'no_users' => 'Không có người dùng nào để chọn.',
     'no_albums' => 'Không có album nào để chọn.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Cấp quyền xem',
         'original' => 'Cấp quyền truy cập ảnh gốc',

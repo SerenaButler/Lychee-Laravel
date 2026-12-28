@@ -32,6 +32,18 @@ return [
     'users' => 'Користувачі',
     'no_users' => 'Немає доступних для вибору користувачів.',
     'no_albums' => 'Немає доступних для вибору альбомів.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Надає доступ на читання',
         'original' => 'Надає доступ до оригінального фото',

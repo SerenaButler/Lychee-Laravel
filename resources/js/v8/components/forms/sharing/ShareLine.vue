@@ -1,6 +1,6 @@
 <template>
-	<div class="flex items-center gap-4">
-		<div class="flex-1 min-w-0 truncate text-muted">
+	<div class="flex items-center gap-4" :class="{ 'max-lg:flex-wrap max-lg:gap-y-2 lg:gap-0': props.labelled }">
+		<div class="flex-1 min-w-0 truncate text-toned" :class="{ 'font-medium max-lg:basis-full': props.labelled }">
 			<template v-if="props.withAlbum">
 				<RouterLink :to="{ name: 'album', params: { albumId: props.perm.album_id } }" class="hover:text-highlighted underline">{{
 					props.perm.album_title
@@ -11,24 +11,70 @@
 				{{ props.perm.username ?? props.perm.user_group_name }}
 			</template>
 		</div>
-		<div class="flex items-center gap-2 shrink-0">
-			<UCheckbox v-model="grantsReadAccess" disabled />
-			<UCheckbox v-model="grantsFullPhotoAccess" @update:model-value="edit" />
-			<UCheckbox v-model="grantsDownload" @update:model-value="edit" />
-			<UCheckbox v-model="grantsUpload" :disabled="lockUpload(grantsUpload)" @update:model-value="edit" />
-			<UCheckbox v-model="grantsEdit" :disabled="lockEdit(grantsEdit)" @update:model-value="edit" />
-			<UCheckbox v-model="grantsMove" :disabled="lockEdit(grantsMove)" @update:model-value="edit" />
-			<UCheckbox v-model="grantsDelete" :disabled="lockEdit(grantsDelete)" @update:model-value="edit" />
-			<UCheckbox v-model="highlightShown" :disabled="isHighlightLocked" @update:model-value="edit" />
-			<UCheckbox v-if="isCullOffered" v-model="cullShown" :disabled="isCullLocked" @update:model-value="edit" />
+		<div class="flex items-center" :class="props.labelled ? 'flex-1 flex-wrap gap-x-5 gap-y-2 lg:flex-none lg:gap-0' : 'shrink-0 gap-2'">
+			<GrantBox v-model="grantsReadAccess" right="read" :label="props.labelled ? 'narrow' : 'none'" disabled />
+			<GrantBox v-model="grantsFullPhotoAccess" right="original" :label="props.labelled ? 'narrow' : 'none'" @update:model-value="edit" />
+			<GrantBox v-model="grantsDownload" right="download" :label="props.labelled ? 'narrow' : 'none'" @update:model-value="edit" />
+			<GrantBox
+				v-model="grantsUpload"
+				right="upload"
+				:label="props.labelled ? 'narrow' : 'none'"
+				:disabled="lockUpload(grantsUpload)"
+				@update:model-value="edit"
+			/>
+			<GrantBox
+				v-model="grantsEdit"
+				right="edit"
+				:label="props.labelled ? 'narrow' : 'none'"
+				:disabled="lockEdit(grantsEdit)"
+				@update:model-value="edit"
+			/>
+			<GrantBox
+				v-model="grantsMove"
+				right="move"
+				:label="props.labelled ? 'narrow' : 'none'"
+				:disabled="lockEdit(grantsMove)"
+				@update:model-value="edit"
+			/>
+			<GrantBox
+				v-model="grantsDelete"
+				right="delete"
+				:label="props.labelled ? 'narrow' : 'none'"
+				:disabled="lockEdit(grantsDelete)"
+				@update:model-value="edit"
+			/>
+			<GrantBox
+				v-model="highlightShown"
+				right="highlight"
+				:label="props.labelled ? 'narrow' : 'none'"
+				:disabled="isHighlightLocked"
+				@update:model-value="edit"
+			/>
+			<GrantBox
+				v-if="isCullOffered"
+				v-model="cullShown"
+				right="cull"
+				:label="props.labelled ? 'narrow' : 'none'"
+				:disabled="isCullLocked"
+				@update:model-value="edit"
+			/>
 			<UTooltip :text="$t('dialogs.button.delete')">
-				<UButton color="error" variant="ghost" size="xs" icon="lucide:user-minus" @click="deletePermission" />
+				<UButton
+					color="error"
+					variant="ghost"
+					size="xs"
+					icon="lucide:user-minus"
+					:class="{ 'lg:mx-2': props.labelled }"
+					:aria-label="$t('dialogs.button.delete')"
+					@click="deletePermission"
+				/>
 			</UTooltip>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import GrantBox from "@/v8/components/forms/sharing/GrantBox.vue";
 import { useHeldGrants } from "@/composables/useHeldGrants";
 import { ref, watch } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
@@ -40,6 +86,8 @@ const { lockUpload, lockEdit } = useHeldGrants();
 
 const props = defineProps<{
 	withAlbum: boolean;
+	/** Columns as wide as their names on the sharing page, with the names beside the boxes on a small screen. */
+	labelled?: boolean;
 	perm: App.Http.Resources.Models.AccessPermissionResource;
 }>();
 

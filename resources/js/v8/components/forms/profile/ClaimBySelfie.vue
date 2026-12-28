@@ -1,6 +1,13 @@
 <template>
-	<div class="flex justify-center mt-6 pb-8">
-		<UButton :label="$t('people.claim_by_selfie')" icon="lucide:camera" color="neutral" variant="outline" @click="isSelfieOpen = true" />
+	<div class="flex justify-end">
+		<UButton
+			size="lg"
+			:label="$t('people.claim_by_selfie')"
+			icon="lucide:camera"
+			color="neutral"
+			variant="outline"
+			@click="isSelfieOpen = true"
+		/>
 	</div>
 	<SelfieClaimModal v-model:visible="isSelfieOpen" />
 </template>

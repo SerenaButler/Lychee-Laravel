@@ -31,6 +31,18 @@ return [
     'users' => 'Benutzer',
     'no_users' => 'Keine auswählbaren Benutzer.',
     'no_albums' => 'Keine auswählbaren Alben.',
+    'not_shared' => 'Nicht geteilt',
+    'rights' => [
+        'read' => 'Ansehen',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Hochladen',
+        'edit' => 'Bearbeiten',
+        'move' => 'Verschieben',
+        'delete' => 'Löschen',
+        'highlight' => 'Hervorheben',
+        'cull' => 'Auswählen',
+    ],
     'grants' => [
         'read' => 'Gewährt Lesezugriff',
         'original' => 'Gewährt Zugriff auf das Originalfoto',

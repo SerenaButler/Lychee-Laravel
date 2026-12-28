@@ -7,106 +7,101 @@
 		:filtered-users-ids="createShareFilteredIds"
 		@created-permission="load"
 	/>
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("sharing.title") }}
-	</UHeader>
-	<UMain class="p-4">
-		<p class="text-center text-muted text-sm mb-4">{{ $t("sharing.info") }}</p>
-
-		<p class="lg:hidden text-center text-highlighted mt-12">{{ $t("sharing.screen_too_small") }}</p>
-
-		<div class="hidden lg:block max-w-5xl mx-auto">
-			<div class="flex flex-wrap items-center gap-2 mb-3">
-				<UInput v-model="search" size="sm" :placeholder="$t('sharing.filter_placeholder')" class="flex-1 min-w-48" />
-				<USwitch v-model="hideEmpty" :label="$t('sharing.hide_empty')" :ui="{ label: 'text-sm' }" />
+	<AdminPage :title="$t('sharing.title')" :description="$t('sharing.info')">
+		<SettingsCard>
+			<div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-accented px-4 py-3 sm:px-5">
+				<UInput v-model="search" size="lg" icon="lucide:search" :placeholder="$t('sharing.filter_placeholder')" class="w-full sm:w-80" />
+				<USwitch v-model="hideEmpty" :label="$t('sharing.hide_empty')" />
 				<UButton
+					size="lg"
 					color="primary"
 					variant="solid"
+					class="sm:ms-auto"
 					:label="$t('sharing.bluk_share')"
 					icon="lucide:user-plus"
-					@click="
-						() => {
-							bulkSharingVisible = true;
-						}
-					"
+					@click="bulkSharingVisible = true"
 				/>
 			</div>
-
 			<div v-if="loading" class="flex justify-center py-12">
 				<LycheeLoadingIcon fast />
 			</div>
-
-			<div v-else>
-				<UTable
-					v-if="albumRows.length > 0"
-					:data="albumRows"
-					:columns="columns"
-					sticky
-					:ui="{ base: 'table-fixed', td: 'px-2 py-2 align-top', th: 'px-2' }"
-					class="max-h-[calc(100vh-var(--ui-header-height))] text-sm"
+			<p v-else-if="albumRows.length === 0" class="px-4 py-12 text-center text-toned">{{ $t("sharing.no_data") }}</p>
+			<div v-else role="table" :aria-label="$t('sharing.title')">
+				<div
+					role="row"
+					class="sticky top-(--ui-header-height) z-10 hidden items-end border-b border-accented bg-elevated py-2 text-xs font-semibold text-highlighted lg:grid"
+					:class="COLUMNS"
 				>
-					<template #title-cell="{ row }">
-						<span :style="`padding-left: ${(albumDepths[row.index] - 1) * 1.25}rem`" class="inline-flex items-center gap-1">
-							<span v-if="albumDepths[row.index] > 0" class="text-muted mr-1">└─</span>
-							<UButton
-								:to="{ name: 'album', params: { albumId: row.original.id } }"
-								target="_blank"
-								size="xs"
-								variant="ghost"
-								color="neutral"
-								icon="lucide:external-link"
-								class="shrink-0"
-							/>
-							<span>{{ row.original.title }}</span>
+					<span role="columnheader">{{ $t("sharing.album_title") }}</span>
+					<span role="columnheader" class="flex items-end">
+						<span class="flex-1">{{ $t("sharing.username") }}</span>
+						<span
+							v-for="right in rights"
+							:key="right"
+							class="flex w-18 flex-col items-center gap-1"
+							:title="$t(`sharing.grants.${right}`)"
+						>
+							<UIcon :name="GRANT_ICONS[right]" class="size-4 text-primary" />{{ $t(`sharing.rights.${right}`) }}
 						</span>
-					</template>
-					<template #shares-header>
-						<div class="flex items-center gap-4">
-							<div class="flex-1"></div>
-							<div class="flex items-center gap-2">
-								<UTooltip :text="$t('sharing.grants.read')"><UIcon name="lucide:eye" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.original')"><UIcon name="lucide:app-window" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.download')"><UIcon name="lucide:cloud-download" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.upload')"><UIcon name="lucide:upload" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.edit')"><UIcon name="lucide:file-edit" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
-								<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
-								<UTooltip v-if="lycheeStore.is_pro_enabled && lycheeStore.is_culling_enabled" :text="$t('sharing.grants.cull')"
-									><UIcon name="lucide:check-check"
-								/></UTooltip>
-								<UTooltip :text="$t('dialogs.button.delete')"><UIcon name="lucide:user-minus" /></UTooltip>
-							</div>
-						</div>
-					</template>
-					<template #shares-cell="{ row }">
-						<div v-if="row.original.permissions.length > 0" class="flex flex-col gap-1">
-							<ShareLine
-								v-for="perm in row.original.permissions"
-								:key="perm.id ?? undefined"
-								:perm="perm"
-								:with-album="false"
-								@delete="deletePermission"
-							/>
-						</div>
-						<span v-else class="text-muted text-sm">{{ $t("sharing.no_data") }}</span>
-					</template>
-					<template #actions-cell="{ row }">
-						<UButton size="xs" variant="soft" color="success" icon="lucide:plus" @click="openCreateShareDialog(row.original)" />
-					</template>
-				</UTable>
-				<p v-else class="text-center text-highlighted">{{ $t("sharing.no_data") }}</p>
+						<span class="w-10" />
+					</span>
+				</div>
+				<div
+					v-for="(row, i) in albumRows"
+					:key="row.id"
+					role="row"
+					class="grid items-start gap-y-3 border-b border-default py-2.5 [contain-intrinsic-size:auto_2.8rem] [content-visibility:auto] last:border-b-0 hover:bg-primary/5"
+					:class="COLUMNS"
+				>
+					<span
+						role="cell"
+						class="flex min-h-6 min-w-0 items-center gap-1 max-lg:col-start-1"
+						:style="{ paddingInlineStart: `${Math.max(albumDepths[i] - 1, 0) * 1.25}rem` }"
+					>
+						<UIcon v-if="albumDepths[i] > 0" name="lucide:corner-down-right" class="size-4 shrink-0 text-dimmed rtl:-scale-x-100" />
+						<span class="truncate font-medium text-highlighted" :title="row.title">{{ row.title }}</span>
+						<UButton
+							:to="{ name: 'album', params: { albumId: row.id } }"
+							target="_blank"
+							size="xs"
+							variant="ghost"
+							color="neutral"
+							icon="lucide:external-link"
+							class="shrink-0 text-muted"
+						/>
+					</span>
+					<div role="cell" class="flex min-h-6 min-w-0 flex-col justify-center gap-2 max-lg:col-span-2 max-lg:row-start-2">
+						<ShareLine
+							v-for="perm in row.permissions"
+							:key="perm.id ?? undefined"
+							labelled
+							:perm="perm"
+							:with-album="false"
+							@delete="deletePermission"
+						/>
+						<span v-if="row.permissions.length === 0" class="text-dimmed">{{ $t("sharing.not_shared") }}</span>
+					</div>
+					<UButton
+						size="xs"
+						variant="outline"
+						color="primary"
+						icon="lucide:plus"
+						class="justify-self-end"
+						:aria-label="$t('sharing.add_new_access_permission')"
+						:title="$t('sharing.add_new_access_permission')"
+						@click="openCreateShareDialog(row)"
+					/>
+				</div>
 			</div>
-		</div>
-	</UMain>
+		</SettingsCard>
+	</AdminPage>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import ShareLine from "@/v8/components/forms/sharing/ShareLine.vue";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
+import { GRANT_ICONS, type Grant } from "@/v8/utils/grants";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import BulkSharingModal from "@/v8/components/forms/sharing/BulkSharingModal.vue";
 import AlbumCreateShareDialog from "@/v8/components/forms/album/AlbumCreateShareDialog.vue";
@@ -114,7 +109,6 @@ import SharingService from "@/services/sharing-service";
 import AlbumListV3Service from "@/services/album-list-v3-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { trans } from "laravel-vue-i18n";
-import type { TableColumn } from "@nuxt/ui";
 import { type UserOrGroupId } from "@/stores/UsersAndGroupsState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 
@@ -167,11 +161,10 @@ const albumDepths = computed<number[]>(() => {
 	return depths;
 });
 
-const columns: TableColumn<AlbumSharesRow>[] = [
-	{ id: "title", header: trans("sharing.album_title"), meta: { class: { th: "w-1/2", td: "w-1/2" } } },
-	{ id: "shares" },
-	{ id: "actions", meta: { class: { th: "w-12 min-w-12 max-w-12 text-center", td: "w-12 min-w-12 max-w-12 text-center" } } },
-];
+const COLUMNS = "gap-x-6 px-4 sm:px-5 grid-cols-[minmax(0,1fr)_2rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,3.2fr)_2rem]";
+const rights = computed(() =>
+	(Object.keys(GRANT_ICONS) as Grant[]).filter((r) => r !== "cull" || (lycheeStore.is_pro_enabled && lycheeStore.is_culling_enabled)),
+);
 
 // Rebuilds the flat per-permission object ShareLine already knows how to
 // render from the Struct-of-Arrays response at index `i`.

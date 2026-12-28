@@ -56,7 +56,7 @@ function deferred<T>(): Deferred<T> {
 }
 
 const passthrough = { template: "<div><slot /></div>" };
-const modal = { template: '<div><slot name="body" /><slot name="footer" /></div>' };
+const modal = { template: '<div><slot name="content"><slot name="body" /><slot name="footer" /></slot></div>' };
 const input = {
 	props: ["modelValue"],
 	emits: ["update:modelValue"],

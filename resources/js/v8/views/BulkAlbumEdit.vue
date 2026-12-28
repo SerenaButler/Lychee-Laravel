@@ -393,7 +393,7 @@ const columns = computed<TableColumn<BulkAlbumRow>[]>(() => {
 	const cols = [
 		select,
 		title,
-		col("owner", "w-20", { accessorKey: "owner_name", header: trans("bulk_album_edit.col_owner") } as Partial<TableColumn<BulkAlbumRow>>),
+		col("owner", "w-24", { accessorKey: "owner_name", header: trans("bulk_album_edit.col_owner") } as Partial<TableColumn<BulkAlbumRow>>),
 		col("license", "w-36", {
 			header: trans("bulk_album_edit.col_license"),
 			cell: ({ row }) => licenseLabel(row.original.license),
@@ -418,7 +418,7 @@ function licenseLabel(license: string | null): string {
 }
 
 function switchCol(id: string): TableColumn<BulkAlbumRow> {
-	return { id, meta: { class: { th: "w-18 text-center", td: "text-center" } } };
+	return { id, meta: { class: { th: "w-18 px-0 text-center", td: "text-center" } } };
 }
 
 // The rows are virtualized against the page. Nuxt UI only knows elements as scroll container, so the

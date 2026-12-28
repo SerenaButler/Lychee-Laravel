@@ -1,28 +1,28 @@
 <template>
-	<Fieldset v-if="u2f" :legend="$t('profile.u2f.header')" :toggleable="true" class="hover:border-primary pt-2">
-		<div class="text-muted text-center">{{ $t("profile.u2f.info") }}</div>
+	<SettingsCard v-if="u2f" icon="lucide:fingerprint" :title="$t('profile.u2f.header')">
+		<p class="max-w-prose px-4 py-4 text-toned sm:px-5">{{ $t("profile.u2f.info") }}</p>
 		<SetSecondFactorLine v-for="credential in u2f" :key="credential.id" :u2f="credential" @delete="deleteU2F" />
-		<div v-if="u2f.length === 0">
-			<p class="text-muted text-center">{{ $t("profile.u2f.empty") }}</p>
+		<div class="flex flex-wrap items-center gap-3 border-t border-default px-4 py-3 sm:px-5">
+			<p v-if="isWebAuthnUnavailable" class="flex items-center gap-2 font-medium text-highlighted">
+				<UIcon name="lucide:triangle-alert" class="size-4 shrink-0 text-warning" />{{ $t("profile.u2f.not_secure") }}
+			</p>
+			<template v-else>
+				<span v-if="u2f.length === 0" class="text-muted">{{ $t("profile.u2f.empty") }}</span>
+				<UButton size="lg" color="neutral" variant="outline" icon="lucide:plus" class="ms-auto" @click="register">{{
+					$t("profile.u2f.new")
+				}}</UButton>
+			</template>
 		</div>
-
-		<div v-if="isWebAuthnUnavailable" class="w-full text-lg font-bold">
-			<h1 class="p-3 text-center w-full">{{ $t("profile.u2f.not_secure") }}</h1>
-		</div>
-		<div v-if="!isWebAuthnUnavailable" class="w-full mt-4">
-			<UButton color="success" variant="ghost" class="w-full font-bold justify-center" @click="register">
-				{{ $t("profile.u2f.new") }}
-			</UButton>
-		</div>
-	</Fieldset>
+	</SettingsCard>
 </template>
+
 <script setup lang="ts">
 import WebAuthnService from "@/services/webauthn-service";
 import { computed, ref } from "vue";
 import SetSecondFactorLine from "@/v8/components/forms/profile/SetSecondFactorLine.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { trans } from "laravel-vue-i18n";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 
 const u2f = ref<App.Http.Resources.Models.WebAuthnResource[] | undefined>(undefined);
 const toast = useAppToast();

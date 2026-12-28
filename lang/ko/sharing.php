@@ -32,6 +32,18 @@ return [
     'users' => '사용자',
     'no_users' => '선택할 수 있는 사용자가 없습니다.',
     'no_albums' => '선택할 수 있는 앨범이 없습니다.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => '읽기 권한 부여',
         'original' => '원본 사진 접근 권한 부여',

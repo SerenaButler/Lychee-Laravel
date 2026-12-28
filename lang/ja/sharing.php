@@ -32,6 +32,18 @@ return [
     'users' => 'ユーザー',
     'no_users' => '選択可能なユーザーがいません。',
     'no_albums' => '選択可能なアルバムがありません。',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => '閲覧権限を付与',
         'original' => 'オリジナル写真へのアクセスを付与',

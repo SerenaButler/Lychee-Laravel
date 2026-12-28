@@ -1,83 +1,68 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true">
-		<template #body>
-			<div class="flex flex-col items-center gap-4">
-				<div class="text-highlighted">
-					{{ $t("sharing.bulk_share_instr") }}
-				</div>
-				<div class="w-full flex gap-2">
-					<USelectMenu
-						v-model="selectedAlbums"
-						:items="targetAlbums"
-						label-key="original"
-						value-key="id"
-						multiple
-						class="w-full"
-						:placeholder="$t('sharing.albums')"
-					>
-						<template #item-label="{ item }">{{ trim(item.original) }}</template>
-					</USelectMenu>
-					<USelectMenu
-						v-model="selectedUserMenuValues"
-						:items="userMenuItems"
-						label-key="name"
-						multiple
-						class="w-full"
-						:loading="usersGroupsList === undefined"
-						:placeholder="$t('sharing.users')"
-					>
-						<template #item-leading="{ item }">
-							<UIcon v-if="(item as unknown as UserOrGroup).type === 'group'" name="lucide:users" />
-						</template>
-					</USelectMenu>
-				</div>
-
-				<div class="w-1/2 flex justify-around items-center">
-					<UTooltip :text="$t('sharing.grants.read')"><UIcon name="lucide:eye" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.original')"><UIcon name="lucide:app-window" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.download')"><UIcon name="lucide:cloud-download" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.upload')"><UIcon name="lucide:upload" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.edit')"><UIcon name="lucide:file-edit" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
-					<UTooltip v-if="isCullOffered" :text="$t('sharing.grants.cull')"><UIcon name="lucide:check-check" /></UTooltip>
-				</div>
-				<div class="w-1/2 flex items-center justify-around">
-					<UCheckbox v-model="grantsReadAccess" disabled />
-					<UCheckbox v-model="grantsFullPhotoAccess" />
-					<UCheckbox v-model="grantsDownload" />
-					<UCheckbox v-model="grantsUpload" :disabled="lockUpload(grantsUpload)" />
-					<UCheckbox v-model="grantsEdit" :disabled="lockEdit(grantsEdit)" />
-					<UCheckbox v-model="grantsMove" :disabled="lockEdit(grantsMove)" />
-					<UCheckbox v-model="grantsDelete" :disabled="lockEdit(grantsDelete)" />
-					<UCheckbox v-model="highlightShown" :disabled="isHighlightLocked" />
-					<UCheckbox v-if="isCullOffered" v-model="cullShown" :disabled="isCullLocked" />
-				</div>
-			</div>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton color="neutral" variant="soft" class="flex-1 justify-center font-bold" @click="closeCallback">{{
-					$t("dialogs.button.cancel")
-				}}</UButton>
-				<UButton
-					:disabled="!selectedAlbums.length || !selectedUsersOrGroups.length"
-					color="success"
-					variant="solid"
-					icon="lucide:user-plus"
-					class="flex-1 justify-center"
-					@click="create"
+	<DialogFrame
+		v-model:open="visible"
+		icon="lucide:user-plus"
+		:title="$t('sharing.bluk_share')"
+		:action="$t('sharing.share')"
+		:disabled="!selectedAlbums.length || !selectedUsersOrGroups.length"
+		@submit="create"
+	>
+		<p class="px-1 text-toned">{{ $t("sharing.bulk_share_instr") }}</p>
+		<SettingsCard icon="lucide:users" :title="$t('sharing.title')">
+			<FormRow for="share_albums" :label="$t('sharing.albums')">
+				<USelectMenu
+					id="share_albums"
+					v-model="selectedAlbums"
+					:items="targetAlbums"
+					label-key="original"
+					value-key="id"
+					multiple
+					class="w-full"
+					:placeholder="$t('sharing.albums')"
 				>
-					{{ $t("sharing.share") }}
-				</UButton>
+					<template #item-label="{ item }">{{ item.original.trim() }}</template>
+				</USelectMenu>
+			</FormRow>
+			<FormRow for="share_users" :label="$t('sharing.users')">
+				<USelectMenu
+					id="share_users"
+					v-model="selectedUserMenuValues"
+					:items="userMenuItems"
+					label-key="name"
+					multiple
+					class="w-full"
+					:loading="usersGroupsList === undefined"
+					:placeholder="$t('sharing.users')"
+				>
+					<template #item-leading="{ item }">
+						<UIcon v-if="(item as unknown as UserOrGroup).type === 'group'" name="lucide:users" />
+					</template>
+				</USelectMenu>
+			</FormRow>
+		</SettingsCard>
+		<SettingsCard icon="lucide:key-round" :title="$t('users.sections.rights')">
+			<div class="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-3 sm:px-5">
+				<GrantBox v-model="grantsReadAccess" right="read" disabled />
+				<GrantBox v-model="grantsFullPhotoAccess" right="original" />
+				<GrantBox v-model="grantsDownload" right="download" />
+				<GrantBox v-model="grantsUpload" right="upload" :disabled="lockUpload(grantsUpload)" />
+				<GrantBox v-model="grantsEdit" right="edit" :disabled="lockEdit(grantsEdit)" />
+				<GrantBox v-model="grantsMove" right="move" :disabled="lockEdit(grantsMove)" />
+				<GrantBox v-model="grantsDelete" right="delete" :disabled="lockEdit(grantsDelete)" />
+				<GrantBox v-model="highlightShown" right="highlight" :disabled="isHighlightLocked" />
+				<GrantBox v-if="isCullOffered" v-model="cullShown" right="cull" :disabled="isCullLocked" />
 			</div>
-		</template>
-	</UModal>
+		</SettingsCard>
+	</DialogFrame>
 </template>
+
 <script setup lang="ts">
+import GrantBox from "@/v8/components/forms/sharing/GrantBox.vue";
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { useHeldGrants } from "@/composables/useHeldGrants";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { onMounted } from "vue";
 import SharingService from "@/services/sharing-service";
 import { useHighlightCullGrants } from "@/v8/composables/sharing/highlightCullGrants";
@@ -124,13 +109,6 @@ const grantsReadAccess = ref(true);
 const highlightCull = useHighlightCullGrants(grantsEdit);
 const { highlightShown, cullShown, isHighlightLocked, isCullLocked, isCullOffered } = highlightCull;
 
-function trim(str: string) {
-	if (str.length > 20) {
-		return str.replace(/^\s+|\s+$/g, "").substring(0, 20) + "...";
-	}
-	return str;
-}
-
 function reset() {
 	selectedUsersOrGroups.value = [];
 	selectedAlbums.value = [];
@@ -143,10 +121,12 @@ function reset() {
 	highlightCull.reset();
 }
 
-function closeCallback() {
-	reset();
-	visible.value = false;
-}
+// Every opening starts empty, however the dialog was closed.
+watch(visible, (isOpen) => {
+	if (isOpen) {
+		reset();
+	}
+});
 
 function loadAlbums() {
 	SharingService.listAlbums().then((response) => {
@@ -181,7 +161,7 @@ function create() {
 	SharingService.add(data).then(() => {
 		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("sharing.permission_created"), life: 3000 });
 		emits("createdPermission");
-		closeCallback();
+		visible.value = false;
 	});
 }
 

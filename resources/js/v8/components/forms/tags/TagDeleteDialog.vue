@@ -1,35 +1,18 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true">
-		<template #body>
-			<p class="text-center text-highlighted max-w-xl text-wrap">
-				{{ confirmMessage }}<br /><br />
-				<span class="text-muted">
-					<UIcon name="lucide:triangle-alert" class="ltr:mr-2 rtl:ml-2 text-warning" />{{ $t("tags.delete_warning") }}
-				</span>
-			</p>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton
-					class="flex-1 justify-center"
-					color="neutral"
-					variant="soft"
-					@click="
-						() => {
-							visible = false;
-						}
-					"
-				>
-					{{ $t("dialogs.button.cancel") }}
-				</UButton>
-				<UButton variant="solid" class="flex-1 justify-center" color="error" @click="execute">
-					{{ $t("tags.delete") }}
-				</UButton>
-			</div>
-		</template>
-	</UModal>
+	<ConfirmFrame
+		v-model:open="visible"
+		icon="lucide:trash"
+		color="error"
+		:title="$t('tags.delete')"
+		:action="$t('tags.delete')"
+		:message="confirmMessage"
+		:warning="$t('tags.delete_warning')"
+		@submit="execute"
+	/>
 </template>
+
 <script setup lang="ts">
+import ConfirmFrame from "@/v8/components/settings/structured/ConfirmFrame.vue";
 import { sprintf } from "@/utils/sprintf";
 import { trans } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";

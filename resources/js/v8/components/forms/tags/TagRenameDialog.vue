@@ -1,33 +1,25 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true">
-		<template #body>
-			<UFormField :label="$t('tags.rename_tag')">
-				<UInput id="title" v-model="name" class="w-full" />
-			</UFormField>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton
-					class="flex-1 justify-center"
-					color="neutral"
-					variant="soft"
-					@click="
-						() => {
-							visible = false;
-						}
-					"
-				>
-					{{ $t("dialogs.button.cancel") }}
-				</UButton>
-				<UButton class="flex-1 justify-center" variant="solid" color="primary" @click="execute">
-					{{ $t("tags.rename") }}
-				</UButton>
-			</div>
-		</template>
-	</UModal>
+	<DialogFrame
+		v-model:open="visible"
+		narrow
+		icon="lucide:pencil"
+		:title="$t('tags.rename_tag')"
+		:action="$t('tags.rename')"
+		:disabled="!name"
+		@submit="execute"
+	>
+		<SettingsCard>
+			<FormRow for="title" below :label="$t('tags.column_name')">
+				<UInput id="title" v-model="name" size="lg" class="w-full" @keydown.enter="execute" />
+			</FormRow>
+		</SettingsCard>
+	</DialogFrame>
 </template>
 
 <script setup lang="ts">
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { ref, watch } from "vue";
 import AlbumService from "@/services/album-service";
 import { useAppToast } from "@/v8/composables/useAppToast";

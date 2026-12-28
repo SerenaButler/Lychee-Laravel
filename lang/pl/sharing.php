@@ -32,6 +32,18 @@ return [
     'users' => 'Użytkownicy',
     'no_users' => 'Brak użytkowników do wyboru.',
     'no_albums' => 'Brak albumów do wyboru.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Przyznaje dostęp do odczytu',
         'original' => 'Zapewnia dostęp do oryginalnego zdjęcia',

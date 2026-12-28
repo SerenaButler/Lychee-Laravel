@@ -32,6 +32,18 @@ return [
     'users' => 'Пользователи',
     'no_users' => 'Нет выбираемых пользователей.',
     'no_albums' => 'Нет выбираемых альбомов.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Предоставляет доступ для чтения',
         'original' => 'Предоставляет доступ к оригинальной фотографии',

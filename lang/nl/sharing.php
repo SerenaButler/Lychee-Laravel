@@ -32,6 +32,18 @@ return [
     'users' => 'Gebruikers',
     'no_users' => 'Geen selecteerbare gebruikers.',
     'no_albums' => 'Geen selecteerbare albums.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Geeft leesrechten',
         'original' => 'Geeft toegang tot originele foto',

@@ -32,6 +32,18 @@ return [
 	'users' => 'Pengguna',
 	'no_users' => 'Tidak ada pengguna yang dapat dipilih.',
 	'no_albums' => 'Tidak ada album yang dapat dipilih.',
+	'not_shared' => 'Not shared',
+	'rights' => [
+		'read' => 'View',
+		'original' => 'Original',
+		'download' => 'Download',
+		'upload' => 'Upload',
+		'edit' => 'Edit',
+		'move' => 'Move',
+		'delete' => 'Delete',
+		'highlight' => 'Highlight',
+		'cull' => 'Cull',
+	],
 	'grants' => [
 		'read' => 'Memberikan akses baca',
 		'original' => 'Memberikan akses ke foto asli',

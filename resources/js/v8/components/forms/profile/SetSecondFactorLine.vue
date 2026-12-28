@@ -1,16 +1,20 @@
 <template>
-	<div class="w-full flex flex-wrap md:flex-nowrap gap-2 justify-center items-center h-12">
-		<span class="w-1/4 text-sm text-muted">{{ formattedCreatedAt }}</span>
-		<UInput v-model="alias" class="w-1/2!" :aria-label="$t('profile.u2f.alias')" :color="isInvalid ? 'error' : undefined" />
-		<span v-if="isInvalid" class="w-1/4 text-xs text-muted text-center">{{ $t("profile.u2f.5_chars") }}</span>
-		<UButton v-if="isModified && !isInvalid" color="primary" variant="ghost" class="w-1/4" @click="saveU2F">
-			<UIcon name="lucide:save" /><span class="hidden md:inline">{{ $t("dialogs.button.save") }}</span>
+	<div class="flex flex-wrap items-center gap-2 border-t border-default px-4 py-3 sm:px-5">
+		<div class="min-w-48 flex-1">
+			<UInput v-model="alias" class="w-full" :aria-label="$t('profile.u2f.alias')" :color="isInvalid ? 'error' : undefined" />
+			<p class="mt-1 text-[0.8125rem]/5" :class="isInvalid ? 'text-error' : 'text-muted'">
+				{{ isInvalid ? $t("profile.u2f.5_chars") : formattedCreatedAt }}
+			</p>
+		</div>
+		<UButton v-if="isModified" color="primary" variant="solid" icon="lucide:save" class="self-start" :disabled="isInvalid" @click="saveU2F">
+			{{ $t("dialogs.button.save") }}
 		</UButton>
-		<UButton v-if="!isModified" color="error" variant="ghost" class="w-1/4" @click="deleteU2F">
-			<UIcon name="lucide:trash" /><span class="hidden md:inline">{{ $t("dialogs.button.delete") }}</span>
-		</UButton>
+		<UButton v-else color="error" variant="outline" icon="lucide:trash" class="self-start" @click="deleteU2F">{{
+			$t("dialogs.button.delete")
+		}}</UButton>
 	</div>
 </template>
+
 <script setup lang="ts">
 import WebAuthnService from "@/services/webauthn-service";
 import { useAppToast } from "@/v8/composables/useAppToast";

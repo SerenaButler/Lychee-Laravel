@@ -32,6 +32,18 @@ return [
     'users' => 'Používatelia',
     'no_users' => 'Žiadni používatelia na výber.',
     'no_albums' => 'Žiadne albumy na výber.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Udeľuje prístup na čítanie',
         'original' => 'Udeľuje prístup k originálnej fotografii',

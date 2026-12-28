@@ -1,92 +1,53 @@
 <template>
-	<Fieldset v-if="user && user.id !== null" :legend="$t('profile.login.header')" :toggleable="true" class="hover:border-primary pt-2">
-		<form>
-			<div v-if="user.is_ldap" class="w-full p-4 text-muted">
-				<UIcon name="lucide:info" class="ltr:mr-2 rtl:ml-2" />
-				<span>{{ $t("profile.login.ldap_managed") }}</span>
-				<UButton
-					color="neutral"
-					variant="soft"
-					class="w-full font-bold shrink mt-4 justify-center"
-					@click="
-						() => {
-							isApiTokenOpen = !isApiTokenOpen;
-						}
-					"
-				>
-					{{ $t("profile.login.api_token") }}
-				</UButton>
-			</div>
-			<template v-else>
-				<div v-if="is_basic_auth_enabled" class="w-full mb-6">
-					<div class="pb-4">
-						{{ $t("profile.login.enter_current_password") }}
-					</div>
-					<UFormField :label="$t('profile.login.current_password')">
-						<InputPassword id="oldPassword" v-model="oldPassword" :invalid="!oldPassword && hasChanged" />
-					</UFormField>
-				</div>
-				<div v-if="is_basic_auth_enabled" class="w-full mb-6">
-					<UFormField :label="$t('profile.login.username')">
-						<InputText id="username" v-model="username" />
-					</UFormField>
-					<UButton color="neutral" variant="link" class="mt-4 p-0" @click="togglePasswordChange">
+	<SettingsCard v-if="user && user.id !== null" icon="lucide:user" :title="$t('profile.login.header')">
+		<p v-if="user.is_ldap" class="flex items-start gap-2 px-4 py-4 text-toned sm:px-5">
+			<UIcon name="lucide:info" class="mt-0.5 size-4 shrink-0 text-primary" />{{ $t("profile.login.ldap_managed") }}
+		</p>
+		<form v-else @submit.prevent>
+			<FormRow v-if="is_basic_auth_enabled" for="username" :label="$t('profile.login.username')">
+				<InputText id="username" v-model="username" />
+			</FormRow>
+			<FormRow for="display_name" :label="$t('profile.login.display_name')" :hint="$t('profile.login.display_name_instruction')">
+				<InputText id="display_name" v-model="display_name" />
+			</FormRow>
+			<FormRow for="email" :label="$t('profile.login.email')" :hint="$t('profile.login.email_instruction')">
+				<InputText id="email" v-model="email" />
+			</FormRow>
+			<template v-if="is_basic_auth_enabled">
+				<div class="border-b border-default px-4 py-3 sm:px-5">
+					<UButton color="neutral" variant="outline" icon="lucide:key-round" @click="togglePasswordChange">
 						{{ $t(isChangePasswordOpen ? "profile.login.cancel_password_change" : "profile.login.change_password") }}
 					</UButton>
-					<template v-if="isChangePasswordOpen">
-						<div class="pt-4">
-							{{ $t("profile.login.credentials_update") }}
-						</div>
-						<UFormField class="mt-4" :label="$t('profile.login.new_password')">
-							<InputPassword id="password" v-model="password" has-check />
-						</UFormField>
-						<UFormField class="mt-4" :label="$t('profile.login.confirm_new_password')">
+				</div>
+				<template v-if="isChangePasswordOpen">
+					<FormRow for="password" :label="$t('profile.login.new_password')">
+						<div class="flex flex-col"><InputPassword id="password" v-model="password" has-check /></div>
+						<p class="mt-2 text-[0.8125rem]/5 text-muted" v-html="$t('profile.login.password_strength_info')" />
+					</FormRow>
+					<FormRow for="password_confirmation" :label="$t('profile.login.confirm_new_password')">
+						<div class="flex flex-col">
 							<InputPassword id="password_confirmation" v-model="password_confirmation" :invalid="password !== password_confirmation" />
-						</UFormField>
-						<div class="text-muted mt-2">
-							<UIcon name="lucide:circle-question-mark" class="inline-block size-4 text-info" />
-							<span v-html="$t('profile.login.password_strength_info')"></span>
 						</div>
-					</template>
-				</div>
-				<div class="w-full mb-6">
-					<div class="pb-4">
-						{{ $t("profile.login.display_name_instruction") }}
-					</div>
-					<UFormField :label="$t('profile.login.display_name')">
-						<InputText id="display_name" v-model="display_name" />
-					</UFormField>
-				</div>
-				<div class="w-full">
-					<div class="pb-4">
-						{{ $t("profile.login.email_instruction") }}
-					</div>
-					<UFormField :label="$t('profile.login.email')">
-						<InputText id="email" v-model="email" />
-					</UFormField>
-				</div>
-				<UFieldGroup class="w-full mt-4">
-					<UButton color="primary" variant="solid" class="flex-1 font-bold justify-center" @click="save">
-						{{ $t("profile.login.change") }}
-					</UButton>
-					<UButton
-						color="neutral"
-						variant="soft"
-						class="flex-1 font-bold justify-center"
-						@click="
-							() => {
-								isApiTokenOpen = !isApiTokenOpen;
-							}
-						"
-					>
-						{{ $t("profile.login.api_token") }}
-					</UButton>
-				</UFieldGroup>
+					</FormRow>
+				</template>
+				<!-- Last, as it confirms all of the above. -->
+				<FormRow for="oldPassword" :label="$t('profile.login.current_password')">
+					<div class="flex flex-col"><InputPassword id="oldPassword" v-model="oldPassword" :invalid="!oldPassword && hasChanged" /></div>
+				</FormRow>
 			</template>
 		</form>
-	</Fieldset>
+		<div class="flex flex-wrap justify-end gap-2 border-t border-default px-4 py-3 sm:px-5">
+			<UButton size="lg" color="neutral" variant="outline" icon="lucide:key-square" @click="isApiTokenOpen = !isApiTokenOpen">
+				{{ $t("profile.login.api_token") }}
+			</UButton>
+			<UButton v-if="!user.is_ldap" size="lg" color="primary" variant="solid" @click="save">
+				{{ $t("profile.login.change") }}
+			</UButton>
+		</div>
+	</SettingsCard>
 	<ApiToken v-model="isApiTokenOpen" />
 </template>
+
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
@@ -96,7 +57,8 @@ import ApiToken from "@/v8/components/forms/profile/ApiToken.vue";
 import ProfileService from "@/services/profile-service";
 import AuthService from "@/services/auth-service";
 import { trans } from "laravel-vue-i18n";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 

@@ -1,45 +1,34 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true">
-		<template #header>
-			<span class="font-bold">{{ $t("bulk_album_edit.set_owner_description") }}</span>
-		</template>
-		<template #body>
-			<USelectMenu
-				v-model="selectedOwner"
-				:items="users"
-				label-key="username"
-				searchable
-				:placeholder="$t('bulk_album_edit.set_owner_select_user')"
-				class="w-full"
-			/>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton
-					class="flex-1 justify-center"
-					:label="$t('bulk_album_edit.cancel')"
-					color="neutral"
-					variant="soft"
-					@click="
-						() => {
-							visible = false;
-						}
-					"
+	<DialogFrame
+		v-model:open="visible"
+		narrow
+		icon="lucide:user"
+		color="error"
+		:title="$t('bulk_album_edit.action_set_owner')"
+		:action="$t('bulk_album_edit.transfer')"
+		:disabled="selectedOwner === undefined"
+		@submit="doSetOwner"
+	>
+		<SettingsCard>
+			<FormRow for="new_owner" below :label="$t('bulk_album_edit.set_owner_select_user')" :hint="$t('bulk_album_edit.set_owner_description')">
+				<USelectMenu
+					id="new_owner"
+					v-model="selectedOwner"
+					:items="users"
+					label-key="username"
+					size="lg"
+					:placeholder="$t('bulk_album_edit.set_owner_select_user')"
+					class="w-full"
 				/>
-				<UButton
-					class="flex-1 justify-center"
-					:label="$t('bulk_album_edit.transfer')"
-					color="error"
-					variant="solid"
-					:disabled="selectedOwner === undefined"
-					@click="doSetOwner"
-				/>
-			</div>
-		</template>
-	</UModal>
+			</FormRow>
+		</SettingsCard>
+	</DialogFrame>
 </template>
 
 <script setup lang="ts">
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { ref, watch } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { trans } from "laravel-vue-i18n";

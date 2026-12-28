@@ -32,6 +32,18 @@ return [
     'users' => 'Användare',
     'no_users' => 'Inga valbara användare.',
     'no_albums' => 'Inga valbara album.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Ger läsåtkomst',
         'original' => 'Ger åtkomst till originalfoto',

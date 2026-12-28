@@ -32,6 +32,18 @@ return [
     'users' => 'Brukere',
     'no_users' => 'Ingen valgbare brukere.',
     'no_albums' => 'Ingen valgbare album.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Gir lesetilgang',
         'original' => 'Gir tilgang til originalbilde',

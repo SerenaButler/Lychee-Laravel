@@ -1,19 +1,15 @@
 <template>
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("profile.title") }}
-	</UHeader>
-	<UMain class="pt-6">
-		<UContainer class="max-w-3xl mx-auto flex flex-col gap-4">
+	<AdminPage :title="$t('profile.title')">
+		<div class="grid items-start gap-4 xl:grid-cols-2">
 			<SetLogin />
-			<SetOauth />
-			<SetSecondFactor v-if="is_webauthn_enabled" />
-			<SetSharedAlbumsVisibility />
-			<ClaimBySelfie />
-		</UContainer>
-	</UMain>
+			<div class="flex flex-col gap-4">
+				<SetSharedAlbumsVisibility />
+				<SetSecondFactor v-if="is_webauthn_enabled" />
+				<SetOauth />
+				<ClaimBySelfie />
+			</div>
+		</div>
+	</AdminPage>
 </template>
 <script setup lang="ts">
 import SetLogin from "@/v8/components/forms/profile/SetLogin.vue";
@@ -21,7 +17,7 @@ import SetSecondFactor from "@/v8/components/forms/profile/SetSecondFactor.vue";
 import SetOauth from "@/v8/components/forms/profile/SetOauth.vue";
 import SetSharedAlbumsVisibility from "@/v8/components/forms/profile/SetSharedAlbumsVisibility.vue";
 import ClaimBySelfie from "@/v8/components/forms/profile/ClaimBySelfie.vue";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 

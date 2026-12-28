@@ -33,6 +33,18 @@ return [
     'no_users' => 'Няма налични потребители за избор.',
     'no_albums' => 'Няма налични албуми за избор.',
 
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Дава право на четене',
         'original' => 'Дава достъп до оригиналната снимка',

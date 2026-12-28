@@ -32,6 +32,18 @@ return [
     'users' => 'Felhasználók',
     'no_users' => 'Nincsenek kiválasztható felhasználók.',
     'no_albums' => 'Nincsenek kiválasztható albumok.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Olvasási hozzáférést ad',
         'original' => 'Hozzáférést ad az eredeti fényképhez',

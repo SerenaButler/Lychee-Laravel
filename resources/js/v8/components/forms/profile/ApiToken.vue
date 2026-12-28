@@ -1,57 +1,86 @@
 <template>
-	<UModal v-model:open="visible" :dismissible="true">
-		<template #body>
-			<div class="flex flex-col justify-center gap-2 w-full items-center">
-				<template v-if="token === undefined">
-					<span>{{ tokenText }}</span>
-					<a v-if="isDisabled" class="cursor-pointer font-bold text-primary underline" @click="resetToken">
-						{{ $t("profile.token.create") }}
-					</a>
-					<a v-else class="cursor-pointer font-bold text-primary underline" @click="resetToken">
-						{{ $t("profile.token.reset") }}
-					</a>
-				</template>
-				<template v-else>
-					<span><UIcon name="lucide:triangle-alert" class="text-error ltr:mr-2 rtl:ml-2" />{{ $t("profile.token.warning") }}</span>
-					<UInput v-model="token" readonly class="w-full" />
-				</template>
+	<DialogFrame
+		:open="visible === true"
+		icon="lucide:key-square"
+		color="error"
+		:title="$t('profile.login.api_token').replace(/\s*…$/, '')"
+		:cancel="$t('dialogs.button.close')"
+		:action="!isDisabled && token === undefined ? $t('profile.token.disable') : undefined"
+		@update:open="(v) => (visible = v)"
+		@submit="disable"
+	>
+		<SettingsCard icon="lucide:key-round" title="Token">
+			<div v-if="token === undefined" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
+				<span class="flex-1 text-toned">{{ tokenText }}</span>
+				<UButton size="lg" color="primary" variant="solid" @click="resetToken">{{
+					$t(isDisabled ? "profile.token.create" : "profile.token.reset")
+				}}</UButton>
 			</div>
-			<div v-if="mcpUrl !== null" class="flex flex-col gap-2 w-full mt-4">
-				<USeparator />
-				<span class="font-bold mt-2">{{ $t("profile.token.mcp.title") }}</span>
-				<span class="text-sm text-muted">{{ $t("profile.token.mcp.description") }}</span>
-				<div class="flex gap-2 w-full">
-					<UInput :model-value="mcpUrl" readonly class="w-full" :aria-label="$t('profile.token.mcp.url')" />
-					<UButton icon="lucide:copy" color="neutral" variant="soft" :aria-label="$t('profile.token.mcp.copy')" @click="copy(mcpUrl)" />
+			<div v-else class="flex flex-col gap-3 px-4 py-4 sm:px-5">
+				<p class="flex items-start gap-2 text-highlighted">
+					<UIcon name="lucide:triangle-alert" class="mt-0.5 size-4 shrink-0 text-warning" />{{ $t("profile.token.warning") }}
+				</p>
+				<div class="flex gap-2">
+					<UInput :model-value="token" readonly size="lg" class="flex-1" :ui="{ base: 'font-mono' }" aria-label="Token" />
+					<UButton
+						size="lg"
+						icon="lucide:copy"
+						color="neutral"
+						variant="outline"
+						:aria-label="$t('profile.token.mcp.copy')"
+						@click="copy(token)"
+					/>
 				</div>
-				<span class="text-sm text-muted">{{ $t("profile.token.mcp.config") }}</span>
-				<div class="flex gap-2 w-full items-start">
+			</div>
+		</SettingsCard>
+		<SettingsCard v-if="mcpUrl !== null" icon="lucide:bot" :title="$t('profile.token.mcp.title')">
+			<FormRow for="mcp_url" below :label="$t('profile.token.mcp.url')" :hint="$t('profile.token.mcp.description')">
+				<div class="flex gap-2">
+					<UInput id="mcp_url" :model-value="mcpUrl" readonly size="lg" class="flex-1" />
+					<UButton
+						size="lg"
+						icon="lucide:copy"
+						color="neutral"
+						variant="outline"
+						:aria-label="$t('profile.token.mcp.copy')"
+						@click="copy(mcpUrl)"
+					/>
+				</div>
+			</FormRow>
+			<FormRow
+				for="mcp_config"
+				below
+				:label="$t('profile.token.mcp.config')"
+				:error="isDisabled && token === undefined ? $t('profile.token.mcp.no_token') : undefined"
+			>
+				<div class="flex items-start gap-2">
 					<UTextarea
+						id="mcp_config"
 						:model-value="mcpConfig"
 						readonly
+						autoresize
 						:rows="11"
-						class="w-full"
-						:ui="{ base: 'font-mono text-xs' }"
-						:aria-label="$t('profile.token.mcp.config')"
+						class="flex-1"
+						:ui="{ base: 'resize-none font-mono text-xs/5' }"
 					/>
-					<UButton icon="lucide:copy" color="neutral" variant="soft" :aria-label="$t('profile.token.mcp.copy')" @click="copy(mcpConfig)" />
+					<UButton
+						size="lg"
+						icon="lucide:copy"
+						color="neutral"
+						variant="outline"
+						:aria-label="$t('profile.token.mcp.copy')"
+						@click="copy(mcpConfig)"
+					/>
 				</div>
-				<span v-if="isDisabled && token === undefined" class="text-sm text-warning">{{ $t("profile.token.mcp.no_token") }}</span>
-			</div>
-		</template>
-		<template #footer>
-			<div class="flex w-full gap-2">
-				<UButton class="flex-1 justify-center" color="neutral" variant="soft" @click="close">
-					{{ $t("dialogs.button.close") }}
-				</UButton>
-				<UButton v-if="!isDisabled && token === undefined" variant="solid" class="flex-1 justify-center" color="error" @click="disable">
-					{{ $t("profile.token.disable") }}
-				</UButton>
-			</div>
-		</template>
-	</UModal>
+			</FormRow>
+		</SettingsCard>
+	</DialogFrame>
 </template>
+
 <script setup lang="ts">
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { computed, ref, watch } from "vue";
 import { trans } from "laravel-vue-i18n";
 import AuthService from "@/services/auth-service";
@@ -83,12 +112,6 @@ function copy(text: string) {
 		.then(() => toast.add({ severity: "info", summary: trans("toasts.info"), detail: trans("profile.token.mcp.copied"), life: 3000 }));
 }
 
-function close() {
-	// ! We hide this value to prevent the token from being displayed again.
-	token.value = undefined;
-	visible.value = false;
-}
-
 function disable() {
 	ProfileService.unsetToken().then(() => {
 		toast.add({
@@ -100,7 +123,12 @@ function disable() {
 	});
 }
 
-watch(visible, () => {
+watch(visible, (isOpen) => {
+	// However it is closed: the token is not displayed again.
+	token.value = undefined;
+	if (!isOpen) {
+		return;
+	}
 	AuthService.user().then((response) => {
 		tokenText.value = response.data.has_token ? trans("profile.token.unavailable") : trans("profile.token.no_data");
 		isDisabled.value = !response.data.has_token;

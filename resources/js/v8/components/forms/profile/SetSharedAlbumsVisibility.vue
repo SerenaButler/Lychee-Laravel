@@ -1,44 +1,36 @@
 <template>
-	<Fieldset v-if="user && user.id !== null" :legend="$t('profile.preferences.header')" :toggleable="true" class="hover:border-primary pt-2">
-		<form>
-			<div class="w-full mb-6">
-				<div class="pb-4 text-muted">
-					{{ $t("profile.shared_albums.instruction") }}
-				</div>
-				<USelectMenu
-					v-model="selectedMode"
-					:items="visibilityOptions"
-					value-key="value"
-					label-key="label"
-					class="w-full"
-					@update:model-value="markChanged"
-				>
-					<template #item-label="{ item }">
-						<div class="flex items-center justify-between w-full gap-3">
-							<span class="text-highlighted w-full">{{ item.label }}</span>
-							<span class="text-xs text-muted w-full ltr:text-right rtl:text-left">{{ item.description }}</span>
-						</div>
-					</template>
-				</USelectMenu>
-			</div>
-			<UFieldGroup class="w-full mt-4">
-				<UButton color="primary" variant="solid" class="flex-1 font-bold justify-center" @click="save">
-					{{ $t("profile.preferences.save") }}
-				</UButton>
-				<UButton color="neutral" variant="soft" class="flex-1 font-bold justify-center" @click="reset">
-					{{ $t("profile.preferences.reset") }}
-				</UButton>
-			</UFieldGroup>
-		</form>
-	</Fieldset>
+	<SettingsCard v-if="user && user.id !== null" icon="lucide:sliders-horizontal" :title="$t('profile.preferences.header')">
+		<FormRow
+			for="shared_albums"
+			below
+			:label="$t('profile.shared_albums.instruction')"
+			:hint="visibilityOptions.find((o) => o.value === selectedMode)?.description"
+		>
+			<RadioChoice
+				:model-value="selectedMode"
+				:options="visibilityOptions"
+				name="shared_albums"
+				:label="$t('profile.shared_albums.instruction')"
+				@update:model-value="choose"
+			/>
+		</FormRow>
+		<div class="flex flex-wrap justify-end gap-2 border-t border-default px-4 py-3 sm:px-5">
+			<UButton size="lg" color="neutral" variant="outline" :disabled="!hasChanged" @click="reset">{{
+				$t("profile.preferences.reset")
+			}}</UButton>
+			<UButton size="lg" color="primary" variant="solid" :disabled="!hasChanged" @click="save">{{ $t("profile.preferences.save") }}</UButton>
+		</div>
+	</SettingsCard>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import ProfileService from "@/services/profile-service";
 import { trans } from "laravel-vue-i18n";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import FormRow from "@/v8/components/settings/structured/FormRow.vue";
+import RadioChoice from "@/v8/components/settings/structured/RadioChoice.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { useUserStore } from "@/stores/UserState";
 import { storeToRefs } from "pinia";
 
@@ -77,7 +69,8 @@ const visibilityOptions = computed(() => [
 const hasChanged = ref(false);
 const toast = useAppToast();
 
-function markChanged(): void {
+function choose(mode: string | undefined): void {
+	selectedMode.value = mode ?? "default";
 	hasChanged.value = true;
 }
 
@@ -112,9 +105,14 @@ function save(): void {
 		});
 }
 
-onMounted(() => {
-	if (user.value) {
-		selectedMode.value = user.value.shared_albums_visibility ?? "default";
-	}
-});
+// On a direct visit the user arrives after the form: show the stored choice then too, unless one was made already.
+watch(
+	user,
+	() => {
+		if (!hasChanged.value) {
+			reset();
+		}
+	},
+	{ immediate: true },
+);
 </script>

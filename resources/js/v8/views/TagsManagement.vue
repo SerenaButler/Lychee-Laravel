@@ -28,69 +28,77 @@
 		"
 	/>
 
-	<UHeader :toggle="false">
-		<template #left>
-			<OpenLeftMenu />
-		</template>
-		{{ $t("tags.title") }}
-	</UHeader>
-	<UCard v-if="tags !== undefined" class="p-9 mx-auto max-w-3xl" :ui="{ header: 'hidden' }">
-		<div class="text-muted text-center mb-8" v-html="$t('tags.description')"></div>
-		<div v-if="tags.length === 0" class="p-4 text-center">{{ $t("tags.no_tags") }}</div>
-		<template v-else>
-			<div v-if="canEdit" class="flex justify-end gap-4 mb-8">
-				<UButton :disabled="!canMerge" variant="ghost" color="primary" @click="openMerge">
-					<UIcon name="lucide:shrink" />
-					{{ $t("tags.merge") }}
-				</UButton>
-				<UButton :disabled="!canDelete" variant="ghost" color="error" @click="openDelete">
-					<UIcon name="lucide:trash" />
-					{{ $t("tags.delete") }}
-				</UButton>
+	<AdminPage :title="$t('tags.title')">
+		<div class="max-w-prose text-toned" v-html="$t('tags.description')"></div>
+		<div v-if="tags === undefined" class="flex items-center justify-center gap-2 py-12"><LycheeLoadingIcon fast />{{ $t("tags.loading") }}</div>
+		<SettingsCard v-else-if="tags.length === 0">
+			<p class="px-4 py-12 text-center text-toned">{{ $t("tags.no_tags") }}</p>
+		</SettingsCard>
+		<SettingsCard v-else>
+			<div v-if="canEdit" class="flex flex-wrap justify-end gap-2 border-b border-accented px-4 py-3 sm:px-5">
+				<UButton
+					size="lg"
+					:disabled="!canMerge"
+					variant="outline"
+					color="neutral"
+					icon="lucide:shrink"
+					:label="$t('tags.merge')"
+					@click="openMerge"
+				/>
+				<UButton
+					size="lg"
+					:disabled="!canDelete"
+					variant="outline"
+					color="error"
+					icon="lucide:trash"
+					:label="$t('tags.delete')"
+					@click="openDelete"
+				/>
 			</div>
-			<UTable
-				:data="tags"
-				:columns="columns"
-				:meta="{ class: { tr: rowClass } }"
-				:on-select="(_e: Event, row: TableRow<Tag>) => navigate(row.original.id)"
-				class="w-full text-sm"
-				:ui="{ td: 'px-2 py-1', th: 'px-2' }"
-			>
-				<template #select-cell="{ row }">
-					<div class="text-center" @click.stop>
-						<UCheckbox :model-value="isSelected(row.original.id)" @update:model-value="() => toggleSelect(row.original.id)" />
-					</div>
-				</template>
-				<template #num_photos-cell="{ row }">
-					<span class="text-muted">{{ row.original.num_photos > 0 ? row.original.num_photos : "" }}</span>
-				</template>
-				<template #num_albums-cell="{ row }">
-					<span class="text-muted">{{ row.original.num_albums > 0 ? row.original.num_albums : "" }}</span>
-				</template>
-				<template #actions-cell="{ row }">
-					<div @click.stop>
-						<UButton
-							variant="ghost"
-							color="neutral"
-							size="sm"
-							icon="lucide:pencil"
-							class="cursor-pointer"
-							@click="openRenameFor(row.original)"
-						/>
-					</div>
-				</template>
-			</UTable>
-		</template>
-	</UCard>
-	<div v-else class="flex justify-center items-center p-4">
-		<LycheeLoadingIcon fast />
-		<span class="ml-2">{{ $t("tags.loading") }}</span>
-	</div>
+			<!-- Several columns: a tag needs little room, and its numbers stay beside its name. The right and lower edge are cut off. -->
+			<ul class="-me-px -mb-px grid sm:grid-cols-2 xl:grid-cols-3">
+				<li
+					v-for="tag in tags"
+					:key="tag.id"
+					class="flex min-w-0 cursor-pointer items-center gap-3 border-e border-b border-default px-4 py-2 sm:px-5"
+					:class="isSelected(tag.id) ? 'bg-primary/10' : 'hover:bg-primary/5'"
+					@click="navigate(tag.id)"
+				>
+					<UCheckbox
+						v-if="canEdit"
+						:model-value="isSelected(tag.id)"
+						:aria-label="tag.name"
+						@click.stop
+						@update:model-value="() => toggleSelect(tag.id)"
+					/>
+					<button type="button" class="min-w-0 flex-1 cursor-pointer truncate text-start font-medium text-highlighted" :title="tag.name">
+						{{ tag.name }}
+					</button>
+					<span v-if="tag.num_photos > 0" class="flex items-center gap-1 text-muted" :title="$t('tags.column_photos')">
+						<UIcon name="lucide:image" class="size-4" />{{ tag.num_photos }}
+					</span>
+					<span v-if="tag.num_albums > 0" class="flex items-center gap-1 text-muted" :title="$t('tags.column_albums')">
+						<UIcon name="lucide:folder" class="size-4" />{{ tag.num_albums }}
+					</span>
+					<UButton
+						v-if="canEdit"
+						variant="ghost"
+						color="neutral"
+						size="sm"
+						icon="lucide:pencil"
+						:aria-label="$t('tags.rename')"
+						@click.stop="openRenameFor(tag)"
+					/>
+				</li>
+			</ul>
+		</SettingsCard>
+	</AdminPage>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
-import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import { onMounted } from "vue";
+import AdminPage from "@/v8/components/settings/structured/AdminPage.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import { useTagsRefresher } from "@/composables/tags/tagsRefresher";
 import { useTagsActions } from "@/v8/composables/tags/tagsActions";
@@ -99,10 +107,6 @@ import TagMergeDialog from "@/v8/components/forms/tags/TagMergeDialog.vue";
 import TagDeleteDialog from "@/v8/components/forms/tags/TagDeleteDialog.vue";
 import { onKeyDown } from "@vueuse/core";
 import { useRouter } from "vue-router";
-import { trans } from "laravel-vue-i18n";
-import type { TableColumn, TableRow } from "@nuxt/ui";
-
-type Tag = App.Http.Resources.Tags.TagResource;
 
 const router = useRouter();
 const { tags, canEdit, load } = useTagsRefresher();
@@ -125,30 +129,6 @@ const {
 	openDelete,
 	navigate,
 } = useTagsActions(tags, router);
-
-function rowClass(row: TableRow<Tag>): string {
-	return isSelected(row.original.id) ? "cursor-pointer bg-primary/10" : "cursor-pointer hover:bg-elevated/50";
-}
-
-const columns = computed<TableColumn<Tag>[]>(() => {
-	const cols: TableColumn<Tag>[] = [];
-
-	if (canEdit.value) {
-		cols.push({ id: "select", meta: { class: { td: "w-10" } } });
-	}
-
-	cols.push(
-		{ accessorKey: "name", header: trans("tags.column_name") },
-		{ id: "num_photos", header: trans("tags.column_photos"), meta: { class: { th: "text-center w-24", td: "text-center w-24" } } },
-		{ id: "num_albums", header: trans("tags.column_albums"), meta: { class: { th: "text-center w-24", td: "text-center w-24" } } },
-	);
-
-	if (canEdit.value) {
-		cols.push({ id: "actions", meta: { class: { td: "w-10" } } });
-	}
-
-	return cols;
-});
 
 onMounted(load);
 

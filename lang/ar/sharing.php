@@ -32,6 +32,18 @@ return [
     'users' => 'المستخدمون',
     'no_users' => 'لا يوجد مستخدمون يمكن اختيارهم.',
     'no_albums' => 'لا توجد ألبومات يمكن اختيارها.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'يمنح حق القراءة',
         'original' => 'يمنح الوصول إلى الصورة الأصلية',

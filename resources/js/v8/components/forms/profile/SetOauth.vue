@@ -1,30 +1,31 @@
 <template>
-	<Fieldset v-if="oauths !== undefined" :legend="title" :toggleable="true" class="hover:border-primary pt-2">
-		<div v-if="oauths.length === 0" class="pt-5">
-			<p class="text-muted">{{ $t("profile.oauth.setup_env") }}</p>
+	<SettingsCard v-if="oauths !== undefined" icon="lucide:link" :title="title">
+		<p v-if="oauths.length === 0" class="px-4 py-4 text-toned sm:px-5">{{ $t("profile.oauth.setup_env") }}</p>
+		<div
+			v-for="oauth in oauths"
+			:key="oauth.providerType"
+			class="flex min-h-14 flex-wrap items-center gap-3 border-default px-4 py-2.5 not-last:border-b sm:px-5"
+		>
+			<UIcon :name="oauth.icon" class="size-5 shrink-0" :class="{ 'text-success': oauth.isEnabled }" />
+			<span class="flex-1 font-medium text-highlighted">{{
+				oauth.isEnabled ? sprintf($t("profile.oauth.token_registered"), capitalize(oauth.providerType)) : capitalize(oauth.providerType)
+			}}</span>
+			<UButton v-if="oauth.isEnabled" color="error" variant="outline" class="capitalize" @click="clear(oauth.providerType)">{{
+				$t("profile.oauth.reset")
+			}}</UButton>
+			<UButton v-else :to="oauth.registrationRoute" external color="neutral" variant="outline">{{
+				sprintf($t("profile.oauth.setup"), capitalize(oauth.providerType))
+			}}</UButton>
 		</div>
-		<template v-else>
-			<div v-for="oauth in oauths" :key="oauth.providerType" class="text-highlighted">
-				<UIcon :name="oauth.icon" class="align-middle" :class="oauth.isEnabled ? 'text-success' : ''" />
-				<span v-if="oauth.isEnabled" class="ltr:ml-2 rtl:mr-2">
-					{{ sprintf($t("profile.oauth.token_registered"), capitalize(oauth.providerType)) }}
-					<a class="ltr:ml-2 rtl:mr-2 cursor-pointer italic text-muted hover:text-error" @click="clear(oauth.providerType)">
-						({{ $t("profile.oauth.reset") }})
-					</a>
-				</span>
-				<a v-else :href="oauth.registrationRoute" class="ltr:ml-2 rtl:mr-2 cursor-pointer">
-					{{ sprintf($t("profile.oauth.setup"), capitalize(oauth.providerType)) }}
-				</a>
-			</div>
-		</template>
-	</Fieldset>
+	</SettingsCard>
 </template>
+
 <script setup lang="ts">
 import OauthService from "@/services/oauth-service";
 import { trans } from "laravel-vue-i18n";
 import { sprintf } from "@/utils/sprintf";
 import { computed, ref } from "vue";
-import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 
 type OauthData = {
 	providerType: string;

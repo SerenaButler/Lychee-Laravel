@@ -32,6 +32,18 @@ return [
     'users' => 'Users',
     'no_users' => 'No selectable users.',
     'no_albums' => 'No selectable albums.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Grants read access',
         'original' => 'Grants access to original photo',

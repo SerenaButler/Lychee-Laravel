@@ -32,6 +32,18 @@ return [
     'users' => '使用者',
     'no_users' => '沒有可選擇的使用者。',
     'no_albums' => '沒有可選擇的相簿。',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => '授予讀取權限',
         'original' => '授予原始相片存取權限',

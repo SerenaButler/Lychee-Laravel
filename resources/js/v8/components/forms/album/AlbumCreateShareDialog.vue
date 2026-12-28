@@ -1,73 +1,50 @@
 <template>
-	<UModal v-model:open="open">
-		<template #body>
-			<div class="flex text-highlighted w-full pb-2">
-				<div class="w-1/2">
-					<span class="w-full">{{ $t("sharing.username") }}</span>
+	<DialogFrame
+		v-model:open="open"
+		icon="lucide:user-plus"
+		:title="$t('sharing.add_new_access_permission')"
+		:action="$t('sharing.share')"
+		:loading="isSharing"
+		:disabled="!newShareUser || isSharing"
+		@submit="create"
+	>
+		<SettingsCard icon="lucide:user" :title="$t('sharing.username')">
+			<div class="px-4 py-4 sm:px-5">
+				<div v-if="newShareUser" class="flex items-center gap-2 font-medium text-highlighted">
+					<UIcon :name="newShareUser.type === 'group' ? 'lucide:users' : 'lucide:user'" class="size-4" />
+					<span class="min-w-0 flex-1 truncate">{{ newShareUser.name }}</span>
+					<UButton
+						icon="lucide:x"
+						size="sm"
+						color="neutral"
+						variant="ghost"
+						:aria-label="$t('dialogs.button.delete')"
+						@click="newShareUser = undefined"
+					/>
 				</div>
-				<div class="w-1/2 flex justify-around items-center">
-					<UTooltip :text="$t('sharing.grants.read')"><UIcon name="lucide:eye" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.original')"><UIcon name="lucide:app-window" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.download')"><UIcon name="lucide:cloud-download" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.upload')"><UIcon name="lucide:upload" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.edit')"><UIcon name="lucide:file-edit" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
-					<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
-					<UTooltip v-if="isCullOffered" :text="$t('sharing.grants.cull')"><UIcon name="lucide:check-check" /></UTooltip>
-				</div>
+				<SearchTargetUser v-else :filtered-users-ids="props.filteredUsersIds" :with-groups="true" @selected="selectUser" />
 			</div>
-			<div class="flex text-highlighted w-full">
-				<div v-if="newShareUser" class="w-1/2 flex items-center">
-					<span class="w-full">
-						<UIcon v-if="newShareUser.type === 'group'" name="lucide:users" class="ltr:mr-1 rtl:ml-1" />
-						{{ newShareUser.name }}
-					</span>
-					<span @click="newShareUser = undefined"><UIcon name="lucide:x" /></span>
-				</div>
-				<div v-if="!newShareUser" class="w-1/2">
-					<SearchTargetUser :filtered-users-ids="props.filteredUsersIds" :with-groups="true" @selected="selectUser" />
-				</div>
-				<div class="w-1/2 flex items-center justify-around">
-					<UCheckbox v-model="grantsReadAccess" disabled />
-					<UCheckbox v-model="grantsFullPhotoAccess" />
-					<UCheckbox v-model="grantsDownload" />
-					<UCheckbox v-model="grantsUpload" :disabled="lockUpload(grantsUpload)" />
-					<UCheckbox v-model="grantsEdit" :disabled="lockEdit(grantsEdit)" />
-					<UCheckbox v-model="grantsMove" :disabled="lockEdit(grantsMove)" />
-					<UCheckbox v-model="grantsDelete" :disabled="lockEdit(grantsDelete)" />
-					<UCheckbox v-model="highlightShown" :disabled="isHighlightLocked" />
-					<UCheckbox v-if="isCullOffered" v-model="cullShown" :disabled="isCullLocked" />
-				</div>
+		</SettingsCard>
+		<SettingsCard icon="lucide:key-round" :title="$t('users.sections.rights')">
+			<div class="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-3 sm:px-5">
+				<GrantBox v-model="grantsReadAccess" right="read" disabled />
+				<GrantBox v-model="grantsFullPhotoAccess" right="original" />
+				<GrantBox v-model="grantsDownload" right="download" />
+				<GrantBox v-model="grantsUpload" right="upload" :disabled="lockUpload(grantsUpload)" />
+				<GrantBox v-model="grantsEdit" right="edit" :disabled="lockEdit(grantsEdit)" />
+				<GrantBox v-model="grantsMove" right="move" :disabled="lockEdit(grantsMove)" />
+				<GrantBox v-model="grantsDelete" right="delete" :disabled="lockEdit(grantsDelete)" />
+				<GrantBox v-model="highlightShown" right="highlight" :disabled="isHighlightLocked" />
+				<GrantBox v-if="isCullOffered" v-model="cullShown" right="cull" :disabled="isCullLocked" />
 			</div>
-		</template>
-		<template #footer>
-			<UButton
-				color="neutral"
-				variant="soft"
-				class="w-full font-bold justify-center"
-				@click="
-					() => {
-						open = false;
-					}
-				"
-			>
-				{{ $t("dialogs.button.cancel") }}
-			</UButton>
-			<UButton
-				color="success"
-				variant="solid"
-				class="font-bold w-full justify-center"
-				:loading="isSharing"
-				:disabled="!newShareUser || isSharing"
-				@click="create"
-			>
-				<UIcon name="lucide:user-plus" /><span class="hidden md:inline">{{ $t("sharing.share") }}</span>
-			</UButton>
-		</template>
-	</UModal>
+		</SettingsCard>
+	</DialogFrame>
 </template>
+
 <script setup lang="ts">
+import GrantBox from "@/v8/components/forms/sharing/GrantBox.vue";
+import DialogFrame from "@/v8/components/settings/structured/DialogFrame.vue";
+import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 import { useHeldGrants } from "@/composables/useHeldGrants";
 import SharingService from "@/services/sharing-service";
 import { useHighlightCullGrants } from "@/v8/composables/sharing/highlightCullGrants";

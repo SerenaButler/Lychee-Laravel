@@ -32,6 +32,18 @@ return [
     'users' => 'Kullanıcılar',
     'no_users' => 'Seçilebilir kullanıcı yok.',
     'no_albums' => 'Seçilebilir albüm yok.',
+    'not_shared' => 'Not shared',
+    'rights' => [
+        'read' => 'View',
+        'original' => 'Original',
+        'download' => 'Download',
+        'upload' => 'Upload',
+        'edit' => 'Edit',
+        'move' => 'Move',
+        'delete' => 'Delete',
+        'highlight' => 'Highlight',
+        'cull' => 'Cull',
+    ],
     'grants' => [
         'read' => 'Okuma erişimi verir',
         'original' => 'Orijinal fotoğrafa erişim verir',
