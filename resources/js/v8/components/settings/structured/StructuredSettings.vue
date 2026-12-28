@@ -28,8 +28,8 @@
 							:positive="SHIFTS[config.key].positive"
 							:pending="isPending(config.key) || isPending(SHIFTS[config.key].direction)"
 							:expert="config.is_expert"
-							:class="{ 'opacity-60': requirementOf(config) }"
-							:inert="requirementOf(config) !== undefined || undefined"
+							:class="{ 'opacity-60': isClosed(config) }"
+							:inert="isClosed(config) || undefined"
 							@update="(distance, direction) => updateShift(config, distance, direction)"
 							@reset="[config.key, SHIFTS[config.key].direction].forEach((key) => emits('reset', key))"
 						/>
@@ -38,8 +38,8 @@
 							:config="config"
 							:value="valueOf(config.key) ?? config.value"
 							:hint="hintOf(config)"
-							:class="{ 'opacity-60': requirementOf(config) }"
-							:inert="requirementOf(config) !== undefined || undefined"
+							:class="{ 'opacity-60': isClosed(config) }"
+							:inert="isClosed(config) || undefined"
 							:label="sourceOf(config) && $t(`settings_layout.picture_values.${sourceOf(config)}`)"
 							:pending="isPending(config.key)"
 							:only="config.key === 'landing_animation_preset' ? LANDING_ANIMATIONS[valueOf('landing_layout') ?? ''] : undefined"
@@ -93,8 +93,8 @@ import {
 	PICTURE_SOURCES,
 	SHIFTS,
 	SHIFT_DIRECTIONS,
-	SOURCES_WITH_VALUE,
 	buildTabs,
+	hasUse,
 	type SettingsTab,
 } from "@/v8/utils/settingsLayout";
 
@@ -118,6 +118,8 @@ const props = defineProps<{
 	editor?: boolean;
 	/** For the page with all settings: no tabs, and what is not available yet is shown but cannot be changed. */
 	flat?: boolean;
+	/** For the search: expert settings are listed while expert mode is off, but cannot be changed. */
+	lockExperts?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -179,14 +181,19 @@ function requirementOf(config: Config): string | undefined {
 }
 
 function isAvailable(config: Config): boolean {
-	if (config.key === "landing_featured_items_count" && valueOf("landing_featured_items_mode") === "manual") {
-		return false;
-	}
-	const source = sourceOf(config);
 	return (
-		config.required_keys.every((k) => props.flat || valueOf(k) === "1" || (props.editor && k === "landing_page_enable")) &&
-		(source === undefined || SOURCES_WITH_VALUE.includes(source))
+		hasUse(config.key, valueOf) &&
+		config.required_keys.every((k) => props.flat || valueOf(k) === "1" || (props.editor && k === "landing_page_enable"))
 	);
+}
+
+/** Shown although expert mode is off, but not to be changed. */
+function isLocked(config: Config): boolean {
+	return props.lockExperts === true && config.is_expert && !is_expert_mode.value;
+}
+
+function isClosed(config: Config): boolean {
+	return isLocked(config) || requirementOf(config) !== undefined;
 }
 
 const visibleSections = computed(() =>
@@ -196,7 +203,7 @@ const visibleSections = computed(() =>
 				...s,
 				key: `${tab.id}-${s.id}`,
 				area: props.flat && tabs.value.length > 1 ? trans(`settings_layout.tabs.${tab.id}`) : undefined,
-				configs: s.configs.filter((c) => isAvailable(c) && (showsExpert.value || !c.is_expert)),
+				configs: s.configs.filter((c) => isAvailable(c) && (showsExpert.value || !c.is_expert || props.lockExperts)),
 			})),
 		)
 		.filter((s) => s.configs.length > 0),
@@ -224,7 +231,7 @@ function isPending(key: string): boolean {
 /** On a switch that is off: how many settings turning it on brings back. */
 function hintOf(config: Config): string | undefined {
 	if (props.flat) {
-		const setting = labelOf(requirementOf(config));
+		const setting = isLocked(config) ? trans("settings.all.expert_settings") : labelOf(requirementOf(config));
 		return setting ? trans("settings_layout.available_when", { setting }) : undefined;
 	}
 	if (config.type !== "0|1" || valueOf(config.key) === "1") {

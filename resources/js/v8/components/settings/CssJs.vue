@@ -32,6 +32,7 @@
 import SettingsService from "@/services/settings-service";
 import { trans } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { useSettingsStore } from "@/stores/SettingsState";
 import { onMounted } from "vue";
 import { ref } from "vue";
 import SettingRow from "@/v8/components/settings/structured/SettingRow.vue";
@@ -39,24 +40,28 @@ import SettingsCard from "@/v8/components/settings/structured/SettingsCard.vue";
 
 /** The custom code, each with a switch that keeps it saved but not loaded. */
 const props = defineProps<{ configs: App.Http.Resources.Models.ConfigResource[] }>();
-const emits = defineEmits<{ refresh: [] }>();
 
 const toast = useAppToast();
+const settingsStore = useSettingsStore();
 
 function switchOf(id: string): App.Http.Resources.Models.ConfigResource | undefined {
 	return props.configs.find((c) => c.key === `custom_${id}_enabled`);
 }
 
-/** Saves at once. Only a fresh page shows the effect, so it is loaded again unless edited code would be lost. */
+/** Saves at once. Only a fresh page shows the effect, so it is loaded again unless unsaved work would be lost. */
 function turn(id: string, value: string): void {
-	SettingsService.setConfigs({ configs: [{ key: `custom_${id}_enabled`, value }] })
-		.then(() => {
-			if (editors.every((e) => e.text.value === e.stored.value)) {
+	const configs = [{ key: `custom_${id}_enabled`, value }];
+	settingsStore
+		.write(configs, () => SettingsService.setConfigs({ configs }).then((response) => response.data))
+		.then((done) => {
+			if (!done) {
+				return;
+			}
+			if (settingsStore.modified.length === 0 && editors.every((e) => e.text.value === e.stored.value)) {
 				window.location.reload();
 				return;
 			}
 			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), detail: trans("settings.toasts.reload"), life: 5000 });
-			emits("refresh");
 		})
 		.catch((e) => {
 			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });

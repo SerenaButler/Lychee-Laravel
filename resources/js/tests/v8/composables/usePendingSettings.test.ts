@@ -1,3 +1,9 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
 import { describe, expect, it } from "vite-plus/test";
 import { ref } from "vue";
 import { usePendingSettings } from "@/v8/composables/settings/usePendingSettings";

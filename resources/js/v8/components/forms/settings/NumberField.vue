@@ -1,10 +1,10 @@
 <template>
 	<div>
 		<div class="flex items-center gap-4 justify-between">
-			<div class="w-1/2 sm:w-full" :class="props.config.require_se ? 'text-primary' : 'text-highlighted'">
+			<label :for="props.config.key" class="w-1/2 sm:w-full" :class="props.config.require_se ? 'text-primary' : 'text-highlighted'">
 				{{ tDoc(props.config) }}
 				<SETag v-if="config.require_se" />
-			</div>
+			</label>
 			<div class="flex gap-4 items-center">
 				<ResetField v-if="changed" @click="reset" />
 				<UInputNumber
@@ -13,7 +13,7 @@
 					:min="props.min"
 					:max="props?.max ?? undefined"
 					:format-options="{ useGrouping: false }"
-					class="w-28"
+					class="w-36"
 					@update:model-value="update"
 				/>
 			</div>
@@ -26,6 +26,7 @@ import { computed, ref, watch } from "vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SETag from "@/v8/components/icons/SETag.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -35,7 +36,8 @@ const props = defineProps<{
 	config: App.Http.Resources.Models.ConfigResource;
 }>();
 
-const val = ref<number>(Number(props.config.value));
+const { startValue } = useSettingsStore();
+const val = ref<number>(Number(startValue(props.config)));
 
 const changed = computed(() => val.value !== Number(props.config.value));
 
@@ -56,6 +58,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = Number(newValue.value)),
+	(newValue, _oldValue) => (val.value = Number(startValue(newValue))),
 );
 </script>

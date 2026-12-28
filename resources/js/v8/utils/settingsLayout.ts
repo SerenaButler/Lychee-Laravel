@@ -1295,6 +1295,15 @@ export const LANDING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
 /** Never shown here: the installed version (only the old style has it) and an address nothing uses yet. */
 export const HIDDEN_SETTINGS: readonly string[] = ["version", "email"];
 
+/** Whether a setting does anything with the other values as they are, apart from the switches it requires. */
+export function hasUse(key: string, valueOf: (key: string) => string | undefined): boolean {
+	if (key === "landing_featured_items_count" && valueOf("landing_featured_items_mode") === "manual") {
+		return false;
+	}
+	const source = PICTURE_SOURCES[key] && valueOf(PICTURE_SOURCES[key]);
+	return source === undefined || SOURCES_WITH_VALUE.includes(source);
+}
+
 /** Layout of a category without one of its own: every setting in one block. */
 export function plainLayout(cat: string, configs: Config[]): SettingsTab[] {
 	return [

@@ -1,3 +1,9 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
 import { describe, expect, it } from "vite-plus/test";
 import { GENERAL_LAYOUT, SETTINGS_LAYOUTS, LANDING_LAYOUTS, buildTabs, numberRange, plainLayout, settingOptions } from "@/v8/utils/settingsLayout";
 import { LOOK_PRESETS, completeColors, readableOn } from "@/v8/utils/settingsLooks";

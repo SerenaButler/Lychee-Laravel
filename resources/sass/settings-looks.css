@@ -15,6 +15,10 @@
 	--settings-expert: color-mix(in oklab, var(--ui-bg-elevated) 45%, var(--ui-bg));
 	--settings-banner: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
 	--settings-active: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));
+	--settings-active-text: var(--ui-color-primary-700); /* the lighter shade is too pale on white */
+}
+
+.dark .settings-page {
 	--settings-active-text: var(--ui-primary);
 }
 

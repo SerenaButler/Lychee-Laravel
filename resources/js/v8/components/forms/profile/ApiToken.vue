@@ -3,13 +3,13 @@
 		:open="visible === true"
 		icon="lucide:key-square"
 		color="error"
-		:title="$t('profile.login.api_token').replace(/\s*…$/, '')"
+		:title="label"
 		:cancel="$t('dialogs.button.close')"
 		:action="!isDisabled && token === undefined ? $t('profile.token.disable') : undefined"
 		@update:open="(v) => (visible = v)"
 		@submit="disable"
 	>
-		<SettingsCard icon="lucide:key-round" title="Token">
+		<SettingsCard icon="lucide:key-round" :title="label">
 			<div v-if="token === undefined" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
 				<span class="flex-1 text-toned">{{ tokenText }}</span>
 				<UButton size="lg" color="primary" variant="solid" @click="resetToken">{{
@@ -21,7 +21,7 @@
 					<UIcon name="lucide:triangle-alert" class="mt-0.5 size-4 shrink-0 text-warning" />{{ $t("profile.token.warning") }}
 				</p>
 				<div class="flex gap-2">
-					<UInput :model-value="token" readonly size="lg" class="flex-1" :ui="{ base: 'font-mono' }" aria-label="Token" />
+					<UInput :model-value="token" readonly size="lg" class="flex-1" :ui="{ base: 'font-mono' }" :aria-label="label" />
 					<UButton
 						size="lg"
 						icon="lucide:copy"
@@ -88,6 +88,8 @@ import ProfileService from "@/services/profile-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { mcpClientConfig } from "@/v8/composables/profile/mcpClientConfig";
 
+// The label of the button that opens this, without its ellipsis.
+const label = trans("profile.login.api_token").replace(/\s*…$/, "");
 const visible = defineModel<boolean>();
 
 const isDisabled = ref(true);
