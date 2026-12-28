@@ -72,10 +72,10 @@ describe("own colours", () => {
 	it("repairs stored colours", () => {
 		expect(completeColors({ page: "ABCDEF", nav: "red", accent: 7 })).toMatchObject({
 			page: "#abcdef",
-			nav: LOOK_PRESETS.bold.nav,
-			accent: LOOK_PRESETS.bold.accent,
+			nav: LOOK_PRESETS.light.nav,
+			accent: LOOK_PRESETS.light.accent,
 		});
-		expect(completeColors(null)).toEqual(LOOK_PRESETS.bold);
+		expect(completeColors(null)).toEqual(LOOK_PRESETS.light);
 	});
 
 	it("picks the text colour with more contrast", () => {

@@ -7,7 +7,7 @@
 /** Colour looks of the settings page (light mode only), see `settings-looks.css`. */
 export const SETTINGS_LOOKS = ["light", "pastel", "bold", "custom"] as const;
 export type SettingsLook = (typeof SETTINGS_LOOKS)[number];
-export const DEFAULT_LOOK: SettingsLook = "bold";
+export const DEFAULT_LOOK = "light" satisfies SettingsLook;
 
 /** Areas of the "custom" look; the text colours follow from the backgrounds. */
 export const LOOK_AREAS = ["page", "nav", "active", "banner", "header", "panel", "preview", "accent"] as const;
@@ -57,7 +57,7 @@ export function normalizeHex(raw: string): string | null {
 
 /** Stored colours with every missing or broken value replaced. */
 export function completeColors(stored: Partial<Record<string, unknown>> | null | undefined): LookColors {
-	const colors = { ...LOOK_PRESETS[DEFAULT_LOOK as "bold"] };
+	const colors = { ...LOOK_PRESETS[DEFAULT_LOOK] };
 	for (const area of LOOK_AREAS) {
 		const value = stored?.[area];
 		colors[area] = (typeof value === "string" ? normalizeHex(value) : null) ?? colors[area];
